@@ -381,14 +381,12 @@
         [
           "about",
           "services",
-          "apps",
           "links",
           "videos",
           "contact",
           "custom",
           "team",
           "portfolio",
-          "testimonials",
           "pricing"
         ],
         function (value) {

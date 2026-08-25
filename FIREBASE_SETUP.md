@@ -34,6 +34,6 @@ firebase deploy --only hosting,firestore:rules,storage
 ## 5) Use the admin page
 - Open `/admin.html`
 - Sign in with Firebase admin email/password
-- Edit sections, apps, links, videos
+- Edit sections, links, videos
 - Upload logo/hero image directly to Firebase Storage
 - Click **Save Changes** to write to Firestore

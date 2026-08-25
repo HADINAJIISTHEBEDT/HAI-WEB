@@ -191,7 +191,7 @@
       createSelect(
         "Section Type",
         section.type || "custom",
-        ["custom", "about", "services", "apps", "links", "videos", "team", "portfolio", "testimonials", "pricing", "contact"],
+        ["custom", "about", "services", "links", "videos", "team", "portfolio", "pricing", "contact"],
         function (value) {
           section.type = value;
         }

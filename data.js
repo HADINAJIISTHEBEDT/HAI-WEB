@@ -5,10 +5,8 @@
     companyName: "HAI SOFTWARE INTELLIGENCE",
     tagline:
       "Engineering intelligent software, secure systems, and scalable digital products for modern businesses.",
-    logoUrl:
-      "file:///C:/Users/Iman/.cursor/projects/c-Users-Iman-Desktop-HAI-WEB/assets/c__Users_Iman_AppData_Roaming_Cursor_User_workspaceStorage_empty-window_images_MAIN_LOGO-3e04551a-fcf0-485a-978a-d660bdb36508.png",
-    heroImageUrl:
-      "file:///C:/Users/Iman/.cursor/projects/c-Users-Iman-Desktop-HAI-WEB/assets/c__Users_Iman_AppData_Roaming_Cursor_User_workspaceStorage_empty-window_images_WEB_PHOTO-bd44f135-42ae-43a1-8f43-46bab8306f23.png",
+    logoUrl: "",
+    heroImageUrl: "",
     primaryColor: "#1e72ff",
     defaultLanguage: "en",
     textOverrides: {},
@@ -174,36 +172,8 @@
           {
             title: "Professional Services",
             description:
-              "Client portals, booking systems, service tracking, and digital business workflows.",
+              "Service portals, booking systems, service tracking, and digital business workflows.",
             url: ""
-          }
-        ]
-      },
-      {
-        id: "apps",
-        type: "apps",
-        title: "Apps & Products",
-        description:
-          "A growing portfolio of software products developed by HAI SOFTWARE INTELLIGENCE.",
-        enabled: true,
-        items: [
-          {
-            title: "HAI Business Suite",
-            description:
-              "A modular business platform for CRM, operations, and team collaboration.",
-            url: "#"
-          },
-          {
-            title: "HAI Insight Analytics",
-            description:
-              "A reporting and intelligence dashboard for KPIs, trends, and executive decisions.",
-            url: "#"
-          },
-          {
-            title: "HAI Support Assistant",
-            description:
-              "AI-assisted support workflow system for faster response and better customer satisfaction.",
-            url: "#"
           }
         ]
       },
@@ -226,12 +196,12 @@
           },
           {
             title: "Contact Email",
-            description: "Reach our business and technical team directly.",
+            description: "Reach HAI SOFTWARE INTELLIGENCE directly.",
             url: "mailto:contact@haisoftware.com"
           },
           {
             title: "Schedule a Meeting",
-            description: "Book a project discovery call with our team.",
+            description: "Book a project discovery call.",
             url: "https://calendly.com"
           }
         ]
@@ -241,7 +211,7 @@
         type: "videos",
         title: "Videos",
         description:
-          "Company profile videos, product demos, tutorials, and client showcases.",
+          "Company profile videos, product demos, and tutorials.",
         enabled: true,
         items: [
           {
@@ -255,12 +225,6 @@
             description:
               "Walkthrough of a typical HAI software product and feature highlights.",
             videoUrl: "https://www.youtube.com/watch?v=jNQXAC9IVRw"
-          },
-          {
-            title: "Client Success Story",
-            description:
-              "Sample case study showing project impact and business improvements.",
-            videoUrl: "https://www.youtube.com/watch?v=3JZ_D3ELwOQ"
           }
         ]
       },
@@ -364,8 +328,7 @@
         id: "team",
         type: "custom",
         title: "Our Team",
-        description:
-          "A multidisciplinary team of engineers, designers, and product specialists.",
+        description: "Leadership of HAI SOFTWARE INTELLIGENCE.",
         enabled: true,
         items: [
           {
@@ -375,21 +338,9 @@
             url: ""
           },
           {
-            title: "Engineering Team",
+            title: "Fayez Naji - Co-Founder",
             description:
-              "Builds secure, high-performance platforms with modern software architecture.",
-            url: ""
-          },
-          {
-            title: "Design & UX Team",
-            description:
-              "Designs user-friendly interfaces and smooth digital experiences.",
-            url: ""
-          },
-          {
-            title: "Delivery & Support Team",
-            description:
-              "Ensures fast execution, reliable deployment, and continuous post-launch support.",
+              "Co-leads the company and supports product and business direction.",
             url: ""
           }
         ]
@@ -399,7 +350,7 @@
         type: "custom",
         title: "Portfolio / Projects",
         description:
-          "Selected software projects and business solutions delivered by our team.",
+          "Selected software projects and business solutions.",
         enabled: true,
         items: [
           {
@@ -409,7 +360,7 @@
             url: "#"
           },
           {
-            title: "Smart Client Dashboard",
+            title: "Smart Operations Dashboard",
             description:
               "Real-time analytics and performance dashboard for service businesses.",
             url: "#"
@@ -423,39 +374,11 @@
         ]
       },
       {
-        id: "testimonials",
-        type: "custom",
-        title: "Client Testimonials",
-        description:
-          "What clients say about working with HAI SOFTWARE INTELLIGENCE.",
-        enabled: true,
-        items: [
-          {
-            title: "Operations Director - Retail Company",
-            description:
-              "The HAI team transformed our workflow with a reliable system that saved hours every week.",
-            url: ""
-          },
-          {
-            title: "CEO - Professional Services Firm",
-            description:
-              "Excellent communication, fast delivery, and real technical depth from start to finish.",
-            url: ""
-          },
-          {
-            title: "Product Manager - Startup",
-            description:
-              "They built a scalable foundation that allowed us to launch quickly and grow with confidence.",
-            url: ""
-          }
-        ]
-      },
-      {
         id: "pricing",
         type: "custom",
         title: "Pricing / Plans",
         description:
-          "Flexible engagement models for startups, SMEs, and enterprise clients.",
+          "Flexible engagement models for startups, SMEs, and enterprises.",
         enabled: true,
         items: [
           {
@@ -578,10 +501,91 @@
     };
   }
 
+  function isAllowedTeamMember(item) {
+    var title = ((item && item.title) || "").toLowerCase();
+    return title.indexOf("hadi naji") >= 0 || title.indexOf("fayez naji") >= 0;
+  }
+
+  function looksLikeClientContent(text) {
+    var value = (text || "").toLowerCase();
+    return (
+      value.indexOf("client") >= 0 ||
+      value.indexOf("testimonial") >= 0 ||
+      value.indexOf("customer success") >= 0
+    );
+  }
+
+  function ensureTeamMembers(items) {
+    var next = Array.isArray(items) ? items.filter(isAllowedTeamMember) : [];
+    var hasHadi = next.some(function (item) {
+      return (item.title || "").toLowerCase().indexOf("hadi naji") >= 0;
+    });
+    var hasFayez = next.some(function (item) {
+      return (item.title || "").toLowerCase().indexOf("fayez naji") >= 0;
+    });
+    if (!hasHadi) {
+      next.unshift({
+        title: "Hadi Naji - Founder & CEO",
+        description: "Leads company strategy, product direction, and innovation initiatives.",
+        url: ""
+      });
+    }
+    if (!hasFayez) {
+      next.push({
+        title: "Fayez Naji - Co-Founder",
+        description: "Co-leads the company and supports product and business direction.",
+        url: ""
+      });
+    }
+    return next;
+  }
+
+  function publicAssetUrl(value) {
+    var url = (value || "").toString();
+    if (!url || url.indexOf("file:") === 0) return "";
+    return url;
+  }
+
+  function sanitizePublicContent(data) {
+    var next = data || {};
+    next.logoUrl = publicAssetUrl(next.logoUrl);
+    next.heroImageUrl = publicAssetUrl(next.heroImageUrl);
+    next.sections = Array.isArray(next.sections)
+      ? next.sections
+          .filter(function (section) {
+            var id = (section.id || "").toLowerCase();
+            var type = (section.type || "").toLowerCase();
+            var title = (section.title || "").toLowerCase();
+            if (id === "apps" || type === "apps") return false;
+            if (title.indexOf("apps & products") >= 0) return false;
+            if (id === "testimonials" || type === "testimonials") return false;
+            if (title.indexOf("testimonial") >= 0) return false;
+            return true;
+          })
+          .map(function (section) {
+            var id = (section.id || "").toLowerCase();
+            var type = (section.type || "").toLowerCase();
+            if (id === "team" || type === "team") {
+              section.items = ensureTeamMembers(section.items).map(mergeItem);
+              section.description = "Leadership of HAI SOFTWARE INTELLIGENCE.";
+            }
+            if (id === "videos" || type === "videos") {
+              section.items = (section.items || []).filter(function (item) {
+                return !looksLikeClientContent(
+                  (item.title || "") + " " + (item.description || "")
+                );
+              });
+            }
+            return section;
+          })
+      : [];
+    return next;
+  }
+
   function normalizeData(data) {
     var base = clone(DEFAULT_SITE_DATA);
     if (!data || typeof data !== "object") {
-      return base;
+      return sanitizePublicContent(base);
     }
 
     base.companyName = data.companyName || base.companyName;
@@ -624,7 +628,7 @@
     base.contactBlock = Object.assign({}, base.contactBlock, data.contactBlock || {});
     base.newsletterBlock = Object.assign({}, base.newsletterBlock, data.newsletterBlock || {});
 
-    return base;
+    return sanitizePublicContent(base);
   }
 
   window.HaiSiteData = {
