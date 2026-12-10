@@ -5,37 +5,26 @@ echo ========================================
 echo   HAI SOFTWARE INTELLIGENCE - RUN WEB
 echo ========================================
 echo.
-echo Control panel: http://127.0.0.1:5501
-echo Website:       http://localhost:5500
+echo Website: http://localhost:5500
+echo Admin:   http://localhost:5500/admin.html
 echo.
-echo Keep this window open.
-echo From Admin Settings you can choose Run Web / Stop Web.
+echo Keep this window open. Press Ctrl+C to stop.
 echo.
+
+if not defined ADMIN_PASSWORD if not exist ".env" (
+  echo ERROR: Admin password is not configured.
+  echo Copy .env.example to .env and set a unique ADMIN_PASSWORD.
+  pause
+  goto :eof
+)
 
 where node >nul 2>nul
 if %errorlevel%==0 (
   start "" "http://localhost:5500"
-  node "%~dp0web-control.js"
+  call npm start
   goto :eof
 )
 
-echo ERROR: Node.js is required for Run/Stop from Settings.
-echo Install Node.js, or use Python fallback below.
-echo.
-
-where py >nul 2>nul
-if %errorlevel%==0 (
-  start "" "http://localhost:5500"
-  py -m http.server 5500
-  goto :eof
-)
-
-where python >nul 2>nul
-if %errorlevel%==0 (
-  start "" "http://localhost:5500"
-  python -m http.server 5500
-  goto :eof
-)
-
-echo ERROR: Need Node.js or Python.
+echo ERROR: Node.js is required.
+echo Install Node.js from https://nodejs.org then run this again.
 pause

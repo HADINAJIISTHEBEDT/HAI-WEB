@@ -12,6 +12,44 @@
   var dragState = null;
   var pendingCardFocus = null;
 
+  var AI_IMAGE_FALLBACKS = [
+    "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=900&q=84",
+    "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=900&q=84",
+    "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=900&q=84",
+    "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=900&q=84",
+    "https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&w=900&q=84"
+  ];
+  var DISTINCT_CARD_IMAGES = {
+    services: [
+      "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=900&q=84",
+      "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=900&q=84",
+      "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=900&q=84",
+      "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=84",
+      "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=900&q=84",
+      "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=900&q=84"
+    ],
+    links: [
+      "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=900&q=84",
+      "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=900&q=84",
+      "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=900&q=84"
+    ]
+  };
+  var HERO_IMAGE_FALLBACK =
+    "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1600&q=88";
+
+  function getCardImage(item, section, itemIndex) {
+    if (item.imageUrl) return item.imageUrl;
+    var sectionImages = DISTINCT_CARD_IMAGES[section.id];
+    if (sectionImages && sectionImages[itemIndex]) return sectionImages[itemIndex];
+    var text = ((section.id || "") + " " + (item.title || "")).toLowerCase();
+    if (text.includes("security") || text.includes("cyber")) return AI_IMAGE_FALLBACKS[4];
+    if (text.includes("cloud") || text.includes("hosting") || text.includes("enterprise")) return AI_IMAGE_FALLBACKS[3];
+    if (text.includes("ai") || text.includes("data") || text.includes("innovation")) return AI_IMAGE_FALLBACKS[0];
+    if (text.includes("team") || text.includes("leadership") || text.includes("project")) return AI_IMAGE_FALLBACKS[1];
+    if (text.includes("web") || text.includes("development") || text.includes("frontend") || text.includes("backend")) return AI_IMAGE_FALLBACKS[2];
+    return AI_IMAGE_FALLBACKS[Math.abs(itemIndex) % AI_IMAGE_FALLBACKS.length];
+  }
+
   function sendAdminAction(payload) {
     if (!isAdminPreview) return;
     if (window.HaiAdminLive && typeof window.HaiAdminLive.handleAction === "function") {
@@ -340,10 +378,6 @@
         title: "روابط مهمة",
         description: "روابط رسمية وموارد مفيدة وقنوات تواصل مباشرة."
       },
-      videos: {
-        title: "الفيديوهات",
-        description: "فيديوهات تعريفية وعروض للمنتجات وشروحات عملية."
-      },
       process: {
         title: "طريقة عملنا",
         description: "منهج عمل منظم يركز على السرعة والجودة والشفافية في كل مرحلة."
@@ -470,7 +504,11 @@
 
   function createActionButton(item, uiLabels, sectionId, itemIndex) {
     var actionType = item.actionType || "";
-    var buttonLabel = item.actionLabel || uiLabels.openLink || "Open";
+    var buttonLabel =
+      getLocalizedItemText(item, currentLanguage, "actionLabel") ||
+      item.actionLabel ||
+      uiLabels.openLink ||
+      "Open";
     if (!actionType || actionType === "none") return null;
     var wrap = document.createElement("div");
     wrap.className = "card-actions card-action-wrap";
@@ -478,6 +516,10 @@
     btn.href = item.url || "#";
     btn.className =
       "card-action " + (item.actionStyle === "soft" ? "btn-soft" : "btn-primary");
+    if (actionType === "link" && item.url && item.url.charAt(0) !== "#") {
+      btn.target = "_blank";
+      btn.rel = "noopener noreferrer";
+    }
     btn.textContent = buttonLabel;
     if (isAdminPreview) {
       btn.setAttribute("data-inline-edit", "item-action-label");
@@ -887,11 +929,13 @@
       }
       card.appendChild(titleEl);
 
-      if (item.imageUrl) {
+      var cardImageUrl = getCardImage(item, section, itemIndex);
+      if (cardImageUrl) {
         var cardImg = document.createElement("img");
         cardImg.className = "card-image";
-        cardImg.src = item.imageUrl;
+        cardImg.src = cardImageUrl;
         cardImg.alt = item.title || "Card image";
+        cardImg.loading = "lazy";
         card.appendChild(cardImg);
       }
 
@@ -918,7 +962,12 @@
           link.target = "_blank";
           link.rel = "noopener noreferrer";
           link.className = "card-action btn-soft";
-          link.textContent = uiLabels.openLink || "Open Link";
+          link.textContent =
+            (item.actionLabel && item.actionLabel !== "Open"
+              ? getLocalizedItemText(item, lang, "actionLabel") || item.actionLabel
+              : "") ||
+            uiLabels.openLink ||
+            "Open Link";
           plainWrap.appendChild(link);
           appendCardActions(card, plainWrap);
         }
@@ -1367,13 +1416,18 @@
 
     var logo = document.querySelector("[data-logo]");
     if (logo) {
-      logo.src = data.logoUrl;
+      if (data.logoUrl) {
+        logo.src = data.logoUrl;
+      } else {
+        var mark = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#86a9ff"/><stop offset="1" stop-color="#5b73d9"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="#101a2e"/><path d="M18 16h10v32H18zm18 0h10v32H36zM28 29h8v7h-8z" fill="url(#g)"/><circle cx="50" cy="14" r="5" fill="#7cdbcf"/></svg>';
+        logo.src = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(mark);
+      }
       logo.alt = localizedCompany + " logo";
     }
 
     var hero = document.querySelector("[data-hero-image]");
     if (hero) {
-      hero.src = data.heroImageUrl;
+      hero.src = data.heroImageUrl || HERO_IMAGE_FALLBACK;
       hero.alt = localizedCompany + " visual";
     }
 
@@ -1470,17 +1524,20 @@
   async function start() {
     var siteData = dataApi.clone(dataApi.DEFAULT_SITE_DATA);
     try {
-      var localRaw = localStorage.getItem(LOCAL_CONTENT_KEY);
-      if (localRaw) {
-        siteData = dataApi.normalize(JSON.parse(localRaw));
-      } else if (window.HaiFirebase && window.HaiFirebase.hasFirebaseConfig()) {
-        siteData = await window.HaiFirebase.loadContent(
+      if (window.HaiApi && window.HaiApi.isConfigured()) {
+        siteData = await window.HaiApi.loadContent(
           dataApi.DEFAULT_SITE_DATA,
           dataApi.normalize
         );
       }
     } catch (error) {
-      console.warn("Failed to load Firebase content:", error.message);
+      console.warn("Failed to load SQL content:", error.message);
+      try {
+        var localRaw = localStorage.getItem(LOCAL_CONTENT_KEY);
+        if (localRaw) {
+          siteData = dataApi.normalize(JSON.parse(localRaw));
+        }
+      } catch (localError) {}
     }
 
     if (window.HaiAdminLive && window.HaiAdminLive.isActive) {

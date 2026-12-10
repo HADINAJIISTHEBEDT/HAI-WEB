@@ -2,8 +2,14 @@
   "name": "hai-software-intelligence-web",
   "private": true,
   "scripts": {
-    "start": "npx --yes serve -l 5500 .",
-    "run": "npx --yes serve -l 5500 .",
-    "stop": "node -e \"console.log('On Windows double-click stop-web.bat to free port 5500.')\""
+    "start": "node server/index.js",
+    "dev": "node server/index.js",
+    "run": "node server/index.js",
+    "stop": "node -e \"console.log('Stop the Node server with Ctrl+C or close the terminal window.')\""
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^4.21.2",
+    "pg": "^8.13.3"
   }
 }

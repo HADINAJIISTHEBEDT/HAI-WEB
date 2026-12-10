@@ -6,7 +6,7 @@
     tagline:
       "Engineering intelligent software, secure systems, and scalable digital products for modern businesses.",
     logoUrl: "",
-    heroImageUrl: "",
+    heroImageUrl: "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1600&q=88",
     primaryColor: "#1e72ff",
     defaultLanguage: "en",
     textOverrides: {},
@@ -124,6 +124,23 @@
             url: ""
           },
           {
+            id: "ai-video-generation-service",
+            title: "AI Video Generation",
+            description:
+              "Create polished product promos, social reels, and animated explainers with AI-assisted video production.",
+            url: "#contact",
+            actionType: "section",
+            actionLabel: "Discuss AI video",
+            i18n: {
+              ar: {
+                title: "إنشاء الفيديو بالذكاء الاصطناعي",
+                description:
+                  "أنشئ فيديوهات ترويجية للمنتجات ومقاطع للسوشيال ميديا وشروحات متحركة بمساعدة الذكاء الاصطناعي.",
+                actionLabel: "ناقش فيديو الذكاء الاصطناعي"
+              }
+            }
+          },
+          {
             title: "System Optimization",
             description:
               "Performance tuning, scaling architecture, and reliability improvements for existing systems.",
@@ -186,45 +203,24 @@
         items: [
           {
             title: "Official Website",
-            description: "Main company website and product showcase.",
-            url: "https://example.com"
-          },
-          {
-            title: "Company LinkedIn",
-            description: "Professional company updates and announcements.",
-            url: "https://www.linkedin.com/company"
+            description: "Visit the HAI SOFTWARE INTELLIGENCE website.",
+            url: "/",
+            actionType: "link",
+            actionLabel: "Visit website"
           },
           {
             title: "Contact Email",
             description: "Reach HAI SOFTWARE INTELLIGENCE directly.",
-            url: "mailto:contact@haisoftware.com"
+            url: "mailto:contact@haisoftware.com",
+            actionType: "link",
+            actionLabel: "Email HAI"
           },
           {
             title: "Schedule a Meeting",
-            description: "Book a project discovery call.",
-            url: "https://calendly.com"
-          }
-        ]
-      },
-      {
-        id: "videos",
-        type: "videos",
-        title: "Videos",
-        description:
-          "Company profile videos, product demos, and tutorials.",
-        enabled: true,
-        items: [
-          {
-            title: "HAI Company Introduction",
-            description:
-              "A short overview of our mission, services, and software capabilities.",
-            videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
-          },
-          {
-            title: "Product Demo",
-            description:
-              "Walkthrough of a typical HAI software product and feature highlights.",
-            videoUrl: "https://www.youtube.com/watch?v=jNQXAC9IVRw"
+            description: "Email our team to arrange a project discovery meeting.",
+            url: "mailto:business@haisoftware.com?subject=Request%20a%20meeting",
+            actionType: "link",
+            actionLabel: "Request a meeting"
           }
         ]
       },
@@ -285,13 +281,13 @@
           {
             title: "Data & AI",
             description:
-              "Firestore, SQL databases, analytics pipelines, and AI model integrations.",
+              "SQL databases, analytics pipelines, and AI model integrations.",
             url: ""
           },
           {
             title: "Cloud & Hosting",
             description:
-              "Firebase, cloud hosting, CDN delivery, and secure deployment workflows.",
+              "Cloud hosting, CDN delivery, and secure deployment workflows.",
             url: ""
           }
         ]
@@ -420,12 +416,6 @@
             description:
               "For product support, issue reporting, and maintenance requests.",
             url: "mailto:support@haisoftware.com"
-          },
-          {
-            title: "Working Hours",
-            description:
-              "Sunday - Thursday, 9:00 AM to 6:00 PM (UTC+3).",
-            url: ""
           }
         ]
       }
@@ -506,15 +496,6 @@
     return title.indexOf("hadi naji") >= 0 || title.indexOf("fayez naji") >= 0;
   }
 
-  function looksLikeClientContent(text) {
-    var value = (text || "").toLowerCase();
-    return (
-      value.indexOf("client") >= 0 ||
-      value.indexOf("testimonial") >= 0 ||
-      value.indexOf("customer success") >= 0
-    );
-  }
-
   function ensureTeamMembers(items) {
     var next = Array.isArray(items) ? items.filter(isAllowedTeamMember) : [];
     var hasHadi = next.some(function (item) {
@@ -569,16 +550,79 @@
               section.items = ensureTeamMembers(section.items).map(mergeItem);
               section.description = "Leadership of HAI SOFTWARE INTELLIGENCE.";
             }
-            if (id === "videos" || type === "videos") {
-              section.items = (section.items || []).filter(function (item) {
-                return !looksLikeClientContent(
-                  (item.title || "") + " " + (item.description || "")
-                );
+            if (id === "contact" || type === "contact") {
+              section.items = section.items.filter(function (item) {
+                return (item.title || "").toLowerCase() !== "working hours";
               });
+            }
+            if (id === "links" || type === "links") {
+              section.items = section.items
+                .filter(function (item) {
+                  return (item.title || "").toLowerCase().indexOf("linkedin") < 0;
+                })
+                .map(function (item) {
+                  if (item.url === "https://example.com") {
+                    item.url = "/";
+                    item.description = "Visit the HAI SOFTWARE INTELLIGENCE website.";
+                  }
+                  if (
+                    item.title === "Schedule a Meeting" &&
+                    (item.url === "https://calendly.com" ||
+                      item.url === "https://calendly.com/")
+                  ) {
+                    item.url =
+                      "mailto:business@haisoftware.com?subject=Request%20a%20meeting";
+                    item.description =
+                      "Email our team to arrange a project discovery meeting.";
+                  }
+                  if (item.title === "Official Website") {
+                    item.actionLabel = "Visit website";
+                    item.actionType = "link";
+                  } else if (item.title === "Contact Email") {
+                    item.actionLabel = "Email HAI";
+                    item.actionType = "link";
+                  } else if (item.title === "Schedule a Meeting") {
+                    item.actionLabel = "Request a meeting";
+                    item.actionType = "link";
+                  }
+                  return item;
+                });
             }
             return section;
           })
       : [];
+    var hadVideoSection = next.sections.some(function (section) {
+      return (
+        (section.id || "").toLowerCase() === "videos" ||
+        (section.type || "").toLowerCase() === "videos"
+      );
+    });
+    if (hadVideoSection) {
+      next.sections = next.sections.filter(function (section) {
+        return (
+          (section.id || "").toLowerCase() !== "videos" &&
+          (section.type || "").toLowerCase() !== "videos"
+        );
+      });
+      var services = next.sections.find(function (section) {
+        return section.id === "services" || section.type === "services";
+      });
+      var defaultServices = DEFAULT_SITE_DATA.sections.find(function (section) {
+        return section.id === "services";
+      });
+      var aiVideoService = defaultServices.items.find(function (item) {
+        return item.id === "ai-video-generation-service";
+      });
+      if (
+        services &&
+        aiVideoService &&
+        !services.items.some(function (item) {
+          return item.id === aiVideoService.id || item.title === aiVideoService.title;
+        })
+      ) {
+        services.items.push(clone(aiVideoService));
+      }
+    }
     return next;
   }
 

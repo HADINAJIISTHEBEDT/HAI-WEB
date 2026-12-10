@@ -48,27 +48,38 @@
       </section>
     </main>
 
+    <script src="./api-service.js?v=20260825"></script>
     <script>
       (function () {
-        var ADMIN_PASSWORD = "123hadi456";
         var AUTH_KEY = "hai_admin_unlocked";
         var statusBox = document.querySelector("#status");
         var input = document.querySelector("#adminPassword");
         var button = document.querySelector("#login-btn");
 
-        if (localStorage.getItem(AUTH_KEY) === "1") {
-          window.location.href = "./index.html?admin=1&v=20260712h";
+        if (localStorage.getItem(AUTH_KEY) === "1" && window.HaiApi && window.HaiApi.getAuthToken()) {
+          window.location.href = "./index.html?admin=1&v=20260825";
           return;
         }
 
         function unlock() {
-          if ((input.value || "").trim() !== ADMIN_PASSWORD) {
-            statusBox.textContent = "Wrong password.";
+          var password = (input.value || "").trim();
+          if (!password) {
+            statusBox.textContent = "Enter your password.";
             statusBox.style.color = "#ff8ea6";
             return;
           }
-          localStorage.setItem(AUTH_KEY, "1");
-          window.location.href = "./index.html?admin=1&v=20260712h";
+
+          statusBox.textContent = "Signing in...";
+          statusBox.style.color = "#9bd0ff";
+          window.HaiApi.signIn(password)
+            .then(function () {
+              localStorage.setItem(AUTH_KEY, "1");
+              window.location.href = "./index.html?admin=1&v=20260825";
+            })
+            .catch(function () {
+              statusBox.textContent = "Wrong password.";
+              statusBox.style.color = "#ff8ea6";
+            });
         }
 
         button.addEventListener("click", unlock);

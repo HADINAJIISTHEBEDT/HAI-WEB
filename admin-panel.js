@@ -1,7 +1,6 @@
 (function () {
   "use strict";
 
-  var ADMIN_PASSWORD = "123hadi456";
   var AUTH_KEY = "hai_admin_unlocked";
   var STORAGE_KEY = "hai_site_content_local_v2";
 
@@ -544,16 +543,27 @@
   });
 
   loginButton.addEventListener("click", function () {
-    if ((adminPasswordInput.value || "").trim() !== ADMIN_PASSWORD) {
-      notify("Wrong password.", true);
+    var password = (adminPasswordInput.value || "").trim();
+    if (!password) {
+      notify("Enter your password.", true);
       return;
     }
-    setUnlocked(true);
-    fillGlobalFields();
-    renderSectionsEditor();
-    reloadPreview();
-    notify("Dashboard unlocked. Click any text directly and type.");
-    adminPasswordInput.value = "";
+    if (!window.HaiApi || typeof window.HaiApi.signIn !== "function") {
+      notify("Admin authentication is unavailable.", true);
+      return;
+    }
+    window.HaiApi.signIn(password)
+      .then(function () {
+        setUnlocked(true);
+        fillGlobalFields();
+        renderSectionsEditor();
+        reloadPreview();
+        notify("Dashboard unlocked. Click any text directly and type.");
+        adminPasswordInput.value = "";
+      })
+      .catch(function () {
+        notify("Wrong password.", true);
+      });
   });
 
   logoutButton.addEventListener("click", function () {
