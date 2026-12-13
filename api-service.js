@@ -82,7 +82,7 @@
   }
 
   function isConfigured() {
-    return true;
+    return !window.location.hostname.endsWith(".github.io");
   }
 
   window.HaiApi = {

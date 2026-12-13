@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hadinajiisthebedt.github.io/HAI-WEB/sitemap.xml
