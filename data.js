@@ -6,7 +6,7 @@
     tagline:
       "Engineering intelligent software, secure systems, and scalable digital products for modern businesses.",
     logoUrl: "./assets/logo.svg",
-    heroImageUrl: "./assets/hero.svg",
+    heroImageUrl: "./assets/image-kit/ai-solutions.svg",
     primaryColor: "#1e72ff",
     defaultLanguage: "en",
     textOverrides: {},
@@ -115,6 +115,12 @@
             title: "Web Development",
             description:
               "Custom responsive websites, dashboards, portals, and full-stack web applications.",
+            url: ""
+          },
+          {
+            title: "Custom Software",
+            description:
+              "Purpose-built applications designed around your workflows, users, and business goals.",
             url: ""
           },
           {

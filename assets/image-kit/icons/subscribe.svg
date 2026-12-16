@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="510 60 110 110" role="img" aria-label="subscribe icon">
+<defs><linearGradient id="g5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b5cff"/><stop offset="1" stop-color="#19d3da"/></linearGradient></defs>
+<rect width="800" height="300" fill="#14123a"/>
+<g fill="url(#g5)"><rect x="30" y="60" width="110" height="110" rx="28"/><rect x="150" y="60" width="110" height="110" rx="28"/><rect x="270" y="60" width="110" height="110" rx="28"/><rect x="390" y="60" width="110" height="110" rx="28"/><rect x="510" y="60" width="110" height="110" rx="28"/><rect x="630" y="60" width="110" height="110" rx="28"/></g>
+<g fill="#fff" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="85" cy="98" r="15" stroke="none"/><path d="M55 148q0-28 30-28t30 28z" stroke="none"/>
+<rect x="174" y="92" width="62" height="44" rx="8" fill="none"/><path d="M174 100l31 22l31-22" fill="none"/>
+<path d="M292 92h66v38h-38l-18 16v-16h-10z" fill="none"/>
+<path d="M412 98h66M412 115h66M412 132h66"/>
+<path d="M545 138q0-34 17-34t17 34zM532 142h56" fill="none"/>
+<path d="M685 145V98M665 118l20-20l20 20" fill="none"/>
+</g>
+<g font-family="Trebuchet MS,sans-serif" font-size="20" fill="#fff" text-anchor="middle"><text x="85" y="215">Name</text><text x="205" y="215">Email</text><text x="325" y="215">Message</text><text x="445" y="215">Menu</text><text x="565" y="215">Subscribe</text><text x="685" y="215">Top</text></g>
+</svg>

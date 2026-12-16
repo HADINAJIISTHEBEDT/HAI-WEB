@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="Glowing AI network brain">
+<defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b5cff"/><stop offset="1" stop-color="#ff5e9c"/></linearGradient></defs>
+<rect width="400" height="280" fill="url(#a)"/>
+<g stroke="#fff" stroke-opacity=".7" stroke-width="2.5" fill="none"><path d="M120 140L200 80L280 140L200 200Z"/><path d="M200 80V200M120 140H280"/><path d="M120 140L80 90M280 140L330 100M200 200L240 240M200 80L160 40"/></g>
+<g fill="#fff"><circle cx="120" cy="140" r="12"/><circle cx="200" cy="80" r="14"/><circle cx="280" cy="140" r="12"/><circle cx="200" cy="200" r="14"/><circle cx="80" cy="90" r="7"/><circle cx="330" cy="100" r="7"/><circle cx="240" cy="240" r="7"/><circle cx="160" cy="40" r="7"/></g>
+<circle cx="200" cy="140" r="26" fill="#ffd166"/><text x="200" y="148" text-anchor="middle" font-family="Trebuchet MS,sans-serif" font-size="22" font-weight="700" fill="#2a1a6b">AI</text>
+</svg>

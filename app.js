@@ -40,12 +40,13 @@
       "core values": "about-core-values.svg"
     },
     services: {
-      "web development": "services-web-development.svg",
-      "ai integration": "services-ai-integration.svg",
-      "ai video": "services-ai-integration.svg",
+      "web development": "image-kit/web-development.svg",
+      "ai integration": "image-kit/ai-solutions.svg",
+      "ai video": "image-kit/ai-solutions.svg",
       "system optimization": "services-system-optimization.svg",
-      "cloud & devops": "services-cloud-devops.svg",
-      "security engineering": "services-security-engineering.svg"
+      "cloud & devops": "image-kit/cloud-built-to-scale.svg",
+      "security engineering": "image-kit/secure-by-design.svg",
+      "custom software": "image-kit/custom-software.svg"
     },
     solutions: {
       "enterprise operations": "solutions-enterprise-operations.svg",

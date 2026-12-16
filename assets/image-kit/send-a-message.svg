@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="Paper plane over envelope">
+<defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#ff5e7e"/></linearGradient></defs>
+<rect width="400" height="280" fill="url(#g2)"/>
+<rect x="90" y="120" width="220" height="120" rx="14" fill="#fff"/>
+<path d="M90 134l110 70l110-70" fill="none" stroke="#ff5e7e" stroke-width="6" stroke-linejoin="round"/>
+<path d="M230 40L340 80L270 130L255 100z" fill="#14123a"/><path d="M230 40L255 100L215 90z" fill="#7b5cff"/>
+<path d="M60 110q40-40 110-10" stroke="#fff" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round" fill="none"/>
+</svg>

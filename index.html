@@ -27,7 +27,7 @@
         "description": "HAI Software Intelligence builds AI solutions, websites, custom software, business automation, and secure digital products for modern businesses."
       }
     </script>
-    <link rel="stylesheet" href="./styles.css?v=20261216" />
+    <link rel="stylesheet" href="./styles.css?v=20261216-image-kit" />
   </head>
   <body>
     <header class="site-header">
@@ -66,52 +66,85 @@
               </p>
               <div class="hero-badges editable-block" data-badges></div>
               <div class="hero-actions editable-block" data-hero-ctas></div>
-              <div class="hero-proof" aria-label="Company highlights">
-                <div><strong>AI</strong><span>Ready solutions</span></div>
-                <div><strong>Cloud</strong><span>Built to scale</span></div>
-                <div><strong>Secure</strong><span>By design</span></div>
-              </div>
             </div>
             <div class="hero-media">
               <img data-hero-image src="" alt="Main visual" />
             </div>
+          </div>
+          <div class="hero-proof" aria-label="Company highlights">
+            <div>
+              <img src="./assets/image-kit/ai-solutions.svg" alt="" />
+              <strong>AI</strong>
+              <span>Ready solutions</span>
+            </div>
+            <div>
+              <img src="./assets/image-kit/cloud-built-to-scale.svg" alt="" />
+              <strong>Cloud</strong>
+              <span>Built to scale</span>
+            </div>
+            <div>
+              <img src="./assets/image-kit/secure-by-design.svg" alt="" />
+              <strong>Secure</strong>
+              <span>By design</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="image-kit-banner" aria-label="AI, cloud, and secure technology">
+          <img src="./assets/image-kit/main-visual.svg" alt="" />
+          <div class="image-kit-banner-labels" aria-hidden="true">
+            <span>AI</span>
+            <span>Cloud</span>
+            <span>Secure</span>
           </div>
         </section>
 
         <div data-sections></div>
 
         <section class="section reveal editable-block" id="contact-form-section" data-contact-block>
+          <div class="contact-automation-art" aria-hidden="true">
+            <img src="./assets/image-kit/business-automation.svg" alt="" />
+          </div>
           <h2 data-contact-title>Send a Message</h2>
           <p class="section-description" data-contact-desc>
             Tell us about your project and we will get back to you.
           </p>
-          <form
-            id="public-contact-form"
-            class="contact-form"
-            action="https://formspree.io/f/mbgyyepy"
-            method="POST"
-          >
-            <div class="row">
-              <div class="field">
-                <label for="contactName" data-free-text="label-contact-name">Name</label>
-                <input id="contactName" name="name" autocomplete="name" required />
-              </div>
-              <div class="field">
-                <label for="contactEmail" data-free-text="label-contact-email">Email</label>
-                <input id="contactEmail" name="email" type="email" autocomplete="email" required />
+          <div class="contact-layout">
+            <div class="contact-visual">
+              <img class="contact-illustration" src="./assets/image-kit/send-a-message.svg" alt="" />
+              <div class="contact-security">
+                <img src="./assets/image-kit/secure-by-design.svg" alt="" />
+                <span>Secure by design</span>
               </div>
             </div>
-            <div class="field">
-              <label for="contactMessage" data-free-text="label-contact-message">Message</label>
-              <textarea id="contactMessage" name="message" required></textarea>
-            </div>
-            <div class="mini-actions">
-              <button class="btn-primary" type="submit" id="contact-submit" data-contact-button>
-                Send Message
-              </button>
-            </div>
-            <p id="contact-status" class="section-description" role="status" aria-live="polite"></p>
-          </form>
+            <form
+              id="public-contact-form"
+              class="contact-form"
+              action="https://formspree.io/f/mbgyyepy"
+              method="POST"
+            >
+              <div class="row">
+                <div class="field">
+                  <label for="contactName" data-free-text="label-contact-name">Name</label>
+                  <input id="contactName" name="name" autocomplete="name" required />
+                </div>
+                <div class="field">
+                  <label for="contactEmail" data-free-text="label-contact-email">Email</label>
+                  <input id="contactEmail" name="email" type="email" autocomplete="email" required />
+                </div>
+              </div>
+              <div class="field">
+                <label for="contactMessage" data-free-text="label-contact-message">Message</label>
+                <textarea id="contactMessage" name="message" required></textarea>
+              </div>
+              <div class="mini-actions">
+                <button class="btn-primary" type="submit" id="contact-submit" data-contact-button>
+                  Send Message
+                </button>
+              </div>
+              <p id="contact-status" class="section-description" role="status" aria-live="polite"></p>
+            </form>
+          </div>
         </section>
 
         <section class="section newsletter-section reveal editable-block" id="newsletter-section" data-newsletter-block>
@@ -119,6 +152,7 @@
           <p class="section-description" data-news-desc>
             Get product updates and software insights from HAI.
           </p>
+          <img class="newsletter-art" src="./assets/image-kit/stay-updated.svg" alt="" />
           <form
             id="newsletter-form"
             class="newsletter-form"
@@ -146,6 +180,9 @@
       </div>
     </main>
 
+    <div class="footer-wave" aria-hidden="true">
+      <img src="./assets/image-kit/footer.svg" alt="" />
+    </div>
     <footer class="site-footer">
       <div class="container footer-grid" data-footer-grid>
         <div class="footer-col footer-brand" data-footer-col="brand">
@@ -164,9 +201,9 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="./supabase-config.js?v=20261216"></script>
     <script src="./api-service.js?v=20261216-supabase"></script>
-    <script src="./data.js?v=20261216"></script>
+    <script src="./data.js?v=20261216-image-kit"></script>
     <script src="./admin-live.js?v=20261216-supabase"></script>
-    <script src="./app.js?v=20261216"></script>
+    <script src="./app.js?v=20261216-image-kit"></script>
     <script src="./site-features.js?v=20261216"></script>
   </body>
 </html>
