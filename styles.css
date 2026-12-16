@@ -3161,9 +3161,86 @@ body.brand-intro-active {
 }
 
 @media (max-width: 600px) {
+  .hero {
+    padding-bottom: 0.35rem;
+  }
+
+  .hero-grid {
+    gap: 0.7rem;
+  }
+
+  .hero-copy {
+    min-height: 0;
+    padding: 1.15rem;
+  }
+
+  .hero-eyebrow {
+    margin-bottom: 0.7rem !important;
+    padding: 0.45rem 0.6rem;
+    font-size: 0.64rem !important;
+    letter-spacing: 0.06em;
+    line-height: 1.4;
+  }
+
   .hero-copy h1 {
     max-width: 100%;
-    font-size: clamp(2.15rem, 11vw, 3rem);
+    margin-bottom: 0.6rem;
+    font-size: clamp(2rem, 9.5vw, 2.4rem);
+    line-height: 1.04;
+  }
+
+  .hero-copy p:not(.hero-eyebrow) {
+    font-size: 0.94rem;
+    line-height: 1.5;
+  }
+
+  .hero-badges {
+    gap: 0.3rem;
+    margin-top: 0.65rem;
+  }
+
+  .hero-badges > span,
+  .hero-badges .badge-chip {
+    padding: 0.3rem 0.28rem;
+    font-size: 0.65rem;
+    letter-spacing: 0.05em;
+  }
+
+  .hero-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+    margin-top: 0.85rem;
+  }
+
+  .hero-actions > * {
+    min-width: 0;
+    padding: 0.65rem 0.4rem;
+    font-size: 0.78rem;
+  }
+
+  .hero-media {
+    height: 230px;
+    min-height: 0;
+  }
+
+  .hero-proof {
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+  }
+
+  .hero-proof > div {
+    gap: 0.25rem;
+    padding: 0.55rem 0.25rem;
+  }
+
+  .hero-proof img {
+    width: 34px;
+  }
+
+  .hero-proof span {
+    font-size: 0.58rem;
+    line-height: 1.2;
   }
 
   .hero-media img {
