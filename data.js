@@ -5,8 +5,8 @@
     companyName: "HAI SOFTWARE INTELLIGENCE",
     tagline:
       "Engineering intelligent software, secure systems, and scalable digital products for modern businesses.",
-    logoUrl: "",
-    heroImageUrl: "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1600&q=88",
+    logoUrl: "./assets/logo.svg",
+    heroImageUrl: "./assets/hero.svg",
     primaryColor: "#1e72ff",
     defaultLanguage: "en",
     textOverrides: {},
@@ -635,7 +635,11 @@
     base.companyName = data.companyName || base.companyName;
     base.tagline = data.tagline || base.tagline;
     base.logoUrl = data.logoUrl || base.logoUrl;
-    base.heroImageUrl = data.heroImageUrl || base.heroImageUrl;
+    base.heroImageUrl =
+      data.heroImageUrl ===
+      "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1600&q=88"
+        ? base.heroImageUrl
+        : data.heroImageUrl || base.heroImageUrl;
     base.primaryColor = data.primaryColor || base.primaryColor;
     base.defaultLanguage =
       data.defaultLanguage === "ar" || data.defaultLanguage === "en"

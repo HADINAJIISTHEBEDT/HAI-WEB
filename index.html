@@ -27,7 +27,7 @@
         "description": "HAI Software Intelligence builds AI solutions, websites, custom software, business automation, and secure digital products for modern businesses."
       }
     </script>
-    <link rel="stylesheet" href="./styles.css?v=20260712k" />
+    <link rel="stylesheet" href="./styles.css?v=20261216" />
   </head>
   <body>
     <header class="site-header">
@@ -85,27 +85,32 @@
           <p class="section-description" data-contact-desc>
             Tell us about your project and we will get back to you.
           </p>
-          <form id="public-contact-form" class="contact-form" onsubmit="return false;">
+          <form
+            id="public-contact-form"
+            class="contact-form"
+            action="https://formspree.io/f/mbgyyepy"
+            method="POST"
+          >
             <div class="row">
               <div class="field">
                 <label for="contactName" data-free-text="label-contact-name">Name</label>
-                <input id="contactName" required />
+                <input id="contactName" name="name" autocomplete="name" required />
               </div>
               <div class="field">
                 <label for="contactEmail" data-free-text="label-contact-email">Email</label>
-                <input id="contactEmail" type="email" required />
+                <input id="contactEmail" name="email" type="email" autocomplete="email" required />
               </div>
             </div>
             <div class="field">
               <label for="contactMessage" data-free-text="label-contact-message">Message</label>
-              <textarea id="contactMessage" required></textarea>
+              <textarea id="contactMessage" name="message" required></textarea>
             </div>
             <div class="mini-actions">
               <button class="btn-primary" type="submit" id="contact-submit" data-contact-button>
                 Send Message
               </button>
             </div>
-            <p id="contact-status" class="section-description"></p>
+            <p id="contact-status" class="section-description" role="status" aria-live="polite"></p>
           </form>
         </section>
 
@@ -114,11 +119,29 @@
           <p class="section-description" data-news-desc>
             Get product updates and software insights from HAI.
           </p>
-          <form id="newsletter-form" class="newsletter-form" onsubmit="return false;">
-            <input id="newsletterEmail" type="email" placeholder="your@email.com" required />
+          <form
+            id="newsletter-form"
+            class="newsletter-form"
+            action="https://formspree.io/f/mbgyyepy"
+            method="POST"
+          >
+            <input
+              id="newsletterEmail"
+              name="email"
+              type="email"
+              placeholder="your@email.com"
+              autocomplete="email"
+              required
+            />
+            <input
+              type="hidden"
+              name="_subject"
+              value="HAI website newsletter subscription"
+            />
+            <input type="hidden" name="submission_type" value="Newsletter subscription" />
             <button class="btn-primary" type="submit" data-news-button>Subscribe</button>
           </form>
-          <p id="newsletter-status" class="section-description"></p>
+          <p id="newsletter-status" class="section-description" role="status" aria-live="polite"></p>
         </section>
       </div>
     </main>
@@ -139,9 +162,9 @@
     </button>
 
     <script src="./api-service.js?v=20260825"></script>
-    <script src="./data.js?v=20260825"></script>
+    <script src="./data.js?v=20261216"></script>
     <script src="./admin-live.js?v=20260825"></script>
-    <script src="./app.js?v=20260825"></script>
-    <script src="./site-features.js?v=20260825"></script>
+    <script src="./app.js?v=20261216"></script>
+    <script src="./site-features.js?v=20261216"></script>
   </body>
 </html>

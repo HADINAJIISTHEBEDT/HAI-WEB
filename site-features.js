@@ -1,38 +1,77 @@
 (function () {
   "use strict";
 
+  function showStatus(status, message, color, clearAfter) {
+    if (status.dismissTimer) window.clearTimeout(status.dismissTimer);
+    status.textContent = message;
+    status.style.color = color || "";
+    status.dismissTimer = null;
+    if (clearAfter) {
+      status.dismissTimer = window.setTimeout(function () {
+        status.textContent = "";
+        status.dismissTimer = null;
+      }, clearAfter);
+    }
+  }
+
+  async function submitToFormspree(form) {
+    var response = await fetch(form.action, {
+      method: "POST",
+      headers: { Accept: "application/json" },
+      body: new FormData(form)
+    });
+    var result = {};
+    try {
+      result = await response.json();
+    } catch (error) {
+      result = {};
+    }
+    if (!response.ok) {
+      var formError =
+        result && result.errors && result.errors.length ? result.errors[0].message : "";
+      throw new Error(formError || "Form submission failed.");
+    }
+  }
+
+  function getSubmissionError(error, fallback) {
+    if (error.message === "Failed to fetch") {
+      return "Could not connect to the form service. Please try again.";
+    }
+    return error.message || fallback;
+  }
+
   function initContactForm() {
     var form = document.querySelector("#public-contact-form");
     var status = document.querySelector("#contact-status");
+    var submitButton = document.querySelector("#contact-submit");
     if (!form) return;
 
-    form.addEventListener("submit", function () {
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
       var name = (document.querySelector("#contactName").value || "").trim();
       var email = (document.querySelector("#contactEmail").value || "").trim();
       var message = (document.querySelector("#contactMessage").value || "").trim();
       if (!name || !email || !message) {
-        status.textContent = "Please fill all fields.";
-        status.style.color = "#ff8ea6";
+        showStatus(status, "Please fill all fields.", "#ff8ea6");
         return;
       }
 
-      var messages = [];
       try {
-        messages = JSON.parse(localStorage.getItem("hai_contact_messages") || "[]");
-      } catch (error) {
-        messages = [];
-      }
-      messages.push({
-        name: name,
-        email: email,
-        message: message,
-        createdAt: new Date().toISOString()
-      });
-      localStorage.setItem("hai_contact_messages", JSON.stringify(messages));
+        if (submitButton) submitButton.disabled = true;
+        showStatus(status, "Sending message...");
+        await submitToFormspree(form);
 
-      form.reset();
-      status.textContent = "Message sent. Thank you!";
-      status.style.color = "#7dffb2";
+        form.reset();
+        showStatus(status, "Message sent. Thank you!", "#7dffb2", 5000);
+      } catch (error) {
+        showStatus(
+          status,
+          getSubmissionError(error, "Could not send your message. Please try again."),
+          "#ff8ea6"
+        );
+      } finally {
+        if (submitButton) submitButton.disabled = false;
+      }
     });
   }
 
@@ -41,20 +80,31 @@
     var status = document.querySelector("#newsletter-status");
     if (!form) return;
 
-    form.addEventListener("submit", function () {
+    var submitButton = form.querySelector('button[type="submit"]');
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
       var email = (document.querySelector("#newsletterEmail").value || "").trim();
-      if (!email) return;
-      var list = [];
-      try {
-        list = JSON.parse(localStorage.getItem("hai_newsletter") || "[]");
-      } catch (error) {
-        list = [];
+      if (!email) {
+        showStatus(status, "Please enter your email address.", "#ff8ea6");
+        return;
       }
-      if (list.indexOf(email) === -1) list.push(email);
-      localStorage.setItem("hai_newsletter", JSON.stringify(list));
-      form.reset();
-      status.textContent = "Subscribed successfully.";
-      status.style.color = "#7dffb2";
+
+      try {
+        if (submitButton) submitButton.disabled = true;
+        showStatus(status, "Submitting subscription...");
+        await submitToFormspree(form);
+
+        form.reset();
+        showStatus(status, "Subscribed successfully. Thank you!", "#7dffb2", 5000);
+      } catch (error) {
+        showStatus(
+          status,
+          getSubmissionError(error, "Could not submit your subscription. Please try again."),
+          "#ff8ea6"
+        );
+      } finally {
+        if (submitButton) submitButton.disabled = false;
+      }
     });
   }
 

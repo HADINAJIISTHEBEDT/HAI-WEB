@@ -19,6 +19,83 @@
     "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=900&q=84",
     "https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&w=900&q=84"
   ];
+  var SECTION_COVER_IMAGES = {
+    about: "cover-about.svg",
+    services: "cover-services.svg",
+    solutions: "cover-solutions.svg",
+    links: "cover-links.svg",
+    process: "cover-process.svg",
+    "tech-stack": "cover-tech-stack.svg",
+    faq: "cover-faq.svg",
+    team: "cover-team.svg",
+    portfolio: "cover-portfolio.svg",
+    pricing: "cover-pricing.svg",
+    contact: "cover-contact.svg",
+    why: "cover-why.svg",
+    videos: "cover-videos.svg"
+  };
+  var CARD_IMAGES = {
+    about: {
+      mission: "about-our-mission.svg",
+      vision: "about-our-vision.svg",
+      "core values": "about-core-values.svg"
+    },
+    services: {
+      "web development": "services-web-development.svg",
+      "ai integration": "services-ai-integration.svg",
+      "ai video": "services-ai-integration.svg",
+      "system optimization": "services-system-optimization.svg",
+      "cloud & devops": "services-cloud-devops.svg",
+      "security engineering": "services-security-engineering.svg"
+    },
+    solutions: {
+      "enterprise operations": "solutions-enterprise-operations.svg",
+      "education & training": "solutions-education-training.svg",
+      "e-commerce & retail": "solutions-e-commerce-retail.svg",
+      "professional services": "solutions-professional-services.svg"
+    },
+    links: {
+      "official website": "links-official-website.svg",
+      "contact email": "links-contact-email.svg",
+      "schedule a meeting": "links-schedule-a-meeting.svg"
+    },
+    process: {
+      discovery: "process-1-discovery.svg",
+      "planning & design": "process-2-planning-design.svg",
+      development: "services-web-development.svg",
+      "launch & support": "process-4-launch-support.svg"
+    },
+    "tech-stack": {
+      frontend: "tech-stack-frontend.svg",
+      backend: "tech-stack-backend.svg",
+      "data & ai": "tech-stack-data-ai.svg",
+      "cloud & hosting": "tech-stack-cloud-hosting.svg"
+    },
+    team: {
+      "hadi naji": "team-hadi-naji-founder-ceo.svg",
+      "fayez naji": "team-fayez-naji-co-founder.svg"
+    },
+    portfolio: {
+      "enterprise management portal": "portfolio-enterprise-management-portal.svg",
+      "smart operations dashboard": "portfolio-smart-operations-dashboard.svg",
+      "digital service platform": "portfolio-digital-service-platform.svg"
+    },
+    pricing: {
+      "starter plan": "pricing-starter-plan.svg",
+      "business plan": "pricing-business-plan.svg",
+      "enterprise plan": "pricing-enterprise-plan.svg"
+    },
+    contact: {
+      "business inquiries": "contact-business-inquiries.svg",
+      "technical support": "contact-technical-support.svg"
+    },
+    why: {
+      "clear, honest pricing": "why-clear-honest-pricing.svg",
+      "fast delivery": "why-fast-delivery.svg",
+      "ai where it pays off": "why-ai-where-it-pays-off.svg",
+      "security first": "why-security-first.svg"
+    }
+  };
   var DISTINCT_CARD_IMAGES = {
     services: [
       "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=900&q=84",
@@ -37,8 +114,23 @@
   var HERO_IMAGE_FALLBACK =
     "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1600&q=88";
 
+  function getLocalCardImage(item, section) {
+    var sectionImages = CARD_IMAGES[section.id];
+    if (!sectionImages) return "";
+    var title = (item.title || "").toLowerCase();
+    var matches = Object.keys(sectionImages);
+    for (var i = 0; i < matches.length; i += 1) {
+      if (title.indexOf(matches[i]) >= 0) {
+        return "./assets/" + sectionImages[matches[i]];
+      }
+    }
+    return "";
+  }
+
   function getCardImage(item, section, itemIndex) {
     if (item.imageUrl) return item.imageUrl;
+    var localCardImage = getLocalCardImage(item, section);
+    if (localCardImage) return localCardImage;
     var sectionImages = DISTINCT_CARD_IMAGES[section.id];
     if (sectionImages && sectionImages[itemIndex]) return sectionImages[itemIndex];
     var text = ((section.id || "") + " " + (item.title || "")).toLowerCase();
@@ -787,10 +879,15 @@
       wrapper.appendChild(desc);
     }
 
-    if (section.imageUrl) {
+    var sectionCoverImage =
+      section.imageUrl ||
+      (SECTION_COVER_IMAGES[section.id]
+        ? "./assets/" + SECTION_COVER_IMAGES[section.id]
+        : "");
+    if (sectionCoverImage) {
       var sectionImg = document.createElement("img");
       sectionImg.className = "section-cover-image";
-      sectionImg.src = section.imageUrl;
+      sectionImg.src = sectionCoverImage;
       sectionImg.alt = localizedSection.title || "Section";
       wrapper.appendChild(sectionImg);
     }
