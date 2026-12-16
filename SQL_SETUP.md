@@ -16,7 +16,7 @@ npm install
 Copy-Item .env.example .env
 ```
 
-`.env` is ignored by Git. The server will not start until `ADMIN_PASSWORD` is configured. Without `DATABASE_URL`, content is stored in `data/site-content.json` locally. On Render, PostgreSQL is used automatically.
+`.env` is ignored by Git. The server will not start until `ADMIN_PASSWORD` is configured. Without `DATABASE_URL`, content is stored in `data/site-content.json` locally. A Render service without `DATABASE_URL` also uses file storage, which should not be treated as persistent storage.
 
 3. Start the server:
 
@@ -29,16 +29,18 @@ npm start
 - Site: `http://localhost:5500`
 - Admin login: `http://localhost:5500/admin.html`
 
-## Render deployment
+## Render with Supabase PostgreSQL
 
 1. Push this repo to GitHub.
-2. In Render, create a **Blueprint** from `render.yaml`, or create:
-   - A **PostgreSQL** database named `hai-db`
-   - A **Web Service** using Node
-3. Set environment variables:
-   - `ADMIN_PASSWORD` — your admin password
-   - `DATABASE_URL` — linked automatically from the PostgreSQL service
-4. Deploy.
+2. Create a PostgreSQL project in Supabase, or use an existing project.
+3. In Supabase, open **Connect** and copy a PostgreSQL connection string. Use the session pooler connection string when connecting from Render.
+4. In Render, set these environment variables for the web service:
+   - `ADMIN_PASSWORD` — a new, unique admin password
+   - `DATABASE_URL` — the Supabase connection string
+5. Keep `PGSSL` unset so the server uses TLS for the database connection. Never commit or share the connection string.
+6. Deploy or restart the Render service, then verify `GET /api/health` reports `"database":"postgres"`.
+
+The Render Blueprint in `render.yaml` creates only the web service; it does not create a separately billed Render database. Configure `ADMIN_PASSWORD` and `DATABASE_URL` manually in the Render service's Environment settings.
 
 ## API
 

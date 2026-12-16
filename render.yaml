@@ -10,12 +10,4 @@ services:
       - key: ADMIN_PASSWORD
         sync: false
       - key: DATABASE_URL
-        fromDatabase:
-          name: hai-db
-          property: connectionString
-
-databases:
-  - name: hai-db
-    plan: free
-    databaseName: hai_web
-    user: hai_web
+        sync: false
