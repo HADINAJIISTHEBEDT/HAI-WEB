@@ -3179,3 +3179,22 @@ body.brand-intro-active {
   }
 }
 
+.brand-intro.is-finale .brand-intro-copy {
+  bottom: clamp(210px, 24vh, 285px);
+}
+
+.brand-intro.is-finale .brand-intro-finale h1 {
+  text-shadow: 0 0 34px rgba(48, 177, 255, 0.72), 0 4px 18px rgba(0, 0, 0, 0.75);
+}
+
+.brand-intro.is-finale .brand-intro-finale p {
+  color: #e2f5ff;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9), 0 0 24px rgba(35, 162, 255, 0.58);
+}
+
+@media (max-width: 600px) {
+  .brand-intro.is-finale .brand-intro-copy {
+    bottom: max(170px, 22vh);
+  }
+}
+
