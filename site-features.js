@@ -1,6 +1,10 @@
 (function () {
   "use strict";
 
+  function copy(english, arabic) {
+    return document.documentElement.lang === "ar" ? arabic : english;
+  }
+
   function showStatus(status, message, color, clearAfter) {
     if (status.dismissTimer) window.clearTimeout(status.dismissTimer);
     status.textContent = message;
@@ -35,7 +39,14 @@
 
   function getSubmissionError(error, fallback) {
     if (error.message === "Failed to fetch") {
-      return "Could not connect to the form service. Please try again.";
+      return copy(
+        "Could not connect to the form service. Please try again.",
+        "تعذّر الاتصال بخدمة إرسال النماذج. يُرجى المحاولة مرة أخرى."
+      );
+    }
+    if (document.documentElement.lang === "ar") {
+      console.error("Form submission failed:", error);
+      return "تعذّر إرسال النموذج. يُرجى المحاولة لاحقاً.";
     }
     return error.message || fallback;
   }
@@ -52,21 +63,24 @@
       var email = (document.querySelector("#contactEmail").value || "").trim();
       var message = (document.querySelector("#contactMessage").value || "").trim();
       if (!name || !email || !message) {
-        showStatus(status, "Please fill all fields.", "#ff8ea6");
+        showStatus(status, copy("Please fill all fields.", "يُرجى تعبئة جميع الحقول."), "#ff8ea6");
         return;
       }
 
       try {
         if (submitButton) submitButton.disabled = true;
-        showStatus(status, "Sending message...");
+        showStatus(status, copy("Sending message...", "جارٍ إرسال الرسالة..."));
         await submitToFormspree(form);
 
         form.reset();
-        showStatus(status, "Message sent. Thank you!", "#7dffb2", 5000);
+        showStatus(status, copy("Message sent. Thank you!", "تم إرسال رسالتك، شكراً لك."), "#7dffb2", 5000);
       } catch (error) {
         showStatus(
           status,
-          getSubmissionError(error, "Could not send your message. Please try again."),
+          getSubmissionError(
+            error,
+            copy("Could not send your message. Please try again.", "تعذّر إرسال رسالتك. يُرجى المحاولة مرة أخرى.")
+          ),
           "#ff8ea6"
         );
       } finally {
@@ -85,21 +99,24 @@
       event.preventDefault();
       var email = (document.querySelector("#newsletterEmail").value || "").trim();
       if (!email) {
-        showStatus(status, "Please enter your email address.", "#ff8ea6");
+        showStatus(status, copy("Please enter your email address.", "يُرجى إدخال عنوان بريدك الإلكتروني."), "#ff8ea6");
         return;
       }
 
       try {
         if (submitButton) submitButton.disabled = true;
-        showStatus(status, "Submitting subscription...");
+        showStatus(status, copy("Submitting subscription...", "جارٍ تسجيل اشتراكك..."));
         await submitToFormspree(form);
 
         form.reset();
-        showStatus(status, "Subscribed successfully. Thank you!", "#7dffb2", 5000);
+        showStatus(status, copy("Subscribed successfully. Thank you!", "تم تسجيل اشتراكك بنجاح، شكراً لك."), "#7dffb2", 5000);
       } catch (error) {
         showStatus(
           status,
-          getSubmissionError(error, "Could not submit your subscription. Please try again."),
+          getSubmissionError(
+            error,
+            copy("Could not submit your subscription. Please try again.", "تعذّر تسجيل اشتراكك. يُرجى المحاولة مرة أخرى.")
+          ),
           "#ff8ea6"
         );
       } finally {
@@ -123,8 +140,34 @@
     var btn = document.querySelector("#mobile-menu-btn");
     var sidebar = document.querySelector("#section-sidebar");
     if (!btn || !sidebar) return;
+    btn.setAttribute("aria-controls", sidebar.id);
+    btn.setAttribute("aria-expanded", sidebar.classList.contains("open") ? "true" : "false");
+
+    function closeMenu(restoreFocus) {
+      sidebar.classList.remove("open");
+      btn.setAttribute("aria-expanded", "false");
+      if (restoreFocus) btn.focus();
+    }
+
     btn.addEventListener("click", function () {
-      sidebar.classList.toggle("open");
+      var isOpen = sidebar.classList.toggle("open");
+      btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    });
+
+    sidebar.addEventListener("click", function (event) {
+      if (event.target.closest("[data-nav] a")) closeMenu(false);
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && sidebar.classList.contains("open")) {
+        closeMenu(true);
+      }
+    });
+
+    window.addEventListener("resize", function () {
+      if (window.innerWidth > 960 && sidebar.classList.contains("open")) {
+        closeMenu(false);
+      }
     });
   }
 

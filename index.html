@@ -27,7 +27,7 @@
         "description": "HAI Software Intelligence builds AI solutions, websites, custom software, business automation, and secure digital products for modern businesses."
       }
     </script>
-    <link rel="stylesheet" href="./styles.css?v=20261216-image-kit" />
+    <link rel="stylesheet" href="./styles.css?v=20261216-mobile-navigation" />
   </head>
   <body>
     <header class="site-header">
@@ -36,8 +36,16 @@
           <img class="brand-logo" data-logo src="" alt="Logo" />
           <div class="brand-name" data-company-name>HAI SOFTWARE INTELLIGENCE</div>
         </div>
-        <button id="mobile-menu-btn" class="mobile-menu-btn" type="button" aria-label="Menu">
-          Menu
+        <button
+          id="mobile-menu-btn"
+          class="mobile-menu-btn"
+          type="button"
+          aria-label="Menu"
+          aria-controls="section-sidebar"
+          aria-expanded="false"
+        >
+          <img class="ui-icon" data-image-edit="icon-menu" src="./assets/image-kit/icons/menu.svg" alt="" />
+          <span data-free-text="mobile-menu-label" data-copy-key="menu">Menu</span>
         </button>
         <select id="language-switch" class="language-switch" aria-label="Language"></select>
       </div>
@@ -51,6 +59,7 @@
           class="section-search"
           type="search"
           placeholder="Search sections..."
+          data-copy-placeholder="search-placeholder"
         />
         <nav class="sidebar-nav" data-nav></nav>
       </aside>
@@ -59,7 +68,7 @@
         <section class="hero reveal">
           <div class="hero-grid">
             <div class="hero-copy">
-              <p class="hero-eyebrow">AI Engineering · Secure Systems · Digital Products</p>
+              <p class="hero-eyebrow" data-copy-key="hero-eyebrow">AI Engineering · Secure Systems · Digital Products</p>
               <h1 data-company-name>HAI SOFTWARE INTELLIGENCE</h1>
               <p data-tagline>
                 Build smarter software with intelligent systems.
@@ -71,31 +80,37 @@
               <img data-hero-image src="" alt="Main visual" />
             </div>
           </div>
-          <div class="hero-proof" aria-label="Company highlights">
+          <div class="hero-proof" data-copy-aria="proof-label" aria-label="Company highlights">
             <div>
-              <img src="./assets/image-kit/ai-solutions.svg" alt="" />
-              <strong>AI</strong>
-              <span>Ready solutions</span>
+              <img data-image-edit="hero-proof-ai" src="./assets/image-kit/ai-solutions.svg" alt="" />
+              <strong data-copy-key="proof-ai">AI</strong>
+              <span data-copy-key="proof-ai-desc">Ready solutions</span>
             </div>
             <div>
-              <img src="./assets/image-kit/cloud-built-to-scale.svg" alt="" />
-              <strong>Cloud</strong>
-              <span>Built to scale</span>
+              <img data-image-edit="hero-proof-cloud" src="./assets/image-kit/cloud-built-to-scale.svg" alt="" />
+              <strong data-copy-key="proof-cloud">Cloud</strong>
+              <span data-copy-key="proof-cloud-desc">Built to scale</span>
             </div>
             <div>
-              <img src="./assets/image-kit/secure-by-design.svg" alt="" />
-              <strong>Secure</strong>
-              <span>By design</span>
+              <img data-image-edit="hero-proof-secure" src="./assets/image-kit/secure-by-design.svg" alt="" />
+              <strong data-copy-key="proof-secure">Secure</strong>
+              <span data-copy-key="proof-secure-desc">By design</span>
             </div>
           </div>
         </section>
 
-        <section class="image-kit-banner" aria-label="AI, cloud, and secure technology">
-          <img src="./assets/image-kit/main-visual.svg" alt="" />
+        <section class="image-kit-banner" data-copy-aria="banner-label" aria-label="AI, cloud, and secure technology">
+          <img
+            data-image-edit="image-kit-banner"
+            src="./assets/image-kit/main-visual.svg"
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
           <div class="image-kit-banner-labels" aria-hidden="true">
-            <span>AI</span>
-            <span>Cloud</span>
-            <span>Secure</span>
+            <span data-copy-key="proof-ai">AI</span>
+            <span data-copy-key="proof-cloud">Cloud</span>
+            <span data-copy-key="proof-secure">Secure</span>
           </div>
         </section>
 
@@ -103,7 +118,13 @@
 
         <section class="section reveal editable-block" id="contact-form-section" data-contact-block>
           <div class="contact-automation-art" aria-hidden="true">
-            <img src="./assets/image-kit/business-automation.svg" alt="" />
+            <img
+              data-image-edit="contact-automation"
+              src="./assets/image-kit/business-automation.svg"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
           </div>
           <h2 data-contact-title>Send a Message</h2>
           <p class="section-description" data-contact-desc>
@@ -111,10 +132,23 @@
           </p>
           <div class="contact-layout">
             <div class="contact-visual">
-              <img class="contact-illustration" src="./assets/image-kit/send-a-message.svg" alt="" />
+              <img
+                class="contact-illustration"
+                data-image-edit="contact-illustration"
+                src="./assets/image-kit/send-a-message.svg"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
               <div class="contact-security">
-                <img src="./assets/image-kit/secure-by-design.svg" alt="" />
-                <span>Secure by design</span>
+                <img
+                  data-image-edit="contact-security"
+                  src="./assets/image-kit/secure-by-design.svg"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span data-copy-key="secure-by-design">Secure by design</span>
               </div>
             </div>
             <form
@@ -125,21 +159,30 @@
             >
               <div class="row">
                 <div class="field">
-                  <label for="contactName" data-free-text="label-contact-name">Name</label>
+                  <label for="contactName">
+                    <img class="ui-icon" data-image-edit="icon-contact-name" src="./assets/image-kit/icons/name.svg" alt="" />
+                    <span data-free-text="label-contact-name" data-copy-key="contact-name">Name</span>
+                  </label>
                   <input id="contactName" name="name" autocomplete="name" required />
                 </div>
                 <div class="field">
-                  <label for="contactEmail" data-free-text="label-contact-email">Email</label>
+                  <label for="contactEmail">
+                    <img class="ui-icon" data-image-edit="icon-contact-email" src="./assets/image-kit/icons/email.svg" alt="" />
+                    <span data-free-text="label-contact-email" data-copy-key="contact-email">Email</span>
+                  </label>
                   <input id="contactEmail" name="email" type="email" autocomplete="email" required />
                 </div>
               </div>
               <div class="field">
-                <label for="contactMessage" data-free-text="label-contact-message">Message</label>
+                <label for="contactMessage">
+                  <img class="ui-icon" data-image-edit="icon-contact-message" src="./assets/image-kit/icons/message.svg" alt="" />
+                  <span data-free-text="label-contact-message" data-copy-key="contact-message">Message</span>
+                </label>
                 <textarea id="contactMessage" name="message" required></textarea>
               </div>
               <div class="mini-actions">
-                <button class="btn-primary" type="submit" id="contact-submit" data-contact-button>
-                  Send Message
+                <button class="btn-primary" type="submit" id="contact-submit">
+                  <span data-contact-button>Send Message</span>
                 </button>
               </div>
               <p id="contact-status" class="section-description" role="status" aria-live="polite"></p>
@@ -152,7 +195,14 @@
           <p class="section-description" data-news-desc>
             Get product updates and software insights from HAI.
           </p>
-          <img class="newsletter-art" src="./assets/image-kit/stay-updated.svg" alt="" />
+          <img
+            class="newsletter-art"
+            data-image-edit="newsletter-art"
+            src="./assets/image-kit/stay-updated.svg"
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
           <form
             id="newsletter-form"
             class="newsletter-form"
@@ -164,6 +214,7 @@
               name="email"
               type="email"
               placeholder="your@email.com"
+              data-copy-placeholder="newsletter-placeholder"
               autocomplete="email"
               required
             />
@@ -173,7 +224,10 @@
               value="HAI website newsletter subscription"
             />
             <input type="hidden" name="submission_type" value="Newsletter subscription" />
-            <button class="btn-primary" type="submit" data-news-button>Subscribe</button>
+            <button class="btn-primary" type="submit">
+              <img class="ui-icon" data-image-edit="icon-newsletter" src="./assets/image-kit/icons/subscribe.svg" alt="" />
+              <span data-news-button>Subscribe</span>
+            </button>
           </form>
           <p id="newsletter-status" class="section-description" role="status" aria-live="polite"></p>
         </section>
@@ -181,7 +235,13 @@
     </main>
 
     <div class="footer-wave" aria-hidden="true">
-      <img src="./assets/image-kit/footer.svg" alt="" />
+      <img
+        data-image-edit="footer-wave"
+        src="./assets/image-kit/footer.svg"
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
     </div>
     <footer class="site-footer">
       <div class="container footer-grid" data-footer-grid>
@@ -195,15 +255,15 @@
     </footer>
 
     <button id="back-to-top" class="back-to-top" type="button" aria-label="Back to top">
-      ↑
+      <img class="ui-icon ui-icon-top" data-image-edit="icon-back-to-top" src="./assets/image-kit/icons/top.svg" alt="" />
     </button>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="./supabase-config.js?v=20261216"></script>
     <script src="./api-service.js?v=20261216-supabase"></script>
-    <script src="./data.js?v=20261216-image-kit"></script>
-    <script src="./admin-live.js?v=20261216-supabase"></script>
-    <script src="./app.js?v=20261216-image-kit"></script>
-    <script src="./site-features.js?v=20261216"></script>
+    <script src="./data.js?v=20261216-admin-editing"></script>
+    <script src="./admin-live.js?v=20261216-admin-editing"></script>
+    <script src="./app.js?v=20261216-mobile-navigation"></script>
+    <script src="./site-features.js?v=20261216-mobile-navigation"></script>
   </body>
 </html>

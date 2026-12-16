@@ -10,6 +10,8 @@
     primaryColor: "#1e72ff",
     defaultLanguage: "en",
     textOverrides: {},
+    textOverridesByLanguage: {},
+    imageOverrides: {},
     badges: [
       { id: "b1", text: "Code" },
       { id: "b2", text: "Develop" },
@@ -61,7 +63,7 @@
         }
       },
       ar: {
-        companyName: "HAI SOFTWARE INTELLIGENCE",
+        companyName: "هاي للبرمجيات الذكية",
         tagline:
           "نطوّر برمجيات ذكية وأنظمة آمنة ومنتجات رقمية قابلة للتوسع للشركات الحديثة.",
         badges: ["برمجيات", "تطوير", "حلول", "ابتكار", "أمان", "نمو"],
@@ -466,7 +468,8 @@
   function mergeBadge(item) {
     return {
       id: (item && item.id) || createId("badge"),
-      text: (item && (item.text || item)) || "Badge"
+      text: (item && (item.text || item)) || "Badge",
+      i18n: item && item.i18n && typeof item.i18n === "object" ? item.i18n : {}
     };
   }
 
@@ -475,7 +478,8 @@
       id: (item && item.id) || createId("cta"),
       label: (item && item.label) || "Button",
       href: (item && item.href) || "#",
-      style: (item && item.style) || "primary"
+      style: (item && item.style) || "primary",
+      i18n: item && item.i18n && typeof item.i18n === "object" ? item.i18n : {}
     };
   }
 
@@ -483,7 +487,8 @@
     return {
       id: (item && item.id) || createId("flink"),
       label: (item && item.label) || "Link",
-      href: (item && item.href) || "#"
+      href: (item && item.href) || "#",
+      i18n: item && item.i18n && typeof item.i18n === "object" ? item.i18n : {}
     };
   }
 
@@ -493,6 +498,7 @@
       platform: (item && item.platform) || "youtube",
       label: (item && item.label) || "Social",
       url: (item && item.url) || "",
+      i18n: item && item.i18n && typeof item.i18n === "object" ? item.i18n : {},
       enabled: !item || item.enabled !== false
     };
   }
@@ -679,6 +685,12 @@
       : base.socialLinks;
     base.textOverrides =
       data.textOverrides && typeof data.textOverrides === "object" ? data.textOverrides : {};
+    base.textOverridesByLanguage =
+      data.textOverridesByLanguage && typeof data.textOverridesByLanguage === "object"
+        ? data.textOverridesByLanguage
+        : {};
+    base.imageOverrides =
+      data.imageOverrides && typeof data.imageOverrides === "object" ? data.imageOverrides : {};
     base.contactBlock = Object.assign({}, base.contactBlock, data.contactBlock || {});
     base.newsletterBlock = Object.assign({}, base.newsletterBlock, data.newsletterBlock || {});
 

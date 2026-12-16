@@ -22,6 +22,37 @@
   var lastSerialized = "";
   var applyingHistory = false;
   var HISTORY_MAX = 60;
+  var ADMIN_ARABIC_COPY = {
+    "Admin Edit Mode": "وضع تحرير الموقع",
+    "Click any text to edit. Drag ⋮⋮ to reorder. Save when done.": "انقر على أي نص لتعديله، واسحب ⋮⋮ لإعادة ترتيبه، ثم احفظ التغييرات.",
+    Undo: "تراجع",
+    Redo: "إعادة",
+    "+ Button": "+ زر",
+    "Add Section": "إضافة قسم",
+    Settings: "الإعدادات",
+    Logo: "الشعار",
+    "Main Image": "الصورة الرئيسية",
+    "Social Icons": "أيقونات التواصل",
+    Save: "حفظ",
+    Lock: "قفل",
+    "Click to change logo": "انقر لتغيير الشعار",
+    "Click to change main image": "انقر لتغيير الصورة الرئيسية",
+    "Click to replace image or icon": "انقر لاستبدال الصورة أو الأيقونة",
+    "Nothing to undo.": "لا توجد تغييرات للتراجع عنها.",
+    "Nothing to redo.": "لا توجد تغييرات لإعادتها.",
+    Undone: "تم التراجع عن التغيير.",
+    Redone: "تمت إعادة التغيير.",
+    "Saved.": "تم الحفظ.",
+    "Text updated.": "تم تحديث النص.",
+    "Could not update text.": "تعذّر تحديث النص.",
+    "Image or icon updated.": "تم تحديث الصورة أو الأيقونة.",
+    "Logo updated.": "تم تحديث الشعار.",
+    "Main image updated.": "تم تحديث الصورة الرئيسية."
+  };
+
+  function localizeAdminCopy(value) {
+    return currentLanguage() === "ar" ? ADMIN_ARABIC_COPY[value] || value : value;
+  }
 
   function loadSiteData() {
     try {
@@ -99,7 +130,7 @@
     applyingHistory = false;
     if (typeof rerender === "function") rerender(siteData);
     updateUndoRedoButtons();
-    toast("Undo");
+    toast("Undone");
   }
 
   function redoChange() {
@@ -115,13 +146,13 @@
     applyingHistory = false;
     if (typeof rerender === "function") rerender(siteData);
     updateUndoRedoButtons();
-    toast("Redo");
+    toast("Redone");
   }
 
   function toast(message, isError) {
     var box = document.querySelector("#admin-live-toast");
     if (!box) return;
-    box.textContent = message;
+    box.textContent = localizeAdminCopy(message);
     box.style.color = isError ? "#ff8ea6" : "#9bd0ff";
   }
 
@@ -129,6 +160,34 @@
     return (siteData.sections || []).find(function (section) {
       return section.id === sectionId;
     });
+  }
+
+  function currentLanguage() {
+    return window.HaiSiteApp && typeof window.HaiSiteApp.getCurrentLanguage === "function"
+      ? window.HaiSiteApp.getCurrentLanguage()
+      : "en";
+  }
+
+  function setLocalizedField(target, field, value) {
+    var lang = currentLanguage();
+    if (lang === "en") target[field] = value;
+    if (!target.i18n || typeof target.i18n !== "object") target.i18n = {};
+    if (!target.i18n[lang] || typeof target.i18n[lang] !== "object") target.i18n[lang] = {};
+    target.i18n[lang][field] = value;
+  }
+
+  function setTranslationValue(group, field, value) {
+    var lang = currentLanguage();
+    if (!siteData.translations) siteData.translations = {};
+    if (!siteData.translations[lang]) siteData.translations[lang] = {};
+    siteData.translations[lang][group] = siteData.translations[lang][group] || {};
+    siteData.translations[lang][group][field] = value;
+  }
+
+  function currentFreeTextOverrides() {
+    var lang = currentLanguage();
+    if (lang === "en") return siteData.textOverrides || {};
+    return (siteData.textOverridesByLanguage && siteData.textOverridesByLanguage[lang]) || {};
   }
 
   function refresh() {
@@ -467,102 +526,110 @@
 
   function updateText(type, sectionId, itemIndex, value) {
     if (type === "company-name") {
-      siteData.companyName = value;
+      var lang = currentLanguage();
+      if (lang === "en") siteData.companyName = value;
+      if (!siteData.translations) siteData.translations = {};
+      if (!siteData.translations[lang]) siteData.translations[lang] = {};
+      siteData.translations[lang].companyName = value;
       return true;
     }
     if (type === "tagline") {
-      siteData.tagline = value;
+      var taglineLanguage = currentLanguage();
+      if (taglineLanguage === "en") siteData.tagline = value;
+      if (!siteData.translations) siteData.translations = {};
+      if (!siteData.translations[taglineLanguage]) siteData.translations[taglineLanguage] = {};
+      siteData.translations[taglineLanguage].tagline = value;
       return true;
     }
     if (type === "rights-text") {
-      if (!siteData.translations) siteData.translations = {};
-      if (!siteData.translations.en) siteData.translations.en = {};
-      if (!siteData.translations.en.ui) siteData.translations.en.ui = {};
-      siteData.translations.en.ui.allRightsReserved = value;
+      setTranslationValue("ui", "allRightsReserved", value);
       return true;
     }
     if (type === "contact-title") {
       siteData.contactBlock = siteData.contactBlock || {};
-      siteData.contactBlock.title = value;
+      setLocalizedField(siteData.contactBlock, "title", value);
       return true;
     }
     if (type === "contact-description") {
       siteData.contactBlock = siteData.contactBlock || {};
-      siteData.contactBlock.description = value;
+      setLocalizedField(siteData.contactBlock, "description", value);
       return true;
     }
     if (type === "contact-button") {
       siteData.contactBlock = siteData.contactBlock || {};
-      siteData.contactBlock.buttonText = value;
+      setLocalizedField(siteData.contactBlock, "buttonText", value);
       return true;
     }
     if (type === "news-title") {
       siteData.newsletterBlock = siteData.newsletterBlock || {};
-      siteData.newsletterBlock.title = value;
+      setLocalizedField(siteData.newsletterBlock, "title", value);
       return true;
     }
     if (type === "news-description") {
       siteData.newsletterBlock = siteData.newsletterBlock || {};
-      siteData.newsletterBlock.description = value;
+      setLocalizedField(siteData.newsletterBlock, "description", value);
       return true;
     }
     if (type === "news-button") {
       siteData.newsletterBlock = siteData.newsletterBlock || {};
-      siteData.newsletterBlock.buttonText = value;
+      setLocalizedField(siteData.newsletterBlock, "buttonText", value);
       return true;
     }
     if (type === "badge-text") {
       var bIdx = Number(itemIndex);
       if (!siteData.badges || !siteData.badges[bIdx]) return false;
-      siteData.badges[bIdx].text = value;
+      setLocalizedField(siteData.badges[bIdx], "text", value);
       return true;
     }
     if (type === "cta-label") {
       var cIdx = Number(itemIndex);
       if (!siteData.heroCtas || !siteData.heroCtas[cIdx]) return false;
-      siteData.heroCtas[cIdx].label = value;
+      setLocalizedField(siteData.heroCtas[cIdx], "label", value);
       return true;
     }
     if (type === "section-btn-label") {
       var sBtnSection = findSection(sectionId);
       var sbIdx = Number(itemIndex);
       if (!sBtnSection || !sBtnSection.buttons || !sBtnSection.buttons[sbIdx]) return false;
-      sBtnSection.buttons[sbIdx].label = value;
+      setLocalizedField(sBtnSection.buttons[sbIdx], "label", value);
       return true;
     }
     if (type === "footer-label") {
       var fIdx = Number(itemIndex);
       if (!siteData.footerLinks || !siteData.footerLinks[fIdx]) return false;
-      siteData.footerLinks[fIdx].label = value;
+      setLocalizedField(siteData.footerLinks[fIdx], "label", value);
       return true;
     }
     if (type === "free-text") {
-      if (!siteData.textOverrides || typeof siteData.textOverrides !== "object") {
-        siteData.textOverrides = {};
-      }
       var key = sectionId || "";
       if (!key) return false;
-      siteData.textOverrides[key] = value;
+      var lang = currentLanguage();
+      if (lang === "en") {
+        if (!siteData.textOverrides || typeof siteData.textOverrides !== "object") {
+          siteData.textOverrides = {};
+        }
+        siteData.textOverrides[key] = value;
+      } else {
+        if (!siteData.textOverridesByLanguage || typeof siteData.textOverridesByLanguage !== "object") {
+          siteData.textOverridesByLanguage = {};
+        }
+        if (!siteData.textOverridesByLanguage[lang]) siteData.textOverridesByLanguage[lang] = {};
+        siteData.textOverridesByLanguage[lang][key] = value;
+      }
       return true;
     }
     if (type === "social-label") {
       var sIdx = Number(itemIndex);
       if (!siteData.socialLinks || !siteData.socialLinks[sIdx]) return false;
-      siteData.socialLinks[sIdx].label = value;
+      setLocalizedField(siteData.socialLinks[sIdx], "label", value);
       return true;
     }
     if (type === "sidebar-title") {
-      if (!siteData.translations) siteData.translations = {};
-      if (!siteData.translations.en) siteData.translations.en = {};
-      if (!siteData.translations.en.ui) siteData.translations.en.ui = {};
-      siteData.translations.en.ui.sectionsMenu = value;
+      setTranslationValue("ui", "sectionsMenu", value);
       return true;
     }
     if (type === "admin-link-text") {
-      if (!siteData.translations) siteData.translations = {};
-      if (!siteData.translations.en) siteData.translations.en = {};
-      if (!siteData.translations.en.ui) siteData.translations.en.ui = {};
-      siteData.translations.en.ui.adminPanel = value;
+      setTranslationValue("ui", "adminPanel", value);
       return true;
     }
 
@@ -570,11 +637,11 @@
     if (!section) return false;
 
     if (type === "section-title") {
-      section.title = value;
+      setLocalizedField(section, "title", value);
       return true;
     }
     if (type === "section-description") {
-      section.description = value;
+      setLocalizedField(section, "description", value);
       return true;
     }
 
@@ -583,15 +650,15 @@
     var item = section.items[idx];
 
     if (type === "item-title") {
-      item.title = value;
+      setLocalizedField(item, "title", value);
       return true;
     }
     if (type === "item-description") {
-      item.description = value;
+      setLocalizedField(item, "description", value);
       return true;
     }
     if (type === "item-action-label") {
-      item.actionLabel = value;
+      setLocalizedField(item, "actionLabel", value);
       return true;
     }
     return false;
@@ -1199,7 +1266,7 @@
 
   function isEditableTextTarget(el) {
     if (!el || el.nodeType !== 1) return false;
-    if (el.closest(".admin-live-bar, .hover-toolbar, .hover-btn, .drag-handle, .drop-slot, .card-link-editor, .card-action-del, .media-modal, script, style, noscript")) {
+    if (el.closest(".admin-live-bar, .hover-toolbar, .hover-btn, .drag-handle, .drop-slot, .card-link-editor, .card-action-del, .admin-link-hint, .media-modal, script, style, noscript")) {
       return false;
     }
     if (el.closest("input, textarea, select, option")) return false;
@@ -1254,14 +1321,57 @@
       el.classList.add("inline-editable");
     });
 
+    var textWalker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    var textNodes = [];
+    while (textWalker.nextNode()) {
+      var textNode = textWalker.currentNode;
+      var parent = textNode.parentElement;
+      if (
+        !(textNode.textContent || "").trim() ||
+        !parent ||
+        !isEditableTextTarget(parent) ||
+        parent.closest("[contenteditable='true']")
+      ) {
+        continue;
+      }
+      textNodes.push(textNode);
+    }
+
+    textNodes.forEach(function (textNode) {
+      var editable = document.createElement("span");
+      editable.textContent = textNode.textContent;
+      editable.setAttribute("contenteditable", "true");
+      editable.setAttribute("spellcheck", "true");
+      editable.classList.add("inline-editable");
+      var parent = textNode.parentNode;
+      parent.replaceChild(editable, textNode);
+      editable.setAttribute("data-free-text", buildFreeTextKey(editable));
+    });
+
     if (document.body.dataset.adminTextWired === "1") return;
     document.body.dataset.adminTextWired = "1";
 
     document.addEventListener("click", function (event) {
       var el = event.target.closest("[contenteditable='true']");
       if (!el || !isEditableTextTarget(el)) return;
-      if (el.tagName.toLowerCase() === "a") event.preventDefault();
-    });
+      if (el.closest("a")) event.preventDefault();
+    }, true);
+
+    document.addEventListener("click", function (event) {
+      var el = event.target.closest("[contenteditable='true']");
+      if (!el || !isEditableTextTarget(el) || !el.closest("button")) return;
+      event.preventDefault();
+      event.stopPropagation();
+      el.focus();
+      var range = document.caretRangeFromPoint
+        ? document.caretRangeFromPoint(event.clientX, event.clientY)
+        : null;
+      if (range && el.contains(range.startContainer)) {
+        var selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+    }, true);
 
     document.addEventListener("keydown", function (event) {
       var el = event.target.closest("[contenteditable='true']");
@@ -1300,32 +1410,96 @@
       toast("Text updated.");
     });
 
-    // Re-apply saved free text after keys are attached
-    if (siteData && siteData.textOverrides) {
-      Object.keys(siteData.textOverrides).forEach(function (key) {
-        var el = document.querySelector('[data-free-text="' + key + '"]');
-        if (el) el.textContent = siteData.textOverrides[key];
-      });
-    }
+    var overrides = currentFreeTextOverrides();
+    document.querySelectorAll("[data-free-text]").forEach(function (el) {
+      var key = el.getAttribute("data-free-text");
+      if (Object.prototype.hasOwnProperty.call(overrides, key)) {
+        el.textContent = overrides[key];
+      }
+    });
   }
 
   function wireImageClickTargets() {
     var logo = document.querySelector("[data-logo]");
     if (logo) {
       logo.classList.add("editable-image");
-      logo.title = "Click to change logo";
+      logo.title = localizeAdminCopy("Click to change logo");
+      logo.setAttribute("role", "button");
+      logo.setAttribute("aria-label", logo.title);
+      logo.tabIndex = 0;
       logo.onclick = function () {
+        setSiteImage("logo");
+      };
+      logo.onkeydown = function (event) {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
         setSiteImage("logo");
       };
     }
     var hero = document.querySelector("[data-hero-image]");
     if (hero) {
       hero.classList.add("editable-image");
-      hero.title = "Click to change main image";
+      hero.title = localizeAdminCopy("Click to change main image");
+      hero.setAttribute("role", "button");
+      hero.setAttribute("aria-label", hero.title);
+      hero.tabIndex = 0;
       hero.onclick = function () {
         setSiteImage("hero");
       };
+      hero.onkeydown = function (event) {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        setSiteImage("hero");
+      };
     }
+
+    document.querySelectorAll("[data-image-edit], [data-edit-card-image]").forEach(function (image) {
+      image.classList.add("editable-image");
+      image.title = localizeAdminCopy("Click to replace image or icon");
+      var isNestedControl = image.closest("button, label");
+      if (isNestedControl) {
+        image.removeAttribute("role");
+        image.removeAttribute("aria-label");
+        image.removeAttribute("title");
+        image.setAttribute("aria-hidden", "true");
+        image.tabIndex = -1;
+      } else {
+        image.removeAttribute("aria-hidden");
+        image.setAttribute("role", "button");
+        image.setAttribute("aria-label", image.title);
+        image.tabIndex = 0;
+      }
+      image.onclick = function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        pickImageFile(function (dataUrl) {
+          var sectionId = image.getAttribute("data-section-id");
+          var itemIndex = image.getAttribute("data-item-index");
+          if (image.hasAttribute("data-edit-card-image")) {
+            var section = findSection(sectionId);
+            var item = section && section.items && section.items[Number(itemIndex)];
+            if (!item) {
+              toast("Could not update this image.", true);
+              return;
+            }
+            item.imageUrl = dataUrl;
+          } else {
+            if (!siteData.imageOverrides || typeof siteData.imageOverrides !== "object") {
+              siteData.imageOverrides = {};
+            }
+            siteData.imageOverrides[image.getAttribute("data-image-edit")] = dataUrl;
+          }
+          refresh();
+          toast("Image or icon updated.");
+        });
+      };
+      image.onkeydown = function (event) {
+        if (isNestedControl) return;
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        image.click();
+      };
+    });
   }
 
   function buildToolbar() {
@@ -1337,20 +1511,20 @@
     bar.className = "admin-live-bar";
     bar.innerHTML =
       '<div class="admin-live-left">' +
-      "<strong>Admin Edit Mode</strong>" +
-      '<span id="admin-live-toast">Click any text to edit. Drag ⋮⋮ to reorder. Save when done.</span>' +
+      "<strong>" + localizeAdminCopy("Admin Edit Mode") + "</strong>" +
+      '<span id="admin-live-toast">' + localizeAdminCopy("Click any text to edit. Drag ⋮⋮ to reorder. Save when done.") + "</span>" +
       "</div>" +
       '<div class="mini-actions">' +
-      '<button type="button" class="btn-soft admin-history-btn" id="admin-undo" title="Undo (Ctrl+Z)">← Undo</button>' +
-      '<button type="button" class="btn-soft admin-history-btn" id="admin-redo" title="Redo (Ctrl+Y)">Redo →</button>' +
-      '<button type="button" class="btn-soft" id="admin-add-button">+ Button</button>' +
-      '<button type="button" class="btn-soft" id="admin-add-section">Add Section</button>' +
-      '<button type="button" class="btn-soft" id="admin-settings">Settings</button>' +
-      '<button type="button" class="btn-soft" id="admin-change-logo">Logo</button>' +
-      '<button type="button" class="btn-soft" id="admin-change-hero">Main Image</button>' +
-      '<button type="button" class="btn-soft" id="admin-social">Social Icons</button>' +
-      '<button type="button" class="btn-primary" id="admin-save">Save</button>' +
-      '<button type="button" class="btn-danger" id="admin-lock">Lock</button>' +
+      '<button type="button" class="btn-soft admin-history-btn" id="admin-undo" title="' + localizeAdminCopy("Undo") + ' (Ctrl+Z)">← ' + localizeAdminCopy("Undo") + "</button>" +
+      '<button type="button" class="btn-soft admin-history-btn" id="admin-redo" title="' + localizeAdminCopy("Redo") + ' (Ctrl+Y)">' + localizeAdminCopy("Redo") + " →</button>" +
+      '<button type="button" class="btn-soft" id="admin-add-button">' + localizeAdminCopy("+ Button") + "</button>" +
+      '<button type="button" class="btn-soft" id="admin-add-section">' + localizeAdminCopy("Add Section") + "</button>" +
+      '<button type="button" class="btn-soft" id="admin-settings">' + localizeAdminCopy("Settings") + "</button>" +
+      '<button type="button" class="btn-soft" id="admin-change-logo">' + localizeAdminCopy("Logo") + "</button>" +
+      '<button type="button" class="btn-soft" id="admin-change-hero">' + localizeAdminCopy("Main Image") + "</button>" +
+      '<button type="button" class="btn-soft" id="admin-social">' + localizeAdminCopy("Social Icons") + "</button>" +
+      '<button type="button" class="btn-primary" id="admin-save">' + localizeAdminCopy("Save") + "</button>" +
+      '<button type="button" class="btn-danger" id="admin-lock">' + localizeAdminCopy("Lock") + "</button>" +
       "</div>";
     document.body.appendChild(bar);
 
@@ -1388,6 +1562,38 @@
         });
     });
     updateUndoRedoButtons();
+  }
+
+  function updateToolbarLanguage() {
+    var bar = document.querySelector("#admin-live-bar");
+    if (!bar) return;
+    bar.querySelector(".admin-live-left strong").textContent = localizeAdminCopy("Admin Edit Mode");
+    bar.querySelector("#admin-live-toast").textContent = localizeAdminCopy(
+      "Click any text to edit. Drag ⋮⋮ to reorder. Save when done."
+    );
+    [
+      ["#admin-undo", "← Undo"],
+      ["#admin-redo", "Redo →"],
+      ["#admin-add-button", "+ Button"],
+      ["#admin-add-section", "Add Section"],
+      ["#admin-settings", "Settings"],
+      ["#admin-change-logo", "Logo"],
+      ["#admin-change-hero", "Main Image"],
+      ["#admin-social", "Social Icons"],
+      ["#admin-save", "Save"],
+      ["#admin-lock", "Lock"]
+    ].forEach(function (entry) {
+      var button = bar.querySelector(entry[0]);
+      if (!button) return;
+      var original = entry[1];
+      button.textContent = localizeAdminCopy(original);
+      if (original === "← Undo" || original === "Redo →") {
+        var word = original === "← Undo" ? "Undo" : "Redo";
+        button.textContent = original.charAt(0) === "←"
+          ? "← " + localizeAdminCopy(word)
+          : localizeAdminCopy(word) + " →";
+      }
+    });
   }
 
   window.HaiAdminLive = {
@@ -1428,6 +1634,7 @@
       enableInlineTextEditing();
       wireImageClickTargets();
     },
+    onLanguageChanged: updateToolbarLanguage,
     handleAction: function (payload) {
       if (!payload) return;
       if (payload.action === "add-section") addSection();

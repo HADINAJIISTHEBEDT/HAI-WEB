@@ -5,6 +5,8 @@
   var currentLanguage = "en";
   var currentSectionId = "";
   var latestSiteData = null;
+  var sectionScrollFrame = 0;
+  var sectionScrollSpyWired = false;
   var isAdminPreview =
     new URLSearchParams(window.location.search).get("admin") === "1" &&
     localStorage.getItem("hai_admin_unlocked") === "1";
@@ -163,7 +165,7 @@
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "hover-btn " + (btnDef.className || "");
-      btn.textContent = btnDef.label;
+      btn.textContent = localizeCopy(btnDef.label, currentLanguage);
       btn.addEventListener("click", function (event) {
         event.preventDefault();
         event.stopPropagation();
@@ -180,7 +182,7 @@
     var card = document.querySelector(selector);
     if (!card) return false;
     card.classList.add("card-deep-link-focus");
-    card.scrollIntoView({ behavior: "smooth", block: "center" });
+    scrollElementIntoView(card, "center");
     window.setTimeout(function () {
       card.classList.remove("card-deep-link-focus");
     }, 2600);
@@ -193,6 +195,63 @@
       }, 400);
     }
     return true;
+  }
+
+  function scrollElementIntoView(element, block) {
+    if (!element) return;
+    var reduceMotion =
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    element.scrollIntoView({
+      behavior: reduceMotion ? "auto" : "smooth",
+      block: block || "start"
+    });
+  }
+
+  function setActiveSectionLink(sectionId) {
+    document.querySelectorAll("[data-nav] a[data-section-hash]").forEach(function (link) {
+      link.classList.toggle("active", link.getAttribute("href") === "#" + sectionId);
+    });
+  }
+
+  function updateActiveSectionFromScroll() {
+    var sections = Array.prototype.slice.call(
+      document.querySelectorAll("[data-sections] > .section[id]")
+    );
+    if (!sections.length) return;
+
+    var activationLine = Math.max(100, Math.min(240, window.innerHeight * 0.32));
+    var activeSection = sections[0];
+    sections.forEach(function (section) {
+      if (section.getBoundingClientRect().top <= activationLine) {
+        activeSection = section;
+      }
+    });
+    if (
+      window.innerHeight + window.scrollY >=
+      document.documentElement.scrollHeight - 4
+    ) {
+      activeSection = sections[sections.length - 1];
+    }
+
+    currentSectionId = activeSection.id;
+    setActiveSectionLink(currentSectionId);
+  }
+
+  function wireSectionScrollSpy() {
+    if (!sectionScrollSpyWired) {
+      sectionScrollSpyWired = true;
+      function scheduleUpdate() {
+        if (sectionScrollFrame) return;
+        sectionScrollFrame = window.requestAnimationFrame(function () {
+          sectionScrollFrame = 0;
+          updateActiveSectionFromScroll();
+        });
+      }
+      window.addEventListener("scroll", scheduleUpdate, { passive: true });
+      window.addEventListener("resize", scheduleUpdate);
+    }
+    updateActiveSectionFromScroll();
   }
 
   function navigateToHash(hash) {
@@ -220,17 +279,14 @@
     });
     if (plainSection) {
       currentSectionId = plainSection.id;
-      renderPage(latestSiteData);
-      var sectionsRoot = document.querySelector("[data-sections]");
-      if (sectionsRoot) {
-        sectionsRoot.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
+      setActiveSectionLink(currentSectionId);
+      scrollElementIntoView(document.getElementById(plainSection.id));
       return true;
     }
 
     var el = document.getElementById(id);
     if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      scrollElementIntoView(el);
       return true;
     }
     return false;
@@ -347,10 +403,10 @@
     if (!handle) {
       handle = document.createElement("span");
       handle.className = "drag-handle";
-      handle.title = "Drag to an empty drop place";
       handle.textContent = "⋮⋮";
       el.insertBefore(handle, el.firstChild);
     }
+    handle.title = localizeCopy("Drag to an empty drop place", currentLanguage);
 
     if (el.dataset.dragWired === "1") return;
     el.dataset.dragWired = "1";
@@ -456,7 +512,7 @@
       about: {
         title: "من نحن",
         description:
-          "HAI SOFTWARE INTELLIGENCE شركة برمجيات متخصصة في المنصات الذكية وأتمتة الأعمال وبناء الأنظمة الموثوقة."
+          "شركة HAI للبرمجيات الذكية متخصصة في تطوير منصات الويب الذكية، وأتمتة الأعمال، وبناء الأنظمة الموثوقة. ونساعد المؤسسات على تحويل أفكارها إلى حلول عملية جاهزة للإطلاق، بالاستفادة من الذكاء الاصطناعي والالتزام بأعلى المعايير الهندسية."
       },
       services: {
         title: "خدماتنا",
@@ -484,7 +540,7 @@
       },
       team: {
         title: "فريقنا",
-        description: "قيادة HAI SOFTWARE INTELLIGENCE."
+        description: "فريق قيادة شركة HAI للبرمجيات الذكية."
       },
       portfolio: {
         title: "الأعمال والمشاريع",
@@ -501,6 +557,228 @@
       }
     }
   };
+
+  var ARABIC_COPY = {
+    "HAI SOFTWARE INTELLIGENCE": "هاي للبرمجيات الذكية",
+    "AI Engineering · Secure Systems · Digital Products": "هندسة الذكاء الاصطناعي · أنظمة آمنة · منتجات رقمية",
+    AI: "الذكاء الاصطناعي",
+    Cloud: "السحابة",
+    Secure: "الأمان",
+    Code: "برمجة",
+    Develop: "تطوير",
+    Solve: "حلول",
+    Innovate: "ابتكار",
+    Grow: "نمو",
+    "Ready solutions": "حلول جاهزة",
+    "Built to scale": "مصممة للتوسع",
+    "By design": "منذ مرحلة التصميم",
+    "Secure by design": "الأمان منذ التصميم",
+    "AI, cloud, and secure technology": "تقنيات الذكاء الاصطناعي والحوسبة السحابية والأمن",
+    Menu: "القائمة",
+    Name: "الاسم",
+    Email: "البريد الإلكتروني",
+    Message: "الرسالة",
+    "Send a Message": "أرسل رسالة",
+    "Tell us about your project and we will get back to you.": "أخبرنا عن مشروعك، وسنتواصل معك في أقرب وقت.",
+    "Send Message": "إرسال الرسالة",
+    "Stay Updated": "ابقَ على اطلاع",
+    "Get product updates and software insights from HAI.": "تعرّف على أحدث منتجات HAI ورؤاها في مجال البرمجيات.",
+    Subscribe: "اشترك",
+    "your@email.com": "بريدك الإلكتروني",
+    "Search sections...": "ابحث في الأقسام...",
+    "All rights reserved.": "جميع الحقوق محفوظة.",
+    "Sections": "الأقسام",
+    "Admin Panel": "لوحة الإدارة",
+    "Back to top": "العودة إلى الأعلى",
+    "Preview": "معاينة",
+    Image: "صورة",
+    Video: "فيديو",
+    "Card image": "صورة البطاقة",
+    "Video URL:": "رابط الفيديو:",
+    "Button": "زر",
+    "Open Link": "فتح الرابط",
+    "Open": "فتح",
+    "Visit website": "زيارة الموقع",
+    "Email HAI": "مراسلة HAI",
+    "Request a meeting": "طلب اجتماع",
+    "Contact Us": "تواصل معنا",
+    "About Us": "من نحن",
+    Services: "الخدمات",
+    "Official Website": "الموقع الرسمي",
+    "Visit the HAI SOFTWARE INTELLIGENCE website.": "تصفّح الموقع الرسمي لشركة HAI للبرمجيات الذكية.",
+    "Contact Email": "البريد الإلكتروني للتواصل",
+    "Reach HAI SOFTWARE INTELLIGENCE directly.": "تواصل مباشرةً مع شركة HAI للبرمجيات الذكية.",
+    "Schedule a Meeting": "حدّد موعد اجتماع",
+    "Email our team to arrange a project discovery meeting.": "راسل فريقنا لتنسيق اجتماع أولي لمناقشة مشروعك.",
+    "Our Mission": "رسالتنا",
+    "Deliver powerful and easy-to-use software solutions that improve productivity and create measurable business value.": "تقديم حلول برمجية قوية وسهلة الاستخدام، تعزز الإنتاجية وتحقق قيمة ملموسة للأعمال.",
+    "Our Vision": "رؤيتنا",
+    "Become a trusted global partner for intelligent software transformation and innovation.": "أن نصبح شريكاً عالمياً موثوقاً في التحول الرقمي الذكي والابتكار.",
+    "Core Values": "قيمنا الجوهرية",
+    "Quality, security, speed, transparency, and long-term partnership.": "الجودة، والأمان، والسرعة، والشفافية، والشراكة طويلة الأمد.",
+    "Web Development": "تطوير الويب",
+    "Custom responsive websites, dashboards, portals, and full-stack web applications.": "تصميم وتطوير مواقع متجاوبة ولوحات تحكم وبوابات وتطبيقات ويب متكاملة.",
+    "Custom Software": "برمجيات مخصصة",
+    "Purpose-built applications designed around your workflows, users, and business goals.": "تطبيقات مصممة خصيصاً لتلائم آليات عملك ومستخدميك وأهدافك التجارية.",
+    "AI Integration": "دمج الذكاء الاصطناعي",
+    "Integrate machine intelligence into operations, support systems, and business analytics.": "دمج تقنيات الذكاء الاصطناعي في العمليات وأنظمة الدعم وتحليلات الأعمال.",
+    "System Optimization": "تحسين الأنظمة",
+    "Performance tuning, scaling architecture, and reliability improvements for existing systems.": "تحسين الأداء، وتوسيع البنية التقنية، ورفع موثوقية الأنظمة القائمة.",
+    "Cloud & DevOps": "الحوسبة السحابية وعمليات التطوير",
+    "Cloud deployment pipelines, monitoring, CI/CD, and infrastructure best practices.": "خطوط نشر سحابية، ومراقبة مستمرة، وتكامل ونشر متواصلان، وأفضل ممارسات البنية التحتية.",
+    "Security Engineering": "هندسة الأمن السيبراني",
+    "Secure coding, access controls, and architecture hardening for business-critical apps.": "برمجة آمنة، وضبط للصلاحيات، وتعزيز للبنية التقنية للتطبيقات الحيوية للأعمال.",
+    "Industries & Solutions": "القطاعات والحلول",
+    "We build tailored software products for different sectors and operating models.": "نطوّر منتجات برمجية مصممة لتلبية احتياجات قطاعات ونماذج تشغيل متنوعة.",
+    "Enterprise Operations": "عمليات المؤسسات",
+    "Internal systems for workflow management, approvals, task automation, and reporting.": "أنظمة داخلية لإدارة سير العمل والموافقات وأتمتة المهام وإعداد التقارير.",
+    "Education & Training": "التعليم والتدريب",
+    "Learning portals, progress dashboards, content systems, and communication tools.": "بوابات تعليمية ولوحات لمتابعة التقدم وأنظمة لإدارة المحتوى وأدوات للتواصل.",
+    "E-commerce & Retail": "التجارة الإلكترونية والتجزئة",
+    "Smart storefronts, product management systems, and customer engagement features.": "متاجر إلكترونية ذكية وأنظمة لإدارة المنتجات وأدوات لتعزيز تفاعل العملاء.",
+    "Professional Services": "الخدمات المهنية",
+    "Service portals, booking systems, service tracking, and digital business workflows.": "بوابات للخدمات وأنظمة للحجز ومتابعة الطلبات وإدارة إجراءات الأعمال رقمياً.",
+    "Useful Links": "روابط مفيدة",
+    "Official links, resources, and communication channels.": "روابط رسمية وموارد مفيدة وقنوات للتواصل.",
+    "How We Work": "منهجية عملنا",
+    "Our delivery process is structured for speed, quality, and transparency.": "نتبع منهجية تنفيذ منظمة تضمن السرعة والجودة والشفافية في جميع المراحل.",
+    "1. Discovery": "١. الاستكشاف",
+    "Understand goals, users, technical requirements, and business priorities.": "نحدّد الأهداف والمستخدمين والمتطلبات التقنية وأولويات العمل.",
+    "2. Planning & Design": "٢. التخطيط والتصميم",
+    "Define architecture, milestones, UX direction, and implementation roadmap.": "نضع البنية التقنية والمراحل الرئيسية وتوجه تجربة المستخدم وخطة التنفيذ.",
+    "3. Development": "٣. التطوير",
+    "Build iteratively with continuous testing, reviews, and communication.": "نطوّر الحل على مراحل، مع الاختبار والمراجعة والتواصل المستمر.",
+    "4. Launch & Support": "٤. الإطلاق والدعم",
+    "Deploy, monitor, optimize, and support your platform after release.": "نطلق منصتك ونراقبها ونحسّنها، ونواصل دعمها بعد النشر.",
+    "Technology Stack": "التقنيات المستخدمة",
+    "We use reliable modern technologies for front-end, back-end, data, and cloud.": "نستخدم تقنيات حديثة وموثوقة للواجهات الأمامية والخلفية والبيانات والحوسبة السحابية.",
+    Frontend: "الواجهة الأمامية",
+    "HTML, CSS, JavaScript, TypeScript, React, and modern UI frameworks.": "HTML وCSS وJavaScript وTypeScript وReact وأطر العمل الحديثة لبناء واجهات المستخدم.",
+    Backend: "الواجهة الخلفية",
+    "Node.js, Python, REST APIs, authentication systems, and scalable services.": "Node.js وPython وواجهات REST وأنظمة المصادقة والخدمات القابلة للتوسع.",
+    "Data & AI": "البيانات والذكاء الاصطناعي",
+    "SQL databases, analytics pipelines, and AI model integrations.": "قواعد بيانات SQL وخطوط معالجة التحليلات ودمج نماذج الذكاء الاصطناعي.",
+    "Cloud & Hosting": "الحوسبة السحابية والاستضافة",
+    "Cloud hosting, CDN delivery, and secure deployment workflows.": "استضافة سحابية وتوزيع عبر شبكات توصيل المحتوى (CDN) وإجراءات نشر آمنة.",
+    "Frequently Asked Questions": "الأسئلة الشائعة",
+    "Answers to common questions about our services, timelines, and collaboration.": "إجابات عن الأسئلة الشائعة حول خدماتنا ومدد التنفيذ وآلية التعاون.",
+    "How long does a project take?": "كم يستغرق تنفيذ المشروع؟",
+    "Project timelines depend on complexity; small websites can launch in weeks, larger platforms in phases.": "تختلف مدة التنفيذ بحسب تعقيد المشروع؛ فقد يُنجز الموقع البسيط خلال أسابيع، بينما تُطوّر المنصات الأكبر على مراحل.",
+    "Do you provide maintenance after launch?": "هل تقدمون خدمات الصيانة بعد الإطلاق؟",
+    "Yes. We provide support, updates, monitoring, and feature expansion plans.": "نعم. نقدّم الدعم والتحديثات والمراقبة وخططاً لتوسيع الخصائص.",
+    "Can we request custom features later?": "هل يمكننا طلب خصائص مخصصة لاحقاً؟",
+    "Absolutely. The platform is built to evolve, and your admin workflow already supports content expansion.": "بالتأكيد. صُممت المنصة لتتطور مع احتياجاتك، كما تتيح لوحة الإدارة إضافة المزيد من المحتوى.",
+    "Hadi Naji - Founder & CEO": "هادي ناجي — المؤسس والرئيس التنفيذي",
+    "Leads company strategy, product direction, and innovation initiatives.": "يقود استراتيجية الشركة وتوجه المنتجات ومبادرات الابتكار.",
+    "Fayez Naji - Co-Founder": "فايز ناجي — الشريك المؤسس",
+    "Co-leads the company and supports product and business direction.": "يشارك في قيادة الشركة ودعم توجهاتها في المنتجات والأعمال.",
+    "Portfolio / Projects": "معرض الأعمال والمشاريع",
+    "Selected software projects and business solutions.": "نماذج مختارة من المشاريع البرمجية والحلول المخصصة للأعمال.",
+    "Enterprise Management Portal": "بوابة إدارة المؤسسات",
+    "Centralized workflow, approvals, and reporting platform for internal operations.": "منصة موحّدة لإدارة سير العمل والموافقات والتقارير والعمليات الداخلية.",
+    "Smart Operations Dashboard": "لوحة ذكية لإدارة العمليات",
+    "Real-time analytics and performance dashboard for service businesses.": "لوحة لمتابعة الأداء وتحليل البيانات لحظياً في شركات الخدمات.",
+    "Digital Service Platform": "منصة الخدمات الرقمية",
+    "Online booking, account management, and communication suite.": "منظومة متكاملة للحجز الإلكتروني وإدارة الحسابات والتواصل.",
+    "Pricing / Plans": "الأسعار والباقات",
+    "Flexible engagement models for startups, SMEs, and enterprises.": "نماذج تعاون مرنة تناسب الشركات الناشئة والصغيرة والمتوسطة والمؤسسات.",
+    "Starter Plan": "الباقة التأسيسية",
+    "Landing pages, small business websites, and essential integrations. Ideal for early-stage teams.": "صفحات هبوط ومواقع للشركات الصغيرة وعمليات تكامل أساسية؛ خيار مثالي للفرق في بداياتها.",
+    "Business Plan": "باقة الأعمال",
+    "Full web applications, admin systems, and structured support for growing companies.": "تطبيقات ويب متكاملة وأنظمة إدارية ودعم منظم للشركات النامية.",
+    "Enterprise Plan": "باقة المؤسسات",
+    "Custom architecture, advanced security, automation, and dedicated long-term partnership.": "بنية تقنية مخصصة وأمن متقدم وأتمتة وشراكة طويلة الأمد.",
+    "Contact": "التواصل",
+    "Business Inquiries": "استفسارات الأعمال",
+    "For new projects, partnerships, and proposals.": "للاستفسار عن المشاريع الجديدة والشراكات والمقترحات.",
+    "Technical Support": "الدعم التقني",
+    "For product support, issue reporting, and maintenance requests.": "للحصول على دعم المنتجات والإبلاغ عن المشكلات وطلب الصيانة.",
+    YouTube: "يوتيوب",
+    Instagram: "إنستغرام",
+    Facebook: "فيسبوك",
+    "No cards yet. Hover this section and click + Add Card.": "لا توجد بطاقات بعد. مرّر المؤشر فوق هذا القسم، ثم اختر «إضافة بطاقة».",
+    "Company highlights": "أبرز مزايانا",
+    "+ Add": "+ إضافة",
+    Img: "صورة",
+    "+ Btn": "+ زر",
+    Link: "رابط",
+    Dup: "نسخ",
+    Up: "أعلى",
+    Down: "أسفل",
+    Delete: "حذف",
+    Del: "حذف",
+    "+ Section": "+ قسم",
+    "+ Card": "+ بطاقة",
+    Edit: "تعديل",
+    "+ Badge": "+ شارة",
+    "+ Link": "+ رابط",
+    "+ Social": "+ حساب",
+    Hide: "إخفاء",
+    Show: "إظهار",
+    "Add button next to Contact Us": "إضافة زر بجوار «تواصل معنا»",
+    "Drag to an empty drop place": "اسحب إلى موضع فارغ",
+    "Remove button": "إزالة الزر"
+  };
+
+  function localizeCopy(value, lang) {
+    if (lang !== "ar" || !value) return value;
+    return ARABIC_COPY[value] || value;
+  }
+
+  function getLocalizedBlockText(block, field, fallback, lang) {
+    var localized = block && block.i18n && block.i18n[lang] && block.i18n[lang][field];
+    return localized || localizeCopy((block && block[field]) || fallback, lang);
+  }
+
+  function applyStaticTranslations() {
+    document.querySelectorAll("[data-copy-key]").forEach(function (el) {
+      var key = el.getAttribute("data-copy-key");
+      var value = {
+        menu: "Menu",
+        "hero-eyebrow": "AI Engineering · Secure Systems · Digital Products",
+        "proof-ai": "AI",
+        "proof-cloud": "Cloud",
+        "proof-secure": "Secure",
+        "proof-ai-desc": "Ready solutions",
+        "proof-cloud-desc": "Built to scale",
+        "proof-secure-desc": "By design",
+        "secure-by-design": "Secure by design",
+        "contact-name": "Name",
+        "contact-email": "Email",
+        "contact-message": "Message"
+      }[key];
+      if (value) el.textContent = localizeCopy(value, currentLanguage);
+    });
+
+    document.querySelectorAll("[data-copy-placeholder]").forEach(function (el) {
+      var key = el.getAttribute("data-copy-placeholder");
+      var value = key === "search-placeholder" ? "Search sections..." : "your@email.com";
+      el.placeholder = localizeCopy(value, currentLanguage);
+    });
+
+    document.querySelectorAll("[data-copy-aria]").forEach(function (el) {
+      var key = el.getAttribute("data-copy-aria");
+      if (key === "banner-label") {
+        el.setAttribute("aria-label", localizeCopy("AI, cloud, and secure technology", currentLanguage));
+      }
+      if (key === "proof-label") {
+        el.setAttribute("aria-label", localizeCopy("Company highlights", currentLanguage));
+      }
+    });
+
+    var backToTop = document.querySelector("#back-to-top");
+    if (backToTop) {
+      backToTop.setAttribute(
+        "aria-label",
+        localizeCopy("Back to top", currentLanguage)
+      );
+    }
+
+    var menuButton = document.querySelector("#mobile-menu-btn");
+    if (menuButton) {
+      menuButton.setAttribute("aria-label", localizeCopy("Menu", currentLanguage));
+    }
+  }
 
   function setThemeColor(color) {
     var valid = /^#[\da-fA-F]{6}$/.test(color) ? color : "#1e72ff";
@@ -526,7 +804,9 @@
   }
 
   function applyFreeTextOverrides(data) {
-    var map = data && data.textOverrides ? data.textOverrides : null;
+    var map = currentLanguage === "en"
+      ? data && data.textOverrides
+      : data && data.textOverridesByLanguage && data.textOverridesByLanguage[currentLanguage];
     if (!map) return;
     Object.keys(map).forEach(function (key) {
       var el = document.querySelector('[data-free-text="' + key + '"]');
@@ -534,6 +814,15 @@
         el = document.getElementById(key.slice(3));
       }
       if (el) el.textContent = map[key];
+    });
+  }
+
+  function applyImageOverrides(data) {
+    var map = data && data.imageOverrides ? data.imageOverrides : null;
+    if (!map) return;
+    document.querySelectorAll("[data-image-edit]").forEach(function (image) {
+      var key = image.getAttribute("data-image-edit");
+      if (map[key]) image.src = map[key];
     });
   }
 
@@ -549,9 +838,10 @@
   function localizeSection(section, lang) {
     var table = SECTION_I18N[lang] || {};
     var match = table[section.id] || {};
+    var localized = section.i18n && section.i18n[lang] ? section.i18n[lang] : {};
     return {
-      title: match.title || section.title,
-      description: match.description || section.description
+      title: localized.title || match.title || localizeCopy(section.title, lang),
+      description: localized.description || match.description || localizeCopy(section.description, lang)
     };
   }
 
@@ -559,7 +849,7 @@
     if (item && item.i18n && item.i18n[lang] && item.i18n[lang][field]) {
       return item.i18n[lang][field];
     }
-    return item && item[field] ? item[field] : "";
+    return item && item[field] ? localizeCopy(item[field], lang) : "";
   }
 
   function getYouTubeEmbed(url) {
@@ -645,7 +935,7 @@
           iframe.style.width = "100%";
           iframe.style.height = "360px";
           iframe.style.border = "0";
-          openMediaModal(item.title || "Video", iframe);
+          openMediaModal(getLocalizedItemText(item, currentLanguage, "title") || localizeCopy("Video", currentLanguage), iframe);
         } else if (item.videoUrl) {
           window.open(item.videoUrl, "_blank", "noopener,noreferrer");
         }
@@ -654,9 +944,9 @@
       if (actionType === "image" && item.imageUrl) {
         var img = document.createElement("img");
         img.src = item.imageUrl;
-        img.alt = item.title || "Image";
+        img.alt = getLocalizedItemText(item, currentLanguage, "title") || localizeCopy("Image", currentLanguage);
         img.style.width = "100%";
-        openMediaModal(item.title || "Image", img);
+        openMediaModal(getLocalizedItemText(item, currentLanguage, "title") || localizeCopy("Image", currentLanguage), img);
       }
     });
     wrap.appendChild(btn);
@@ -665,7 +955,7 @@
       del.type = "button";
       del.className = "card-action-del";
       del.textContent = "×";
-      del.title = "Remove button";
+      del.title = localizeCopy("Remove button", currentLanguage);
       del.addEventListener("click", function (event) {
         event.preventDefault();
         event.stopPropagation();
@@ -887,6 +1177,9 @@
     if (sectionCoverImage) {
       var sectionImg = document.createElement("img");
       sectionImg.className = "section-cover-image";
+      sectionImg.setAttribute("data-image-edit", "section-cover:" + section.id);
+      sectionImg.loading = "lazy";
+      sectionImg.decoding = "async";
       sectionImg.src = sectionCoverImage;
       sectionImg.alt = localizedSection.title || "Section";
       wrapper.appendChild(sectionImg);
@@ -903,7 +1196,7 @@
         a.className = (btnDef.style === "soft" ? "btn-soft" : "btn-primary") + " section-cta";
         a.href = btnDef.href || "#";
         var label = document.createElement("span");
-        label.textContent = btnDef.label || "Button";
+        label.textContent = getLocalizedItemText(btnDef, currentLanguage, "label") || localizeCopy("Button", currentLanguage);
         if (isAdminPreview) {
           label.setAttribute("data-inline-edit", "section-btn-label");
           label.setAttribute("data-section-id", section.id);
@@ -1030,8 +1323,16 @@
       if (cardImageUrl) {
         var cardImg = document.createElement("img");
         cardImg.className = "card-image";
+        cardImg.loading = "lazy";
+        cardImg.decoding = "async";
+        if (isAdminPreview) {
+          cardImg.setAttribute("data-edit-card-image", "true");
+          cardImg.setAttribute("data-section-id", section.id);
+          cardImg.setAttribute("data-item-index", String(itemIndex));
+        }
         cardImg.src = cardImageUrl;
-        cardImg.alt = item.title || "Card image";
+        cardImg.alt = getLocalizedItemText(item, currentLanguage, "title") ||
+          localizeCopy("Card image", currentLanguage);
         cardImg.loading = "lazy";
         card.appendChild(cardImg);
       }
@@ -1079,7 +1380,7 @@
     if (isAdminPreview && !items.length) {
       var empty = document.createElement("p");
       empty.className = "section-description";
-      empty.textContent = "No cards yet. Hover this section and click + Add Card.";
+      empty.textContent = localizeCopy("No cards yet. Hover this section and click + Add Card.", currentLanguage);
       wrapper.appendChild(empty);
     }
 
@@ -1098,9 +1399,10 @@
     switcher.innerHTML = "";
 
     var options = [
-      { code: "en", label: "English" },
+      { code: "en", label: currentLanguage === "ar" ? "الإنجليزية" : "English" },
       { code: "ar", label: "العربية" }
     ];
+    switcher.setAttribute("aria-label", currentLanguage === "ar" ? "اللغة" : "Language");
 
     options.forEach(function (opt) {
       var option = document.createElement("option");
@@ -1123,11 +1425,15 @@
     latestSiteData = data;
     var langData = getLanguageData(data, currentLanguage);
     var uiLabels = langData.ui || {};
-    var localizedCompany = langData.companyName || data.companyName;
+    var localizedCompany = localizeCopy(langData.companyName || data.companyName, currentLanguage);
     var localizedTagline = langData.tagline || data.tagline;
 
     applyLanguageDirection(currentLanguage);
+    applyStaticTranslations();
     renderLanguageSwitch(data);
+    if (window.HaiAdminLive && typeof window.HaiAdminLive.onLanguageChanged === "function") {
+      window.HaiAdminLive.onLanguageChanged(currentLanguage);
+    }
     document.title = localizedCompany;
 
     var companyNameEls = document.querySelectorAll("[data-company-name]");
@@ -1158,7 +1464,8 @@
         var wrap = document.createElement("span");
         wrap.className = "badge-chip editable-block";
         var textEl = document.createElement("span");
-        textEl.textContent = badge.text || badge;
+        textEl.textContent = getLocalizedItemText(badge, currentLanguage, "text") ||
+          localizeCopy(badge.text || badge, currentLanguage);
         if (isAdminPreview) {
           textEl.setAttribute("data-inline-edit", "badge-text");
           textEl.setAttribute("data-item-index", String(badgeIndex));
@@ -1187,7 +1494,7 @@
         var addBadgeBtn = document.createElement("button");
         addBadgeBtn.type = "button";
         addBadgeBtn.className = "hover-btn hover-btn-add add-inline-btn";
-        addBadgeBtn.textContent = "+ Badge";
+        addBadgeBtn.textContent = localizeCopy("+ Badge", currentLanguage);
         addBadgeBtn.addEventListener("click", function () {
           sendAdminAction({ action: "add-badge" });
         });
@@ -1206,7 +1513,7 @@
         link.className = (cta.style === "soft" ? "btn-soft" : "btn-primary") + " hero-cta";
         link.href = cta.href || "#";
         var label = document.createElement("span");
-        label.textContent = cta.label || "Button";
+        label.textContent = getLocalizedItemText(cta, currentLanguage, "label") || localizeCopy("Button", currentLanguage);
         if (isAdminPreview) {
           label.setAttribute("data-inline-edit", "cta-label");
           label.setAttribute("data-item-index", String(ctaIndex));
@@ -1251,8 +1558,8 @@
         var addCtaBtn = document.createElement("button");
         addCtaBtn.type = "button";
         addCtaBtn.className = "hover-btn hover-btn-add add-inline-btn hero-add-btn";
-        addCtaBtn.textContent = "+ Btn";
-        addCtaBtn.title = "Add button next to Contact Us";
+        addCtaBtn.textContent = localizeCopy("+ Btn", currentLanguage);
+        addCtaBtn.title = localizeCopy("Add button next to Contact Us", currentLanguage);
         addCtaBtn.addEventListener("click", function () {
           sendAdminAction({ action: "add-cta" });
         });
@@ -1268,15 +1575,15 @@
       var contactDesc = document.querySelector("[data-contact-desc]");
       var contactBtn = document.querySelector("[data-contact-button]");
       if (contactTitle) {
-        contactTitle.textContent = contactBlock.title || "Send a Message";
+        contactTitle.textContent = getLocalizedBlockText(contactBlock, "title", "Send a Message", currentLanguage);
         if (isAdminPreview) contactTitle.setAttribute("data-inline-edit", "contact-title");
       }
       if (contactDesc) {
-        contactDesc.textContent = contactBlock.description || "";
+        contactDesc.textContent = getLocalizedBlockText(contactBlock, "description", "", currentLanguage);
         if (isAdminPreview) contactDesc.setAttribute("data-inline-edit", "contact-description");
       }
       if (contactBtn) {
-        contactBtn.textContent = contactBlock.buttonText || "Send Message";
+        contactBtn.textContent = getLocalizedBlockText(contactBlock, "buttonText", "Send Message", currentLanguage);
         if (isAdminPreview) contactBtn.setAttribute("data-inline-edit", "contact-button");
       }
       if (isAdminPreview) {
@@ -1313,18 +1620,20 @@
       var newsBtn = document.querySelector("[data-news-button]");
       var newsInput = document.querySelector("#newsletterEmail");
       if (newsTitle) {
-        newsTitle.textContent = newsBlock.title || "Stay Updated";
+        newsTitle.textContent = getLocalizedBlockText(newsBlock, "title", "Stay Updated", currentLanguage);
         if (isAdminPreview) newsTitle.setAttribute("data-inline-edit", "news-title");
       }
       if (newsDesc) {
-        newsDesc.textContent = newsBlock.description || "";
+        newsDesc.textContent = getLocalizedBlockText(newsBlock, "description", "", currentLanguage);
         if (isAdminPreview) newsDesc.setAttribute("data-inline-edit", "news-description");
       }
       if (newsBtn) {
-        newsBtn.textContent = newsBlock.buttonText || "Subscribe";
+        newsBtn.textContent = getLocalizedBlockText(newsBlock, "buttonText", "Subscribe", currentLanguage);
         if (isAdminPreview) newsBtn.setAttribute("data-inline-edit", "news-button");
       }
-      if (newsInput) newsInput.placeholder = newsBlock.placeholder || "your@email.com";
+      if (newsInput) {
+        newsInput.placeholder = getLocalizedBlockText(newsBlock, "placeholder", "your@email.com", currentLanguage);
+      }
       if (isAdminPreview) {
         newsSection.appendChild(
           createHoverToolbar(
@@ -1360,7 +1669,7 @@
         var a = document.createElement("a");
         a.href = item.href || "#";
         var label = document.createElement("span");
-        label.textContent = item.label || "Link";
+        label.textContent = getLocalizedItemText(item, currentLanguage, "label") || localizeCopy("Link", currentLanguage);
         if (isAdminPreview) {
           label.setAttribute("data-inline-edit", "footer-label");
           label.setAttribute("data-item-index", String(index));
@@ -1405,7 +1714,7 @@
         var addFooterBtn = document.createElement("button");
         addFooterBtn.type = "button";
         addFooterBtn.className = "hover-btn hover-btn-add add-inline-btn";
-        addFooterBtn.textContent = "+ Link";
+        addFooterBtn.textContent = localizeCopy("+ Link", currentLanguage);
         addFooterBtn.addEventListener("click", function () {
           sendAdminAction({ action: "add-footer-link" });
         });
@@ -1430,7 +1739,7 @@
         a.target = "_blank";
         a.rel = "noopener noreferrer";
         a.title = social.label || social.platform;
-        a.textContent =
+        var platformLabel =
           social.platform === "youtube"
             ? "YouTube"
             : social.platform === "instagram"
@@ -1438,8 +1747,12 @@
               : social.platform === "facebook"
                 ? "Facebook"
                 : social.label || "Social";
+        a.textContent =
+          getLocalizedItemText(social, currentLanguage, "label") ||
+          localizeCopy(platformLabel, currentLanguage);
         if (isAdminPreview) {
-          a.textContent = social.label || a.textContent;
+          a.textContent = getLocalizedItemText(social, currentLanguage, "label") ||
+            localizeCopy(social.label || a.textContent, currentLanguage);
           a.setAttribute("data-inline-edit", "social-label");
           a.setAttribute("data-item-index", String(index));
         }
@@ -1478,7 +1791,7 @@
         var addSocialBtn = document.createElement("button");
         addSocialBtn.type = "button";
         addSocialBtn.className = "hover-btn hover-btn-add add-inline-btn";
-        addSocialBtn.textContent = "+ Social";
+        addSocialBtn.textContent = localizeCopy("+ Social", currentLanguage);
         addSocialBtn.addEventListener("click", function () {
           sendAdminAction({ action: "add-social" });
         });
@@ -1490,25 +1803,23 @@
 
     var adminLink = document.querySelector("[data-admin-link]");
     if (adminLink) {
-      adminLink.textContent = uiLabels.adminPanel || "Admin Panel";
+      adminLink.textContent = localizeCopy(uiLabels.adminPanel || "Admin Panel", currentLanguage);
       if (isAdminPreview) adminLink.setAttribute("data-inline-edit", "admin-link-text");
     }
 
     var rights = document.querySelector("[data-rights]");
     if (rights) {
-      rights.textContent = uiLabels.allRightsReserved || "All rights reserved.";
+      rights.textContent = localizeCopy(
+        uiLabels.allRightsReserved || "All rights reserved.",
+        currentLanguage
+      );
       if (isAdminPreview) rights.setAttribute("data-inline-edit", "rights-text");
     }
 
     var sidebarTitle = document.querySelector("[data-sidebar-title]");
     if (sidebarTitle) {
-      sidebarTitle.textContent = uiLabels.sectionsMenu || "Sections";
+      sidebarTitle.textContent = localizeCopy(uiLabels.sectionsMenu || "Sections", currentLanguage);
       if (isAdminPreview) sidebarTitle.setAttribute("data-inline-edit", "sidebar-title");
-    }
-
-    var mobileMenuBtn = document.querySelector("#mobile-menu-btn");
-    if (mobileMenuBtn && isAdminPreview) {
-      mobileMenuBtn.setAttribute("data-free-text", "mobile-menu-label");
     }
 
     var logo = document.querySelector("[data-logo]");
@@ -1519,13 +1830,17 @@
         var mark = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#86a9ff"/><stop offset="1" stop-color="#5b73d9"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="#101a2e"/><path d="M18 16h10v32H18zm18 0h10v32H36zM28 29h8v7h-8z" fill="url(#g)"/><circle cx="50" cy="14" r="5" fill="#7cdbcf"/></svg>';
         logo.src = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(mark);
       }
-      logo.alt = localizedCompany + " logo";
+      logo.alt = currentLanguage === "ar"
+        ? localizedCompany + " - الشعار"
+        : localizedCompany + " logo";
     }
 
     var hero = document.querySelector("[data-hero-image]");
     if (hero) {
       hero.src = data.heroImageUrl || HERO_IMAGE_FALLBACK;
-      hero.alt = localizedCompany + " visual";
+      hero.alt = currentLanguage === "ar"
+        ? localizedCompany + " - الصورة الرئيسية"
+        : localizedCompany + " visual";
     }
 
     setThemeColor(data.primaryColor);
@@ -1591,19 +1906,20 @@
             event.preventDefault();
             return;
           }
+          if (!isAdminPreview) return;
           event.preventDefault();
-          currentSectionId = section.id;
-          renderPage(data);
+          navigateToHash("#" + section.id);
         });
         nav.appendChild(link);
       });
 
-    var selectedSection = visibleSections.find(function (section) {
-      return section.id === currentSectionId;
+    visibleSections.forEach(function (section) {
+      sectionsRoot.appendChild(renderSection(section, currentLanguage, uiLabels));
     });
-    sectionsRoot.appendChild(renderSection(selectedSection, currentLanguage, uiLabels));
+    wireSectionScrollSpy();
 
     applyFreeTextOverrides(data);
+    applyImageOverrides(data);
 
     if (window.HaiAdminLive && typeof window.HaiAdminLive.onRendered === "function") {
       window.HaiAdminLive.onRendered();
@@ -1657,6 +1973,9 @@
 
   window.HaiSiteApp = {
     openSection: navigateToHash,
+    getCurrentLanguage: function () {
+      return currentLanguage;
+    },
     getCurrentSectionId: function () {
       return currentSectionId;
     }
