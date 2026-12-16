@@ -5,7 +5,6 @@
   var currentLanguage = "en";
   var currentSectionId = "";
   var latestSiteData = null;
-  var LOCAL_CONTENT_KEY = "hai_site_content_local_v2";
   var isAdminPreview =
     new URLSearchParams(window.location.search).get("admin") === "1" &&
     localStorage.getItem("hai_admin_unlocked") === "1";
@@ -1620,6 +1619,7 @@
 
   async function start() {
     var siteData = dataApi.clone(dataApi.DEFAULT_SITE_DATA);
+    window.HaiSiteContentLoadFailed = false;
     try {
       if (window.HaiApi && window.HaiApi.isConfigured()) {
         siteData = await window.HaiApi.loadContent(
@@ -1628,24 +1628,14 @@
         );
       }
     } catch (error) {
-      console.warn("Failed to load SQL content:", error.message);
-      try {
-        var localRaw = localStorage.getItem(LOCAL_CONTENT_KEY);
-        if (localRaw) {
-          siteData = dataApi.normalize(JSON.parse(localRaw));
-        }
-      } catch (localError) {}
+      window.HaiSiteContentLoadFailed = true;
+      console.error("Failed to load Supabase content:", error.message);
     }
 
     if (window.HaiAdminLive && window.HaiAdminLive.isActive) {
       siteData = window.HaiAdminLive.getData
         ? window.HaiAdminLive.getData() || siteData
         : siteData;
-      // Prefer storage again after admin-live init load
-      try {
-        var adminRaw = localStorage.getItem(LOCAL_CONTENT_KEY);
-        if (adminRaw) siteData = dataApi.normalize(JSON.parse(adminRaw));
-      } catch (error) {}
     }
 
     currentLanguage = siteData.defaultLanguage || "en";

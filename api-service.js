@@ -1,97 +1,108 @@
 (function () {
   "use strict";
 
-  var AUTH_TOKEN_KEY = "hai_auth_token";
-  var API_BASE = "";
+  var CONTENT_ID = "main";
+  var AUTH_KEY = "hai_admin_unlocked";
+  var config = window.HAI_SUPABASE_CONFIG || {};
+  var sdk = window.supabase;
+  var client =
+    sdk &&
+    typeof sdk.createClient === "function" &&
+    config.url &&
+    config.publishableKey
+      ? sdk.createClient(config.url, config.publishableKey)
+      : null;
 
-  function apiUrl(path) {
-    return API_BASE + path;
-  }
-
-  function getAuthToken() {
-    return localStorage.getItem(AUTH_TOKEN_KEY) || "";
-  }
-
-  function setAuthToken(token) {
-    if (token) {
-      localStorage.setItem(AUTH_TOKEN_KEY, token);
-    } else {
-      localStorage.removeItem(AUTH_TOKEN_KEY);
+  function requireClient() {
+    if (!client) {
+      throw new Error("Supabase is not configured. Check supabase-config.js.");
     }
-  }
-
-  function authHeaders() {
-    var headers = { "Content-Type": "application/json" };
-    var token = getAuthToken();
-    if (token) headers.Authorization = "Bearer " + token;
-    return headers;
-  }
-
-  async function parseJsonResponse(response) {
-    var body = await response.json().catch(function () {
-      return {};
-    });
-    if (!response.ok) {
-      throw new Error(body.error || "Request failed.");
-    }
-    return body;
+    return client;
   }
 
   async function loadContent(defaultData, normalizeData) {
-    var response = await fetch(apiUrl("/api/content"), {
-      method: "GET",
-      headers: { Accept: "application/json" }
-    });
-    var body = await parseJsonResponse(response);
-    return normalizeData(body.data || defaultData);
+    var result = await requireClient()
+      .from("site_content")
+      .select("payload")
+      .eq("id", CONTENT_ID)
+      .maybeSingle();
+
+    if (result.error) throw result.error;
+    return normalizeData(result.data ? result.data.payload : defaultData);
   }
 
   async function saveContent(data, normalizeData) {
     var normalized = normalizeData(data);
-    var response = await fetch(apiUrl("/api/content"), {
-      method: "PUT",
-      headers: authHeaders(),
-      body: JSON.stringify(normalized)
-    });
-    var body = await parseJsonResponse(response);
-    return normalizeData(body.data || normalized);
+    var result = await requireClient()
+      .from("site_content")
+      .upsert(
+        {
+          id: CONTENT_ID,
+          payload: normalized,
+          updated_at: new Date().toISOString()
+        },
+        { onConflict: "id" }
+      )
+      .select("payload")
+      .single();
+
+    if (result.error) throw result.error;
+    return normalizeData(result.data.payload || normalized);
   }
 
-  async function signIn(password) {
-    var response = await fetch(apiUrl("/api/auth/login"), {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password: password })
+  async function isAdmin() {
+    var current = requireClient();
+    var userResult = await current.auth.getUser();
+    if (userResult.error) throw userResult.error;
+    if (!userResult.data.user) return false;
+
+    var adminResult = await current
+      .from("site_admins")
+      .select("user_id")
+      .eq("user_id", userResult.data.user.id)
+      .maybeSingle();
+
+    if (adminResult.error) throw adminResult.error;
+    return Boolean(adminResult.data);
+  }
+
+  async function signIn(email, password) {
+    var current = requireClient();
+    var result = await current.auth.signInWithPassword({
+      email: email,
+      password: password
     });
-    var body = await parseJsonResponse(response);
-    setAuthToken(body.token || "");
-    return body;
+
+    if (result.error) throw result.error;
+
+    try {
+      if (!(await isAdmin())) {
+        throw new Error("This account is not authorized to edit the website.");
+      }
+      return result.data;
+    } catch (error) {
+      await current.auth.signOut();
+      throw error;
+    }
   }
 
   async function signOut() {
-    var token = getAuthToken();
-    if (token) {
-      try {
-        await fetch(apiUrl("/api/auth/logout"), {
-          method: "POST",
-          headers: authHeaders()
-        });
-      } catch (error) {}
+    try {
+      var result = await requireClient().auth.signOut();
+      if (result.error) throw result.error;
+    } finally {
+      localStorage.removeItem(AUTH_KEY);
     }
-    setAuthToken("");
-  }
-
-  function isConfigured() {
-    return !window.location.hostname.endsWith(".github.io");
   }
 
   window.HaiApi = {
-    isConfigured: isConfigured,
+    isConfigured: function () {
+      return Boolean(client);
+    },
+    isAdmin: isAdmin,
     loadContent: loadContent,
     saveContent: saveContent,
     signIn: signIn,
-    signOut: signOut,
-    getAuthToken: getAuthToken,
-    setAuthToken: setAuthToken
+    signOut: signOut
   };
 })();

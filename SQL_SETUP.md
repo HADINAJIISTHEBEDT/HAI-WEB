@@ -1,57 +1,29 @@
-# SQL Setup (HAI Website)
+# GitHub Pages with Supabase
 
-The site now stores all content in SQL instead of Firestore.
+The GitHub Pages site connects directly to Supabase. It does not need Render to load or save site content.
 
-## Local development
+## One-time Supabase setup
 
-1. Install dependencies:
+1. In Supabase, open **SQL Editor** and run [`supabase/schema.sql`](./supabase/schema.sql). This creates the content and admin-allowlist tables with Row Level Security enabled.
+2. In **Authentication → Users**, create your admin account with an email and a strong password. Keep the password private.
+3. Copy that user's UUID. In SQL Editor, add the account to the admin allowlist:
 
-```bash
-npm install
-```
+   ```sql
+   INSERT INTO public.site_admins (user_id)
+   VALUES ('PASTE_AUTH_USER_UUID_HERE')
+   ON CONFLICT DO NOTHING;
+   ```
 
-2. Create a private `.env` file from the example and replace the placeholder with a unique admin password:
+4. `supabase-config.js` contains the Supabase project URL and **publishable** API key. Publishable keys are intended for browser use; never put a Supabase secret/service-role key or database password in frontend code.
+5. Push the site files to GitHub. GitHub Pages will deploy the updated static site.
+6. Open `/admin.html` on the GitHub Pages site and sign in with the Supabase admin account. Changes are saved to Supabase when you click **Save**.
 
-```powershell
-Copy-Item .env.example .env
-```
+The public website can read site content. Only signed-in accounts listed in `site_admins` can write it; database policies enforce this even if someone bypasses the admin interface.
 
-`.env` is ignored by Git. The server will not start until `ADMIN_PASSWORD` is configured. Without `DATABASE_URL`, content is stored in `data/site-content.json` locally. A Render service without `DATABASE_URL` also uses file storage, which should not be treated as persistent storage.
+## Password safety
 
-3. Start the server:
+The database connection URI is not used by the GitHub Pages app. A database password that has been shared should still be reset in Supabase. The browser app uses only the project's publishable API key and Supabase Auth.
 
-```bash
-npm start
-```
+## Existing pgAdmin data
 
-4. Open:
-
-- Site: `http://localhost:5500`
-- Admin login: `http://localhost:5500/admin.html`
-
-## Render with Supabase PostgreSQL
-
-1. Push this repo to GitHub.
-2. Create a PostgreSQL project in Supabase, or use an existing project.
-3. In Supabase, open **Connect** and copy a PostgreSQL connection string. Use the session pooler connection string when connecting from Render.
-4. In Render, set these environment variables for the web service:
-   - `ADMIN_PASSWORD` — a new, unique admin password
-   - `DATABASE_URL` — the Supabase connection string
-5. Keep `PGSSL` unset so the server uses TLS for the database connection. Never commit or share the connection string.
-6. Deploy or restart the Render service, then verify `GET /api/health` reports `"database":"postgres"`.
-
-The Render Blueprint in `render.yaml` creates only the web service; it does not create a separately billed Render database. Configure `ADMIN_PASSWORD` and `DATABASE_URL` manually in the Render service's Environment settings.
-
-## API
-
-- `GET /api/content` — load public site content
-- `PUT /api/content` — save content (requires admin token)
-- `POST /api/auth/login` — `{ "password": "..." }` returns `{ "token": "..." }`
-- `POST /api/auth/logout` — revoke current token
-
-## Database tables
-
-- `site_content` — full site JSON (`id = main`)
-- `admin_sessions` — admin login tokens
-
-Schema file: `server/schema.sql`
+The pgAdmin database is separate. This setup does not automatically copy or synchronize its existing records. Export/import that content separately if you need to preserve it.

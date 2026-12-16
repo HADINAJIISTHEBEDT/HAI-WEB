@@ -66,7 +66,11 @@
   function syncToServer() {
     if (!window.HaiApi) {
       toast("API not loaded.", true);
-      return Promise.reject(new Error("API not loaded."));
+      return Promise.resolve(false);
+    }
+    if (window.HaiSiteContentLoadFailed) {
+      toast("Could not load saved Supabase content. Reload before saving.", true);
+      return Promise.resolve(false);
     }
     return window.HaiApi.saveContent(siteData, dataApi.normalize)
       .then(function (saved) {
@@ -74,10 +78,11 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(siteData));
         lastSerialized = JSON.stringify(siteData);
         toast("Saved to database.");
+        return true;
       })
       .catch(function (error) {
         toast("Database save failed: " + error.message, true);
-        throw error;
+        return false;
       });
   }
 
@@ -1370,11 +1375,17 @@
       syncToServer();
     });
     document.querySelector("#admin-lock").addEventListener("click", function () {
-      if (window.HaiApi && window.HaiApi.signOut) {
-        window.HaiApi.signOut();
-      }
-      localStorage.removeItem(AUTH_KEY);
-      window.location.href = "./admin.html";
+      var signOut = window.HaiApi && window.HaiApi.signOut
+        ? window.HaiApi.signOut()
+        : Promise.resolve();
+      signOut
+        .then(function () {
+          localStorage.removeItem(AUTH_KEY);
+          window.location.href = "./admin.html";
+        })
+        .catch(function (error) {
+          toast("Sign-out failed: " + error.message, true);
+        });
     });
     updateUndoRedoButtons();
   }
