@@ -202,10 +202,24 @@
     var reduceMotion =
       window.matchMedia &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    element.scrollIntoView({
-      behavior: reduceMotion ? "auto" : "smooth",
-      block: block || "start"
+    var behavior = reduceMotion ? "auto" : "smooth";
+    if (block === "center") {
+      element.scrollIntoView({ behavior: behavior, block: "center" });
+      return;
+    }
+
+    var topOffset = 16;
+    [".site-header", "#admin-live-bar"].forEach(function (selector) {
+      var stickyElement = document.querySelector(selector);
+      if (!stickyElement) return;
+      var position = window.getComputedStyle(stickyElement).position;
+      var rect = stickyElement.getBoundingClientRect();
+      if ((position === "sticky" || position === "fixed") && rect.bottom > 0) {
+        topOffset = Math.max(topOffset, rect.bottom + 12);
+      }
     });
+    var top = window.scrollY + element.getBoundingClientRect().top - topOffset;
+    window.scrollTo({ top: Math.max(0, top), behavior: behavior });
   }
 
   function setActiveSectionLink(sectionId) {
@@ -279,7 +293,7 @@
     });
     if (plainSection) {
       currentSectionId = plainSection.id;
-      setActiveSectionLink(currentSectionId);
+      renderPage(latestSiteData);
       scrollElementIntoView(document.getElementById(plainSection.id));
       return true;
     }
@@ -1082,7 +1096,7 @@
 
   function renderSection(section, lang, uiLabels) {
     var wrapper = document.createElement("section");
-    wrapper.className = "section reveal show";
+    wrapper.className = "section reveal show section-view-transition";
     wrapper.id = section.id;
     if (isAdminPreview) {
       wrapper.classList.add("editable-block");
@@ -1913,9 +1927,10 @@
         nav.appendChild(link);
       });
 
-    visibleSections.forEach(function (section) {
-      sectionsRoot.appendChild(renderSection(section, currentLanguage, uiLabels));
+    var selectedSection = visibleSections.find(function (section) {
+      return section.id === currentSectionId;
     });
+    sectionsRoot.appendChild(renderSection(selectedSection, currentLanguage, uiLabels));
     wireSectionScrollSpy();
 
     applyFreeTextOverrides(data);

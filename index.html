@@ -27,9 +27,50 @@
         "description": "HAI Software Intelligence builds AI solutions, websites, custom software, business automation, and secure digital products for modern businesses."
       }
     </script>
-    <link rel="stylesheet" href="./styles.css?v=20261216-mobile-navigation" />
+    <link rel="stylesheet" href="./styles.css?v=20261216-3d-hero-v3" />
   </head>
   <body>
+    <div
+      id="brand-intro"
+      class="brand-intro"
+      role="dialog"
+      aria-modal="true"
+      aria-label="HAI brand introduction"
+      hidden
+    >
+      <canvas id="brand-intro-canvas" aria-hidden="true"></canvas>
+      <div class="brand-intro-vignette" aria-hidden="true"></div>
+      <div class="brand-intro-top">
+        <span class="brand-intro-mark">HAI <span>/ 01</span></span>
+        <div class="brand-intro-controls">
+          <button id="brand-intro-sound" class="brand-intro-control" type="button" aria-pressed="false">
+            Sound off
+          </button>
+          <button id="brand-intro-skip" class="brand-intro-skip" type="button">
+            <span id="brand-intro-skip-label">Skip intro</span>
+            <span id="brand-intro-countdown" aria-hidden="true">22</span>
+          </button>
+        </div>
+      </div>
+      <div class="brand-intro-copy">
+        <p id="brand-intro-stage-label" class="brand-intro-stage-label" aria-live="polite"></p>
+        <div id="brand-intro-finale" class="brand-intro-finale" hidden>
+          <h1 id="brand-intro-company">HAI SOFTWARE INTELLIGENCE</h1>
+          <p id="brand-intro-slogan">Build smarter software with intelligent systems.</p>
+        </div>
+      </div>
+      <div
+        class="brand-intro-progress"
+        role="progressbar"
+        aria-label="Introduction progress"
+        aria-valuemin="0"
+        aria-valuemax="22"
+        aria-valuenow="0"
+      >
+        <span></span>
+      </div>
+    </div>
+
     <header class="site-header">
       <div class="container header-inner">
         <div class="brand">
@@ -69,7 +110,7 @@
           <div class="hero-grid">
             <div class="hero-copy">
               <p class="hero-eyebrow" data-copy-key="hero-eyebrow">AI Engineering · Secure Systems · Digital Products</p>
-              <h1 data-company-name>HAI SOFTWARE INTELLIGENCE</h1>
+              <h1 data-company-name tabindex="-1">HAI SOFTWARE INTELLIGENCE</h1>
               <p data-tagline>
                 Build smarter software with intelligent systems.
               </p>
@@ -263,7 +304,8 @@
     <script src="./api-service.js?v=20261216-supabase"></script>
     <script src="./data.js?v=20261216-admin-editing"></script>
     <script src="./admin-live.js?v=20261216-admin-editing"></script>
-    <script src="./app.js?v=20261216-mobile-navigation"></script>
+    <script src="./app.js?v=20261216-section-panels-v2"></script>
     <script src="./site-features.js?v=20261216-mobile-navigation"></script>
+    <script src="./intro-animation.js?v=20261216-3d-hero-v3"></script>
   </body>
 </html>
