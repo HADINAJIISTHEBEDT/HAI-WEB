@@ -246,6 +246,45 @@ app.get("*", (_req, res) => {
   res.sendFile(path.join(ROOT, "index.html"));
 });
 
-app.listen(PORT, () => {
-  console.log(`HAI WEB running on http://localhost:${PORT} (${store.kind})`);
-});
+async function syncContentFromGithub() {
+  const token = process.env.GITHUB_TOKEN;
+  if (!token) return;
+  const repo = process.env.GITHUB_REPO || "HADINAJIISTHEBEDT/HAI-WEB";
+  const filePath = "content/site-content.json";
+  try {
+    const headers = { Accept: "application/vnd.github+json", Authorization: "Bearer " + token };
+    const commitRes = await fetch(
+      "https://api.github.com/repos/" + repo + "/commits?path=" + filePath + "&per_page=1",
+      { headers: headers, signal: AbortSignal.timeout(8000) }
+    );
+    if (!commitRes.ok) return;
+    const commits = await commitRes.json();
+    if (!Array.isArray(commits) || !commits.length) return;
+    const commitDate = new Date(commits[0].commit.author.date);
+    const local = await store.getContent();
+    const localDate = local && local.updatedAt ? new Date(local.updatedAt) : null;
+    if (localDate && localDate >= commitDate) return;
+
+    const fileRes = await fetch(
+      "https://api.github.com/repos/" + repo + "/contents/" + filePath + "?ref=main",
+      {
+        headers: Object.assign({}, headers, { Accept: "application/vnd.github.raw" }),
+        signal: AbortSignal.timeout(8000)
+      }
+    );
+    if (!fileRes.ok) return;
+    const data = normalizeSiteData(await fileRes.json());
+    await store.saveContent(data);
+    console.log("Content synced from GitHub (" + commitDate.toISOString() + ").");
+  } catch (error) {
+    console.warn("GitHub content sync skipped:", error.message);
+  }
+}
+
+syncContentFromGithub()
+  .catch(function () {})
+  .then(function () {
+    app.listen(PORT, () => {
+      console.log(`HAI WEB running on http://localhost:${PORT} (${store.kind})`);
+    });
+  });

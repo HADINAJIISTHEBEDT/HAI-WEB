@@ -114,58 +114,133 @@
     return { data: JSON.parse(base64ToUtf8(result.content)), sha: result.sha };
   }
 
+  function shortText(value, max) {
+    var text = String(value == null ? "" : value).replace(/\s+/g, " ").trim();
+    if (!text) return "(empty)";
+    var limit = max || 40;
+    return text.length > limit ? text.slice(0, limit) + "…" : text;
+  }
+
   function describeChanges(before, after) {
     if (!before) return "Admin: create site content";
-    var changes = [];
-    function changed(key) {
-      return JSON.stringify(before[key]) !== JSON.stringify(after[key]);
+    var out = [];
+    function push(label) {
+      if (label && out.indexOf(label) < 0) out.push(label);
     }
-    var labels = {
-      companyName: "company name",
-      tagline: "description",
-      logoUrl: "logo",
-      heroImageUrl: "main image",
-      primaryColor: "color",
-      defaultLanguage: "language",
-      badges: "badges",
-      heroCtas: "hero buttons",
-      footerLinks: "footer links",
-      socialLinks: "social links",
-      footerOrder: "footer order",
-      contactBlock: "contact block",
-      newsletterBlock: "newsletter block",
-      translations: "translations",
-      textOverrides: "text",
-      textOverridesByLanguage: "text",
-      imageOverrides: "images"
-    };
-    Object.keys(labels).forEach(function (key) {
-      if (changed(key)) changes.push(labels[key]);
+    function fieldDiff(oldObj, newObj, key, name) {
+      var a = oldObj ? oldObj[key] : undefined;
+      var b = newObj ? newObj[key] : undefined;
+      if (JSON.stringify(a) === JSON.stringify(b)) return;
+      if (typeof a === "string" || typeof b === "string") {
+        push(name + ': "' + shortText(a) + '" → "' + shortText(b) + '"');
+      } else {
+        push(name + " changed");
+      }
+    }
+    function mapDiff(oldMap, newMap, name) {
+      oldMap = oldMap || {};
+      newMap = newMap || {};
+      var keys = {};
+      Object.keys(oldMap).forEach(function (key) { keys[key] = true; });
+      Object.keys(newMap).forEach(function (key) { keys[key] = true; });
+      Object.keys(keys).forEach(function (key) {
+        var a = oldMap[key];
+        var b = newMap[key];
+        if (JSON.stringify(a) === JSON.stringify(b)) return;
+        push(name + ': "' + shortText(a) + '" → "' + shortText(b) + '"');
+      });
+    }
+    function linkArrayDiff(oldList, newList, name) {
+      oldList = Array.isArray(oldList) ? oldList : [];
+      newList = Array.isArray(newList) ? newList : [];
+      var max = Math.max(oldList.length, newList.length);
+      for (var i = 0; i < max; i += 1) {
+        var a = oldList[i];
+        var b = newList[i];
+        if (JSON.stringify(a) === JSON.stringify(b)) continue;
+        var label = (b && b.label) || (a && a.label) || name + " " + (i + 1);
+        if (!a) {
+          push(name + " added " + label);
+        } else if (!b) {
+          push(name + " removed " + label);
+        } else {
+          var oldTarget = a.href || a.url || "";
+          var newTarget = b.href || b.url || "";
+          if (oldTarget !== newTarget) {
+            push(name + " " + label + ': "' + shortText(oldTarget) + '" → "' + shortText(newTarget) + '"');
+          } else {
+            push(name + " " + label + " changed");
+          }
+        }
+      }
+    }
+
+    fieldDiff(before, after, "companyName", "company name");
+    fieldDiff(before, after, "tagline", "description");
+    fieldDiff(before, after, "logoUrl", "logo");
+    fieldDiff(before, after, "heroImageUrl", "main image");
+    fieldDiff(before, after, "primaryColor", "color");
+    fieldDiff(before, after, "defaultLanguage", "language");
+    fieldDiff(before, after, "footerOrder", "footer order");
+    fieldDiff(before, after, "contactBlock", "contact block");
+    fieldDiff(before, after, "newsletterBlock", "newsletter block");
+
+    linkArrayDiff(before.footerLinks, after.footerLinks, "footer");
+    linkArrayDiff(before.socialLinks, after.socialLinks, "social");
+    linkArrayDiff(before.heroCtas, after.heroCtas, "hero button");
+
+    mapDiff(before.textOverrides, after.textOverrides, "text");
+    Object.keys(after.textOverridesByLanguage || {}).forEach(function (lang) {
+      mapDiff(
+        (before.textOverridesByLanguage || {})[lang],
+        after.textOverridesByLanguage[lang],
+        lang + " text"
+      );
     });
+    mapDiff(before.imageOverrides, after.imageOverrides, "image");
 
     var beforeSections = Array.isArray(before.sections) ? before.sections : [];
     var afterSections = Array.isArray(after.sections) ? after.sections : [];
     var byId = {};
-    beforeSections.forEach(function (section) {
-      byId[section.id] = section;
-    });
+    beforeSections.forEach(function (section) { byId[section.id] = section; });
     var seen = {};
     afterSections.forEach(function (section) {
       seen[section.id] = true;
       var old = byId[section.id];
-      if (!old) changes.push("add section " + (section.title || section.id));
-      else if (JSON.stringify(old) !== JSON.stringify(section)) {
-        changes.push("section " + (section.title || section.id));
+      var name = section.title || section.id;
+      if (!old) {
+        push("added section " + name);
+        return;
+      }
+      fieldDiff(old, section, "title", "section " + name + " title");
+      fieldDiff(old, section, "description", "section " + name + " description");
+      var oldItems = Array.isArray(old.items) ? old.items : [];
+      var newItems = Array.isArray(section.items) ? section.items : [];
+      var maxItems = Math.max(oldItems.length, newItems.length);
+      for (var i = 0; i < maxItems; i += 1) {
+        var a = oldItems[i];
+        var b = newItems[i];
+        if (JSON.stringify(a) === JSON.stringify(b)) continue;
+        var cardName = (b && b.title) || (a && a.title) || "card " + (i + 1);
+        if (!a) {
+          push(name + ": added " + cardName);
+        } else if (!b) {
+          push(name + ": removed " + cardName);
+        } else {
+          ["title", "description", "url", "actionLabel", "videoUrl", "imageUrl"].forEach(function (key) {
+            fieldDiff(a, b, key, name + " · " + cardName + " " + key);
+          });
+        }
       }
     });
     beforeSections.forEach(function (section) {
-      if (!seen[section.id]) changes.push("remove section " + (section.title || section.id));
+      if (!seen[section.id]) push("removed section " + (section.title || section.id));
     });
 
-    if (!changes.length) return "Admin: save content";
-    var message = "Admin: change " + changes.slice(0, 8).join(", ");
-    if (changes.length > 8) message += " +" + (changes.length - 8) + " more";
-    return message.slice(0, 150);
+    if (!out.length) return "Admin: save content";
+    var message = "Admin: " + out.slice(0, 6).join("; ");
+    if (out.length > 6) message += " +" + (out.length - 6) + " more";
+    return message.slice(0, 350);
   }
 
   async function doGithubSave(data) {
