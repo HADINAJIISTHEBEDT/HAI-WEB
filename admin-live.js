@@ -1234,6 +1234,8 @@
       '<p class="section-description" id="set-web-status">' +
       "First time: double-click <strong>run-web.bat</strong> once (keeps control running). Then use this menu anytime." +
       "</p>" +
+      "<h3>Versions</h3>" +
+      '<div id="set-versions" class="section-description">Loading versions...</div>' +
       '<div class="mini-actions">' +
       '<button type="button" class="btn-soft" id="set-logo">Change Logo</button>' +
       '<button type="button" class="btn-soft" id="set-hero">Change Main Image</button>' +
@@ -1248,6 +1250,56 @@
     modal.querySelector("#set-lang").value = siteData.defaultLanguage || "en";
 
     var statusEl = modal.querySelector("#set-web-status");
+
+    function renderVersions() {
+      var host = modal.querySelector("#set-versions");
+      if (!window.HaiApi || typeof window.HaiApi.listContentVersions !== "function") {
+        host.textContent = "Version history is unavailable.";
+        return;
+      }
+      window.HaiApi.listContentVersions()
+        .then(function (list) {
+          if (!list || !list.length) {
+            host.textContent = "No saved versions yet.";
+            return;
+          }
+          host.textContent = "";
+          list.forEach(function (version) {
+            var row = document.createElement("div");
+            row.className = "version-row";
+            var label = document.createElement("span");
+            var date = version.date ? new Date(version.date).toLocaleString() : "";
+            label.textContent = date + " · " + String(version.id).slice(0, 7);
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn-soft";
+            btn.textContent = "Re-run";
+            btn.addEventListener("click", function () {
+              if (!window.confirm("Re-run this version? The website will be updated to it.")) return;
+              btn.disabled = true;
+              window.HaiApi.restoreContentVersion(version.id)
+                .then(function (data) {
+                  siteData = dataApi.normalize(data);
+                  saveSiteData();
+                  if (typeof rerender === "function") rerender(siteData);
+                  modal.remove();
+                  toast("Version re-run. Website updated to that version.");
+                })
+                .catch(function (error) {
+                  btn.disabled = false;
+                  toast("Re-run failed: " + error.message, true);
+                });
+            });
+            row.appendChild(label);
+            row.appendChild(btn);
+            host.appendChild(row);
+          });
+        })
+        .catch(function (error) {
+          host.textContent = error.message || "Could not load versions.";
+        });
+    }
+    renderVersions();
 
     function callWebControl(action) {
       statusEl.textContent = action === "run" ? "Starting website..." : "Stopping website...";

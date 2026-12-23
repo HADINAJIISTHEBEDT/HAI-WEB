@@ -179,6 +179,32 @@
     return next;
   }
 
+  async function listContentVersions() {
+    if (!githubMode()) return [];
+    var commits = await githubRequest(
+      "/repos/" + GITHUB_REPO + "/commits?path=" + CONTENT_PATH + "&per_page=15&t=" + Date.now()
+    );
+    return (commits || []).map(function (commit) {
+      return {
+        id: commit.sha,
+        date: (commit.commit && commit.commit.author && commit.commit.author.date) || "",
+        message: (commit.commit && commit.commit.message) || ""
+      };
+    });
+  }
+
+  async function restoreContentVersion(id) {
+    if (!githubMode()) {
+      throw new Error("Version history is available on the GitHub Pages admin.");
+    }
+    var result = await githubRequest(
+      "/repos/" + GITHUB_REPO + "/contents/" + CONTENT_PATH + "?ref=" + encodeURIComponent(id) + "&t=" + Date.now()
+    );
+    var data = JSON.parse(base64ToUtf8(result.content));
+    await doGithubSave(data);
+    return data;
+  }
+
   async function loadCommittedContent(defaultData, normalizeData) {
     try {
       var response = await fetch("./content/site-content.json?v=" + Date.now(), { cache: "no-store" });
@@ -276,6 +302,8 @@
       });
       return normalizeData(result.data);
     },
+    listContentVersions: listContentVersions,
+    restoreContentVersion: restoreContentVersion,
     async signIn(password, email) {
       if (githubMode()) {
         var token = String(password || "").trim();

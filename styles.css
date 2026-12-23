@@ -3478,3 +3478,21 @@ body.brand-intro-active {
     flex-wrap: wrap;
   }
 }
+.version-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid rgba(169, 185, 212, 0.12);
+  flex-wrap: wrap;
+}
+.version-row span {
+  font-size: 0.82rem;
+  color: #9fb1cc;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.version-row button {
+  flex: 0 0 auto;
+}
