@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>HAI Admin Login</title>
-    <link rel="stylesheet" href="./styles.css?v=20261223-db-admin-v2" />
+    <link rel="stylesheet" href="./styles.css?v=20261223-db-admin-v3" />
   </head>
   <body class="admin-page">
     <header class="site-header">
@@ -19,20 +19,27 @@
     <main class="container">
       <section class="panel login-panel">
         <h2>Admin Login</h2>
-        <p id="status" class="section-description">Sign in to edit the live website.</p>
-        <form id="admin-login-form">
+        <p id="status" class="section-description"></p>
+
+        <div id="token-step" style="display:none;">
+          <div class="field">
+            <label for="githubToken">Token</label>
+            <input id="githubToken" type="password" autocomplete="off" placeholder="github_pat_..." />
+          </div>
+          <div class="mini-actions">
+            <button id="token-continue" class="btn-primary" type="button">Continue</button>
+          </div>
+        </div>
+
+        <form id="admin-login-form" style="display:none;">
           <div class="field">
             <label for="adminEmail">Email</label>
             <input id="adminEmail" type="email" autocomplete="username" placeholder="Admin email" required />
           </div>
           <div class="field">
-            <label for="adminPassword" id="password-label">Password</label>
+            <label for="adminPassword">Password</label>
             <input id="adminPassword" type="password" autocomplete="current-password" placeholder="Password" required />
           </div>
-          <p id="github-token-hint" class="section-description" style="display:none;">
-            Create a <a href="https://github.com/settings/tokens" target="_blank" rel="noopener noreferrer">GitHub token</a>
-            with Contents: Read and write access to the HAI-WEB repository.
-          </p>
           <div class="field" id="api-url-field" style="display:none;">
             <label for="apiUrl">API URL (XAMPP tunnel)</label>
             <input id="apiUrl" type="url" placeholder="https://YOUR-TUNNEL-URL" autocomplete="off" />
@@ -44,26 +51,43 @@
           <div class="mini-actions">
             <button id="login-btn" class="btn-primary" type="submit">Sign In &amp; Edit Website</button>
           </div>
+          <p id="change-token-line" style="display:none;margin-top:0.6rem;">
+            <a href="#" id="change-token" class="section-description">Use another token</a>
+          </p>
         </form>
+
+        <p id="api-config-note" class="section-description" style="display:none;"></p>
       </section>
     </main>
 
-    <script src="./api-config.js?v=20261223-github-v1"></script>
-    <script src="./api-service.js?v=20261223-github-v1"></script>
+    <script src="./api-config.js?v=20261223-github-v2"></script>
+    <script src="./api-service.js?v=20261223-github-v2"></script>
     <script>
       (function () {
         var AUTH_KEY = "hai_admin_unlocked";
+        // SHA-256 of "haisoftwareintellegence@gmail.com:123hadi456naji"
+        var CRED_HASH = "9a00e9ab347df9afe929249c1d3dddb673ffdceddfd14366c508fd657862bad0";
+
         var statusBox = document.querySelector("#status");
         var form = document.querySelector("#admin-login-form");
+        var tokenStep = document.querySelector("#token-step");
+        var tokenInput = document.querySelector("#githubToken");
+        var tokenButton = document.querySelector("#token-continue");
         var emailInput = document.querySelector("#adminEmail");
         var passwordInput = document.querySelector("#adminPassword");
         var apiField = document.querySelector("#api-url-field");
         var apiInput = document.querySelector("#apiUrl");
         var connectButton = document.querySelector("#connect-api");
+        var changeTokenLine = document.querySelector("#change-token-line");
 
         function showStatus(message, isError) {
-          statusBox.textContent = message;
+          statusBox.textContent = message || "";
           statusBox.style.color = isError ? "#ff8ea6" : "#9bd0ff";
+        }
+
+        function showStep(name) {
+          tokenStep.style.display = name === "token" ? "block" : "none";
+          form.style.display = name === "credentials" ? "block" : "none";
         }
 
         function cleanUrl(value) {
@@ -72,13 +96,32 @@
 
         function showApiField(message) {
           apiField.style.display = "block";
-          if (!apiInput.value) {
-            apiInput.value = window.HAI_API_BASE || "";
-          }
+          if (!apiInput.value) apiInput.value = window.HAI_API_BASE || "";
           if (message) showStatus(message, true);
         }
 
+        function openAdmin() {
+          localStorage.setItem(AUTH_KEY, "1");
+          window.location.href = "./index.html?admin=1&v=20261216";
+        }
+
+        async function sha256Hex(text) {
+          if (!window.crypto || !window.crypto.subtle) {
+            throw new Error("This browser cannot check credentials here. Use the local admin instead.");
+          }
+          var digest = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+          return Array.from(new Uint8Array(digest))
+            .map(function (b) { return b.toString(16).padStart(2, "0"); })
+            .join("");
+        }
+
+        async function checkCredentials(email, password) {
+          var value = String(email || "").trim().toLowerCase() + ":" + String(password || "");
+          return (await sha256Hex(value)) === CRED_HASH;
+        }
+
         var isGithubPages = /(^|\.)github\.io$/.test(window.location.hostname);
+        var githubMode = window.HaiApi && window.HaiApi.isGithubMode && window.HaiApi.isGithubMode();
 
         if (!window.HaiApi) {
           showStatus("Website API is unavailable. Start the website server and try again.", true);
@@ -87,26 +130,51 @@
 
         emailInput.value = window.HaiApi.adminEmail || "haisoftwareintellegence@gmail.com";
 
-        if (window.HaiApi.isGithubMode && window.HaiApi.isGithubMode()) {
-          document.querySelector("#password-label").textContent = "GitHub token";
-          passwordInput.placeholder = "github_pat_...";
-          passwordInput.autocomplete = "off";
-          document.querySelector("#github-token-hint").style.display = "block";
+        if (githubMode) {
+          changeTokenLine.style.display = "block";
+          if (window.HaiApi.hasGithubToken()) {
+            showStep("credentials");
+            if (localStorage.getItem(AUTH_KEY) === "1") {
+              window.HaiApi.isAdmin().then(function (isAdmin) {
+                if (isAdmin) openAdmin();
+              });
+            }
+          } else {
+            showStep("token");
+          }
+        } else {
+          showStep("credentials");
+          if (isGithubPages && !window.HaiApi.isConfigured()) {
+            showApiField();
+          }
+          window.HaiApi.isAdmin()
+            .then(function (isAdmin) {
+              if (isAdmin) openAdmin();
+            })
+            .catch(function () {
+              // Stay quiet on page load; only show errors after the user acts.
+            });
         }
 
-        if (isGithubPages && !window.HaiApi.isConfigured()) {
-          showApiField("Connect this page to your XAMPP API to save live changes.");
-        }
+        tokenButton.addEventListener("click", function () {
+          showStatus("Checking token...");
+          window.HaiApi.saveGithubToken(tokenInput.value)
+            .then(function () {
+              tokenInput.value = "";
+              showStatus("");
+              showStep("credentials");
+            })
+            .catch(function (error) {
+              showStatus(error.message || "Token check failed.", true);
+            });
+        });
 
-        window.HaiApi.isAdmin()
-          .then(function (isAdmin) {
-            if (!isAdmin) return;
-            localStorage.setItem(AUTH_KEY, "1");
-            window.location.href = "./index.html?admin=1&v=20261216";
-          })
-          .catch(function () {
-            // Stay quiet on page load; only show errors after the user acts.
-          });
+        document.querySelector("#change-token").addEventListener("click", function (event) {
+          event.preventDefault();
+          window.HaiApi.forgetGithubToken();
+          showStep("token");
+          showStatus("");
+        });
 
         document.querySelector("#forget-api").addEventListener("click", function () {
           try {
@@ -143,12 +211,24 @@
 
         form.addEventListener("submit", function (event) {
           event.preventDefault();
+          if (githubMode) {
+            checkCredentials(emailInput.value, passwordInput.value)
+              .then(function (ok) {
+                if (!ok) {
+                  showStatus("Wrong email or password.", true);
+                  return;
+                }
+                passwordInput.value = "";
+                openAdmin();
+              })
+              .catch(function (error) {
+                showStatus(error.message, true);
+              });
+            return;
+          }
           showStatus("Signing in...");
           window.HaiApi.signIn(passwordInput.value, emailInput.value)
-            .then(function () {
-              localStorage.setItem(AUTH_KEY, "1");
-              window.location.href = "./index.html?admin=1&v=20261216";
-            })
+            .then(openAdmin)
             .catch(function (error) {
               var message = error.message || "Sign-in failed.";
               showStatus(message, true);

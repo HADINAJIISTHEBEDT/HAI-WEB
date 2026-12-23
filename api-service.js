@@ -153,6 +153,24 @@
   window.HaiApi = {
     adminEmail: ADMIN_EMAIL,
     isGithubMode: githubMode,
+    hasGithubToken: function () {
+      return Boolean(githubToken());
+    },
+    forgetGithubToken: function () {
+      localStorage.removeItem(GITHUB_TOKEN_KEY);
+    },
+    async saveGithubToken(token) {
+      var value = String(token || "").trim();
+      if (!value) throw new Error("Enter your GitHub token.");
+      localStorage.setItem(GITHUB_TOKEN_KEY, value);
+      try {
+        await githubRequest("/user");
+      } catch (error) {
+        localStorage.removeItem(GITHUB_TOKEN_KEY);
+        throw error;
+      }
+      return true;
+    },
     isConfigured: function () {
       if (githubMode()) return true;
       // On GitHub Pages we need a deployed HTTPS API URL (or a tunnel to XAMPP).
@@ -233,7 +251,8 @@
     },
     async signOut() {
       if (githubMode()) {
-        localStorage.removeItem(GITHUB_TOKEN_KEY);
+        // The GitHub token is a device credential: keep it so the next login
+        // only asks for email and password.
         localStorage.removeItem(AUTH_EMAIL_KEY);
         return;
       }
