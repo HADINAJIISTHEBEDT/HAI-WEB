@@ -1,6 +1,7 @@
 "use strict";
 
 var http = require("http");
+var net = require("net");
 var { spawn, exec } = require("child_process");
 var path = require("path");
 
@@ -90,6 +91,20 @@ var server = http.createServer(function (req, res) {
   sendJson(res, 404, { ok: false, message: "Not found" });
 });
 
+function isPortInUse(port, done) {
+  var socket = net.connect(port, "127.0.0.1");
+  var finished = false;
+  function finish(result) {
+    if (finished) return;
+    finished = true;
+    socket.destroy();
+    done(result);
+  }
+  socket.once("connect", function () { finish(true); });
+  socket.once("error", function () { finish(false); });
+  socket.setTimeout(800, function () { finish(false); });
+}
+
 server.on("error", function (error) {
   if (error && error.code === "EADDRINUSE") {
     console.log("HAI control is already running on http://127.0.0.1:" + CONTROL_PORT);
@@ -101,7 +116,13 @@ server.on("error", function (error) {
 server.listen(CONTROL_PORT, "127.0.0.1", function () {
   console.log("HAI control ready on http://127.0.0.1:" + CONTROL_PORT);
   console.log("Endpoints: /run  /stop  /status");
-  startWeb(function () {
-    console.log("Website: http://localhost:" + WEB_PORT);
+  isPortInUse(WEB_PORT, function (running) {
+    if (running) {
+      console.log("Website already running on http://localhost:" + WEB_PORT);
+      return;
+    }
+    startWeb(function () {
+      console.log("Website: http://localhost:" + WEB_PORT);
+    });
   });
 });

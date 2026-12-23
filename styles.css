@@ -3496,3 +3496,11 @@ body.brand-intro-active {
 .version-row button {
   flex: 0 0 auto;
 }
+.version-details {
+  flex-basis: 100%;
+  font-size: 0.78rem;
+  color: #9fb1cc;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 0.2rem 0 0.4rem;
+}

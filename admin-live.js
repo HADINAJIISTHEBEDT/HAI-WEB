@@ -1268,12 +1268,46 @@
             return;
           }
           host.textContent = "";
-          list.forEach(function (version) {
+          list.forEach(function (version, index) {
             var row = document.createElement("div");
             row.className = "version-row";
             var label = document.createElement("span");
             var date = version.date ? new Date(version.date).toLocaleString() : "";
             label.textContent = date + " · " + (version.message || "saved");
+            var detailsBtn = document.createElement("button");
+            detailsBtn.type = "button";
+            detailsBtn.className = "btn-soft";
+            detailsBtn.textContent = "Details";
+            var detailsBox = document.createElement("div");
+            detailsBox.className = "version-details";
+            detailsBtn.addEventListener("click", function () {
+              if (detailsBox.textContent) {
+                detailsBox.textContent = "";
+                return;
+              }
+              var older = list[index + 1];
+              if (!older) {
+                detailsBox.textContent = "No earlier version in this list to compare with.";
+                return;
+              }
+              detailsBtn.disabled = true;
+              Promise.all([
+                window.HaiApi.getContentVersion(version.id),
+                window.HaiApi.getContentVersion(older.id)
+              ])
+                .then(function (results) {
+                  detailsBox.textContent = window.HaiApi.describeChanges(
+                    dataApi.normalize(results[1]),
+                    dataApi.normalize(results[0])
+                  );
+                })
+                .catch(function (error) {
+                  detailsBox.textContent = error.message || "Could not load details.";
+                })
+                .finally(function () {
+                  detailsBtn.disabled = false;
+                });
+            });
             var btn = document.createElement("button");
             btn.type = "button";
             btn.className = "btn-soft";
@@ -1295,7 +1329,9 @@
                 });
             });
             row.appendChild(label);
+            row.appendChild(detailsBtn);
             row.appendChild(btn);
+            row.appendChild(detailsBox);
             host.appendChild(row);
           });
         })

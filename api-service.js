@@ -336,6 +336,16 @@
     return data;
   }
 
+  async function getContentVersion(id) {
+    if (!githubMode()) {
+      throw new Error("Version history is available on the GitHub Pages admin.");
+    }
+    var result = await githubRequest(
+      "/repos/" + GITHUB_REPO + "/contents/" + CONTENT_PATH + "?ref=" + encodeURIComponent(id) + "&t=" + Date.now()
+    );
+    return JSON.parse(base64ToUtf8(result.content));
+  }
+
   async function loadCommittedContent(defaultData, normalizeData) {
     try {
       var apiResponse = await fetch(
@@ -457,6 +467,8 @@
     },
     listContentVersions: listContentVersions,
     restoreContentVersion: restoreContentVersion,
+    getContentVersion: getContentVersion,
+    describeChanges: describeChanges,
     async signIn(password, email) {
       if (githubMode()) {
         var token = String(password || "").trim();

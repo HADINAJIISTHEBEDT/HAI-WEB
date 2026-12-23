@@ -3,8 +3,10 @@
 const crypto = require("crypto");
 const express = require("express");
 const fs = require("fs");
+const net = require("net");
 const path = require("path");
 const vm = require("vm");
+const { spawn } = require("child_process");
 const { createStore } = require("./db");
 const auth = require("./auth");
 
@@ -281,10 +283,44 @@ async function syncContentFromGithub() {
   }
 }
 
+function ensureWebControl() {
+  if (PORT !== 5500) return;
+  const socket = net.connect(5501, "127.0.0.1");
+  let handled = false;
+  function spawnControl() {
+    if (handled) return;
+    handled = true;
+    try {
+      const child = spawn(process.execPath, [path.join(__dirname, "..", "web-control.js")], {
+        cwd: ROOT,
+        detached: true,
+        windowsHide: true,
+        stdio: "ignore"
+      });
+      child.unref();
+    } catch (error) {
+      console.warn("Could not start web control:", error.message);
+    }
+  }
+  socket.once("connect", function () {
+    handled = true;
+    socket.destroy();
+  });
+  socket.once("error", function () {
+    socket.destroy();
+    spawnControl();
+  });
+  socket.setTimeout(800, function () {
+    socket.destroy();
+    spawnControl();
+  });
+}
+
 syncContentFromGithub()
   .catch(function () {})
   .then(function () {
     app.listen(PORT, () => {
       console.log(`HAI WEB running on http://localhost:${PORT} (${store.kind})`);
+      ensureWebControl();
     });
   });
