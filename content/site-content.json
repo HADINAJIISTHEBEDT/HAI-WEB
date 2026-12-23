@@ -66,8 +66,7 @@
     "buttonText": "Send Message",
     "i18n": {
       "en": {
-        "title": "Send Message",
-        "description": "Tell us about your project and we will get back to you."
+        "title": "Send Message"
       }
     }
   },
