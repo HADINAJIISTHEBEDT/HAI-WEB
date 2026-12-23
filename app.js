@@ -2040,37 +2040,38 @@
         '<div class="site-paused-card">' +
         '<img src="./assets/logo-mark.png" alt="HAI logo" />' +
         "<h1>HAI SOFTWARE INTELLIGENCE</h1>" +
-        "<p>" + (status.message || "The website is paused by the admin.") + "</p>" +
+        '<p id="paused-message"></p>' +
         (canCommand
           ? '<div class="paused-cmd">' +
-            '<input id="paused-cmd-input" placeholder="run | stop | status" />' +
-            '<button id="paused-cmd-go" class="btn-primary" type="button">Go</button>' +
+            '<input id="paused-msg-input" placeholder="Write a message..." maxlength="300" />' +
+            '<button id="paused-msg-go" class="btn-primary" type="button">Go</button>' +
             "</div>" +
-            '<p id="paused-cmd-out"></p>'
+            '<p id="paused-msg-out"></p>'
           : "<p>Please check back later.</p>") +
         "</div>";
       document.body.appendChild(overlay);
+      var messageEl = overlay.querySelector("#paused-message");
+      if (messageEl) {
+        messageEl.textContent = status.message || "The website is paused by the admin.";
+      }
       if (!canCommand) return;
-      var input = overlay.querySelector("#paused-cmd-input");
-      var output = overlay.querySelector("#paused-cmd-out");
-      overlay.querySelector("#paused-cmd-go").addEventListener("click", async function () {
-        var command = (input.value || "").trim().toLowerCase();
-        if (command === "status") {
-          output.textContent = "The website is paused.";
+      var input = overlay.querySelector("#paused-msg-input");
+      var output = overlay.querySelector("#paused-msg-out");
+      overlay.querySelector("#paused-msg-go").addEventListener("click", async function () {
+        var message = (input.value || "").trim();
+        if (!message) {
+          output.textContent = "Write a message first.";
           return;
         }
-        if (command !== "run" && command !== "stop") {
-          output.textContent = "Use run, stop or status.";
-          return;
-        }
-        output.textContent = "Updating...";
+        output.textContent = "Saving...";
         try {
           if (!window.HaiApi || typeof window.HaiApi.setLivePaused !== "function") {
             throw new Error("Command unavailable.");
           }
-          await window.HaiApi.setLivePaused(command === "stop");
-          output.textContent = command === "stop" ? "Paused." : "Resumed.";
-          if (command === "run") applyLivePause({ paused: false });
+          await window.HaiApi.setLivePaused(true, message);
+          if (messageEl) messageEl.textContent = message;
+          input.value = "";
+          output.textContent = "Message updated.";
         } catch (error) {
           output.textContent = "Failed: " + error.message;
         }

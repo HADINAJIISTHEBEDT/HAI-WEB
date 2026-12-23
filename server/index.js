@@ -51,16 +51,22 @@ app.use(express.json({ limit: "25mb" }));
 
 const PAUSE_FILE = path.join(ROOT, "data", "web-paused.json");
 
-function isWebPaused() {
+function getPauseInfo() {
   try {
     var raw = String(fs.readFileSync(PAUSE_FILE, "utf8")).replace(/^\uFEFF/, "");
-    return JSON.parse(raw).paused === true;
+    var parsed = JSON.parse(raw);
+    return { paused: parsed.paused === true, message: parsed.message || "" };
   } catch (error) {
-    return false;
+    return { paused: false, message: "" };
   }
 }
 
-function maintenancePage() {
+function isWebPaused() {
+  return getPauseInfo().paused;
+}
+
+function maintenancePage(info) {
+  var message = (info && info.message) || "The website is paused by the admin.";
   return [
     "<!doctype html>",
     '<html lang="en"><head><meta charset="utf-8">',
@@ -79,10 +85,9 @@ function maintenancePage() {
     "</style></head><body><main>",
     '<img src="/assets/logo-mark.png" alt="HAI logo">',
     "<h1>HAI SOFTWARE INTELLIGENCE</h1>",
-    "<p>The website is paused by the admin.</p>",
-    '<p id="paused-note">Please check back later.</p>',
+    '<p id="paused-message">' + message.replace(/</g, "&lt;") + "</p>",
     '<div id="cmd-box" class="cmd" hidden>',
-    '<input id="cmd" placeholder="run | stop | restart | status">',
+    '<input id="cmd" placeholder="Write a message..." maxlength="300">',
     '<button id="cmd-go" type="button">Go</button>',
     '<p id="cmd-out"></p>',
     "</div>",
@@ -91,16 +96,15 @@ function maintenancePage() {
     "(function(){",
     "if(!/^(localhost|127\\.0\\.0\\.1|\\[::1\\])$/.test(location.hostname))return;",
     "document.getElementById('cmd-box').hidden=false;",
-    "document.getElementById('paused-note').hidden=true;",
     "function go(){",
     "var input=document.getElementById('cmd');",
     "var out=document.getElementById('cmd-out');",
-    "var c=(input.value||'').trim().toLowerCase();",
-    "if(['run','stop','restart','status'].indexOf(c)<0){out.textContent='Use: run, stop, restart or status.';return;}",
-    "out.textContent='Working...';",
-    "fetch('http://127.0.0.1:5501/'+c,{method:'POST'})",
+    "var message=(input.value||'').trim();",
+    "if(!message){out.textContent='Write a message first.';return;}",
+    "out.textContent='Saving...';",
+    "fetch('http://127.0.0.1:5501/message',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:message})})",
     ".then(function(r){return r.json();})",
-    ".then(function(d){out.textContent=(d&&d.message)||'Done.';if(c==='run'||c==='restart'){setTimeout(function(){location.reload();},1500);}})",
+    ".then(function(d){out.textContent=(d&&d.message)||'Saved.';document.getElementById('paused-message').textContent=message;input.value='';})",
     ".catch(function(){out.textContent='Web control is not running. Start run-web.bat first.';});",
     "}",
     "document.getElementById('cmd-go').addEventListener('click',go);",
@@ -117,7 +121,7 @@ app.use(function (req, res, next) {
   var wantsHtml = accepts.indexOf("text/html") >= 0 || req.path === "/" || /\.html?$/i.test(req.path);
   if (!wantsHtml) return next();
   if (req.path === "/admin.html" || String(req.query.admin) === "1") return next();
-  res.status(503).type("html").send(maintenancePage());
+  res.status(503).type("html").send(maintenancePage(getPauseInfo()));
 });
 
 function readDataModule() {

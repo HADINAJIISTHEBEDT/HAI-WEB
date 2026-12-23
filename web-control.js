@@ -13,7 +13,7 @@ require("dotenv").config({ path: path.join(root, ".env") });
 var PAUSE_FILE = path.join(root, "data", "web-paused.json");
 var webProc = null;
 
-async function updateLiveStatus(paused) {
+async function updateLiveStatus(paused, message) {
   var token = process.env.GITHUB_TOKEN;
   if (!token) return "";
   var repo = "HADINAJIISTHEBEDT/HAI-WEB";
@@ -64,22 +64,29 @@ async function updateLiveStatus(paused) {
   return " Live site update failed.";
 }
 
-function readPaused() {
+function readPauseInfo() {
   try {
     var raw = String(fs.readFileSync(PAUSE_FILE, "utf8")).replace(/^\uFEFF/, "");
-    return JSON.parse(raw).paused === true;
+    var parsed = JSON.parse(raw);
+    return { paused: parsed.paused === true, message: parsed.message || "" };
   } catch (error) {
-    return false;
+    return { paused: false, message: "" };
   }
 }
 
-function setPaused(paused) {
+function readPaused() {
+  return readPauseInfo().paused;
+}
+
+function setPaused(paused, message) {
   try {
     var dir = path.dirname(PAUSE_FILE);
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    var current = readPauseInfo();
+    var nextMessage = message != null ? String(message).slice(0, 300) : current.message;
     fs.writeFileSync(
       PAUSE_FILE,
-      JSON.stringify({ paused: !!paused, updatedAt: new Date().toISOString() }, null, 2)
+      JSON.stringify({ paused: !!paused, message: nextMessage, updatedAt: new Date().toISOString() }, null, 2)
     );
     return true;
   } catch (error) {
@@ -147,17 +154,34 @@ var server = http.createServer(function (req, res) {
     return;
   }
 
+  if (url === "/message" && req.method === "POST") {
+    var chunks = [];
+    req.on("data", function (chunk) { chunks.push(chunk); });
+    req.on("end", function () {
+      var message = "";
+      try {
+        message = String(JSON.parse(Buffer.concat(chunks).toString("utf8")).message || "").trim().slice(0, 300);
+      } catch (error) {}
+      var info = readPauseInfo();
+      setPaused(info.paused, message);
+      updateLiveStatus(info.paused, message).then(function (extra) {
+        sendJson(res, 200, { ok: true, message: "Message updated." + extra });
+      });
+    });
+    return;
+  }
+
   if (url === "/run" && (req.method === "POST" || req.method === "GET")) {
     setPaused(false);
     isPortInUse(WEB_PORT, function (running) {
       if (running) {
-        updateLiveStatus(false).then(function (extra) {
+        updateLiveStatus(false, readPauseInfo().message).then(function (extra) {
           sendJson(res, 200, { ok: true, action: "run", message: "Website resumed." + extra });
         });
         return;
       }
       startWeb(function () {
-        updateLiveStatus(false).then(function (extra) {
+        updateLiveStatus(false, readPauseInfo().message).then(function (extra) {
           sendJson(res, 200, {
             ok: true,
             action: "run",
@@ -171,7 +195,7 @@ var server = http.createServer(function (req, res) {
 
   if (url === "/restart" && (req.method === "POST" || req.method === "GET")) {
     startWeb(function () {
-      updateLiveStatus(false).then(function (extra) {
+      updateLiveStatus(false, readPauseInfo().message).then(function (extra) {
         sendJson(res, 200, {
           ok: true,
           action: "restart",
@@ -189,7 +213,7 @@ var server = http.createServer(function (req, res) {
         return;
       }
       setPaused(true);
-      updateLiveStatus(true).then(function (extra) {
+      updateLiveStatus(true, readPauseInfo().message).then(function (extra) {
         sendJson(res, 200, {
           ok: true,
           action: "stop",

@@ -383,7 +383,7 @@
     return JSON.parse(base64ToUtf8(result.content));
   }
 
-  async function setLivePaused(paused) {
+  async function setLivePaused(paused, message) {
     if (!githubMode()) {
       throw new Error("Live pause is available on the GitHub Pages admin.");
     }
@@ -398,7 +398,7 @@
     }
     var data = {
       paused: !!paused,
-      message: "The website is paused by the admin.",
+      message: String(message || "The website is paused by the admin.").slice(0, 300),
       updatedAt: new Date().toISOString()
     };
     var body = {
