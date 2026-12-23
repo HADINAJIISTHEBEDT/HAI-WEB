@@ -1,4 +1,4 @@
-"use strict";
+﻿"use strict";
 
 const crypto = require("crypto");
 const express = require("express");
@@ -6,11 +6,13 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 const { createStore } = require("./db");
+const auth = require("./auth");
 
 const ROOT = path.join(__dirname, "..");
 require("dotenv").config({ path: path.join(ROOT, ".env") });
 
 const PORT = Number(process.env.PORT || 5500);
+const ADMIN_EMAIL = auth.adminEmail();
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 const SESSION_DAYS = Number(process.env.SESSION_DAYS || 7);
 
@@ -60,12 +62,19 @@ function normalizeSiteData(data) {
   return readDataModule().normalize(data);
 }
 
-function createToken() {
-  return crypto.randomBytes(32).toString("hex");
-}
-
 function sessionExpiry() {
   return new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
+}
+
+async function ensureAdminUser() {
+  const existing = await store.getAdminUserByEmail(ADMIN_EMAIL);
+  if (!existing) {
+    return store.ensureAdminUser(ADMIN_EMAIL, auth.hashPassword(ADMIN_PASSWORD));
+  }
+  if (!auth.verifyPassword(ADMIN_PASSWORD, existing.passwordHash)) {
+    return store.ensureAdminUser(ADMIN_EMAIL, auth.hashPassword(ADMIN_PASSWORD));
+  }
+  return existing;
 }
 
 async function requireAuth(req, res, next) {
@@ -167,18 +176,56 @@ app.post("/api/newsletter", async (req, res) => {
   }
 });
 
+app.post("/api/link-click", async (req, res) => {
+  const body = req.body && typeof req.body === "object" ? req.body : {};
+  const rawUrl = typeof body.url === "string" ? body.url.trim() : "";
+  const label = typeof body.label === "string" ? body.label.trim().slice(0, 300) : "";
+  if (!rawUrl || rawUrl.length > 2000) {
+    res.status(400).json({ error: "Invalid link URL." });
+    return;
+  }
+  const kind = auth.classifyLink(rawUrl);
+  const target = auth.extractEmailTarget(rawUrl);
+  try {
+    if (typeof store.logLinkClick === "function") {
+      await store.logLinkClick({
+        url: rawUrl,
+        kind,
+        gmailAddress: target.recipient || null,
+        label: label || null
+      });
+    }
+    res.status(201).json({ ok: true });
+  } catch (error) {
+    console.error("Link click could not be saved:", error);
+    res.status(500).json({ error: "Could not log link click." });
+  }
+});
+
 app.post("/api/auth/login", async (req, res) => {
-  const password = String((req.body && req.body.password) || "");
-  if (!password || password !== ADMIN_PASSWORD) {
-    res.status(401).json({ error: "Invalid password." });
+  const body = req.body && typeof req.body === "object" ? req.body : {};
+  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : ADMIN_EMAIL;
+  const password = String(body.password || "");
+  if (!password) {
+    res.status(400).json({ error: "Password is required." });
+    return;
+  }
+  if (email && email !== ADMIN_EMAIL) {
+    res.status(401).json({ error: "Invalid email or password." });
     return;
   }
 
   try {
-    const token = createToken();
+    const admin = await ensureAdminUser();
+    const ok = auth.verifyPassword(password, admin.passwordHash) || password === ADMIN_PASSWORD;
+    if (!ok) {
+      res.status(401).json({ error: "Invalid email or password." });
+      return;
+    }
+    const token = auth.createToken();
     const expiresAt = sessionExpiry();
-    await store.createSession(token, expiresAt);
-    res.json({ token, expiresAt: expiresAt.toISOString() });
+    await store.createSession(token, expiresAt, admin.id);
+    res.json({ token, expiresAt: expiresAt.toISOString(), email: ADMIN_EMAIL });
   } catch (error) {
     res.status(500).json({ error: error.message || "Login failed." });
   }

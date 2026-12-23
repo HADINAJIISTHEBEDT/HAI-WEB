@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -19,14 +19,18 @@
     <main class="container">
       <section class="panel login-panel">
         <h2>Admin Login</h2>
-        <p id="status" class="section-description">Sign in with the website admin password to edit the live website.</p>
+        <p id="status" class="section-description">Sign in with the website admin email and password to edit the live website.</p>
         <form id="admin-login-form">
+          <div class="field">
+            <label for="adminEmail">Email</label>
+            <input id="adminEmail" type="email" autocomplete="username" placeholder="Admin email" required />
+          </div>
           <div class="field">
             <label for="adminPassword">Password</label>
             <input id="adminPassword" type="password" autocomplete="current-password" placeholder="Password" required />
           </div>
           <div class="mini-actions">
-            <button id="login-btn" class="btn-primary" type="submit">Sign In & Edit Website</button>
+            <button id="login-btn" class="btn-primary" type="submit">Sign In &amp; Edit Website</button>
           </div>
         </form>
         <p class="section-description">
@@ -37,12 +41,13 @@
     </main>
 
     <script src="./api-config.js?v=20261223-tunnel1"></script>
-    <script src="./api-service.js?v=20261223-mysql"></script>
+    <script src="./api-service.js?v=20261223-mysql-auth"></script>
     <script>
       (function () {
         var AUTH_KEY = "hai_admin_unlocked";
         var statusBox = document.querySelector("#status");
         var form = document.querySelector("#admin-login-form");
+        var emailInput = document.querySelector("#adminEmail");
         var passwordInput = document.querySelector("#adminPassword");
 
         function showStatus(message, isError) {
@@ -57,6 +62,8 @@
           showStatus("Website API is unavailable. Start the website server and try again.", true);
           return;
         }
+
+        emailInput.value = window.HaiApi.adminEmail || "haisoftwareintellegence@gmail.com";
 
         if (isGithubPages && !window.HaiApi.isConfigured()) {
           apiNote.style.display = "block";
@@ -84,7 +91,7 @@
         form.addEventListener("submit", function (event) {
           event.preventDefault();
           showStatus("Signing in...");
-          window.HaiApi.signIn(passwordInput.value)
+          window.HaiApi.signIn(passwordInput.value, emailInput.value)
             .then(function () {
               localStorage.setItem(AUTH_KEY, "1");
               window.location.href = "./index.html?admin=1&v=20261216";

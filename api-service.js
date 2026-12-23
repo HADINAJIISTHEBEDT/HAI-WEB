@@ -1,7 +1,9 @@
-(function () {
+﻿(function () {
   "use strict";
 
   var AUTH_TOKEN_KEY = "hai_admin_token";
+  var AUTH_EMAIL_KEY = "hai_admin_email";
+  var ADMIN_EMAIL = "haisoftwareintellegence@gmail.com";
 
   function apiUrl(path) {
     return String(window.HAI_API_BASE || "").replace(/\/+$/, "") + path;
@@ -36,6 +38,7 @@
   }
 
   window.HaiApi = {
+    adminEmail: ADMIN_EMAIL,
     isConfigured: function () {
       // On GitHub Pages we need a deployed HTTPS API URL (or a tunnel to XAMPP).
       // On localhost/other hosts the API is served from the same origin.
@@ -50,6 +53,7 @@
         if (error.message === "Authentication required." ||
             error.message === "Session expired or invalid.") {
           localStorage.removeItem(AUTH_TOKEN_KEY);
+          localStorage.removeItem(AUTH_EMAIL_KEY);
           return false;
         }
         throw error;
@@ -66,12 +70,13 @@
       });
       return normalizeData(result.data);
     },
-    async signIn(password) {
+    async signIn(password, email) {
       var result = await request("/api/auth/login", {
         method: "POST",
-        body: { password: password }
+        body: { password: password, email: email || ADMIN_EMAIL }
       });
       localStorage.setItem(AUTH_TOKEN_KEY, result.token);
+      localStorage.setItem(AUTH_EMAIL_KEY, result.email || email || ADMIN_EMAIL);
       return result;
     },
     async signOut() {
@@ -81,6 +86,7 @@
         }
       } finally {
         localStorage.removeItem(AUTH_TOKEN_KEY);
+        localStorage.removeItem(AUTH_EMAIL_KEY);
       }
     }
   };

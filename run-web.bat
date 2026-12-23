@@ -21,7 +21,7 @@ if not defined ADMIN_PASSWORD if not exist ".env" (
 where node >nul 2>nul
 if %errorlevel%==0 (
   start "" "http://localhost:5500"
-  call npm start
+  node web-control.js
   goto :eof
 )
 

@@ -42,11 +42,11 @@ function stopWeb(done) {
 function startWeb(done) {
   stopWeb(function () {
     setTimeout(function () {
-      webProc = spawn("npx", ["--yes", "serve", "-l", String(WEB_PORT), "."], {
+      webProc = spawn(process.execPath, [path.join(root, "server", "index.js")], {
         cwd: root,
-        shell: true,
         windowsHide: true,
-        stdio: "ignore"
+        stdio: "ignore",
+        env: Object.assign({}, process.env, { PORT: String(WEB_PORT) })
       });
       webProc.on("exit", function () {
         webProc = null;
@@ -88,6 +88,14 @@ var server = http.createServer(function (req, res) {
   }
 
   sendJson(res, 404, { ok: false, message: "Not found" });
+});
+
+server.on("error", function (error) {
+  if (error && error.code === "EADDRINUSE") {
+    console.log("HAI control is already running on http://127.0.0.1:" + CONTROL_PORT);
+    process.exit(0);
+  }
+  throw error;
 });
 
 server.listen(CONTROL_PORT, "127.0.0.1", function () {
