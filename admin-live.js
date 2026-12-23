@@ -1273,7 +1273,7 @@
             row.className = "version-row";
             var label = document.createElement("span");
             var date = version.date ? new Date(version.date).toLocaleString() : "";
-            label.textContent = date + " · " + String(version.id).slice(0, 7);
+            label.textContent = date + " · " + (version.message || "saved");
             var btn = document.createElement("button");
             btn.type = "button";
             btn.className = "btn-soft";

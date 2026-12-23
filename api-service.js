@@ -262,6 +262,23 @@
   }
 
   async function loadCommittedContent(defaultData, normalizeData) {
+    try {
+      var apiResponse = await fetch(
+        "https://api.github.com/repos/" + GITHUB_REPO + "/contents/" + CONTENT_PATH +
+          "?ref=" + GITHUB_BRANCH + "&t=" + Date.now(),
+        {
+          cache: "no-store",
+          headers: githubToken()
+            ? { Accept: "application/vnd.github.raw", Authorization: "Bearer " + githubToken() }
+            : { Accept: "application/vnd.github.raw" }
+        }
+      );
+      if (apiResponse.ok) {
+        return normalizeData(await apiResponse.json());
+      }
+    } catch (error) {
+      // Fall through to the other sources.
+    }
     var sources = [
       "https://raw.githubusercontent.com/" + GITHUB_REPO + "/" + GITHUB_BRANCH + "/" + CONTENT_PATH,
       "./content/site-content.json"

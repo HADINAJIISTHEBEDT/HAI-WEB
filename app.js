@@ -1966,13 +1966,25 @@
     window.HaiSiteContentLoadFailed = false;
 
     async function fetchContentJson() {
+      var repo = "HADINAJIISTHEBEDT/HAI-WEB";
       var sources = [
-        "https://raw.githubusercontent.com/HADINAJIISTHEBEDT/HAI-WEB/main/content/site-content.json",
-        "./content/site-content.json"
+        {
+          url: "https://api.github.com/repos/" + repo + "/contents/content/site-content.json?ref=main",
+          headers: { Accept: "application/vnd.github.raw" }
+        },
+        {
+          url: "https://raw.githubusercontent.com/" + repo + "/main/content/site-content.json",
+          headers: {}
+        },
+        { url: "./content/site-content.json", headers: {} }
       ];
       for (var i = 0; i < sources.length; i += 1) {
         try {
-          var response = await fetch(sources[i] + "?v=" + Date.now(), { cache: "no-store" });
+          var url = sources[i].url;
+          var response = await fetch(
+            url + (url.indexOf("?") >= 0 ? "&" : "?") + "v=" + Date.now(),
+            { cache: "no-store", headers: sources[i].headers }
+          );
           if (!response.ok) continue;
           return dataApi.normalize(await response.json());
         } catch (error) {
@@ -2059,7 +2071,7 @@
         } catch (error) {
           // Offline or file not deployed yet; try again next time.
         }
-      }, 45000);
+      }, 120000);
     }
   }
 
