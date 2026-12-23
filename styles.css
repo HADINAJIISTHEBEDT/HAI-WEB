@@ -3504,3 +3504,23 @@ body.brand-intro-active {
   overflow-wrap: anywhere;
   padding: 0.2rem 0 0.4rem;
 }
+.site-paused-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(4, 10, 22, 0.98);
+  text-align: center;
+}
+.site-paused-card { max-width: 520px; }
+.site-paused-card img { width: 120px; height: auto; margin-bottom: 18px; }
+.site-paused-card h1 {
+  font-size: 1.05rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #cfe0ff;
+  margin: 0 0 14px;
+}
+.site-paused-card p { color: #9fb1cc; margin: 0 0 8px; }

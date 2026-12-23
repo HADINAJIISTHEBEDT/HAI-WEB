@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var BUILD = "2026-12-23.9";
+  var BUILD = "2026-12-23.10";
   try {
     console.log("HAI admin build " + BUILD);
   } catch (error) {}
@@ -1366,10 +1366,23 @@
     function callWebControl(action, done) {
       var isLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
       if (!isLocal) {
-        statusEl.textContent =
-          "Run/Stop works only on the local site (localhost:5500). A public page cannot start a server on your PC.";
-        toast("Run/Stop needs the local site.", true);
-        if (typeof done === "function") done(false);
+        if (!window.HaiApi || typeof window.HaiApi.setLivePaused !== "function") {
+          statusEl.textContent = "Live pause is unavailable.";
+          if (typeof done === "function") done(false);
+          return;
+        }
+        statusEl.textContent = action === "run" ? "Resuming live website..." : "Pausing live website...";
+        window.HaiApi.setLivePaused(action === "stop")
+          .then(function () {
+            statusEl.textContent = action === "stop" ? "Live website paused." : "Live website resumed.";
+            toast(statusEl.textContent);
+            if (typeof done === "function") done(true);
+          })
+          .catch(function (error) {
+            statusEl.textContent = "Could not update the live site: " + error.message;
+            toast(statusEl.textContent, true);
+            if (typeof done === "function") done(false);
+          });
         return;
       }
       statusEl.textContent = action === "run" ? "Starting website..." : "Pausing website...";

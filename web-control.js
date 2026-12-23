@@ -9,8 +9,60 @@ var path = require("path");
 var CONTROL_PORT = 5501;
 var WEB_PORT = 5500;
 var root = __dirname;
+require("dotenv").config({ path: path.join(root, ".env") });
 var PAUSE_FILE = path.join(root, "data", "web-paused.json");
 var webProc = null;
+
+async function updateLiveStatus(paused) {
+  var token = process.env.GITHUB_TOKEN;
+  if (!token) return "";
+  var repo = "HADINAJIISTHEBEDT/HAI-WEB";
+  var file = "content/site-status.json";
+  var headers = {
+    Accept: "application/vnd.github+json",
+    Authorization: "Bearer " + token,
+    "Content-Type": "application/json"
+  };
+  for (var attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      var sha = "";
+      var get = await fetch(
+        "https://api.github.com/repos/" + repo + "/contents/" + file + "?ref=main&t=" + Date.now(),
+        { headers: headers, cache: "no-store" }
+      );
+      if (get.ok) sha = (await get.json()).sha || "";
+      var body = {
+        message: paused ? "Pause live website" : "Resume live website",
+        content: Buffer.from(
+          JSON.stringify(
+            {
+              paused: !!paused,
+              message: "The website is paused by the admin.",
+              updatedAt: new Date().toISOString()
+            },
+            null,
+            2
+          )
+        ).toString("base64"),
+        branch: "main"
+      };
+      if (sha) body.sha = sha;
+      var put = await fetch("https://api.github.com/repos/" + repo + "/contents/" + file, {
+        method: "PUT",
+        headers: headers,
+        body: JSON.stringify(body)
+      });
+      if (put.ok) return paused ? " Live site paused." : " Live site resumed.";
+      if (put.status !== 409 && put.status !== 422) return " Live site update failed.";
+    } catch (error) {
+      return " Live site update failed.";
+    }
+    await new Promise(function (resolve) {
+      setTimeout(resolve, 500 * (attempt + 1));
+    });
+  }
+  return " Live site update failed.";
+}
 
 function readPaused() {
   try {
@@ -99,14 +151,18 @@ var server = http.createServer(function (req, res) {
     setPaused(false);
     isPortInUse(WEB_PORT, function (running) {
       if (running) {
-        sendJson(res, 200, { ok: true, action: "run", message: "Website resumed." });
+        updateLiveStatus(false).then(function (extra) {
+          sendJson(res, 200, { ok: true, action: "run", message: "Website resumed." + extra });
+        });
         return;
       }
       startWeb(function () {
-        sendJson(res, 200, {
-          ok: true,
-          action: "run",
-          message: "Website starting on http://localhost:" + WEB_PORT
+        updateLiveStatus(false).then(function (extra) {
+          sendJson(res, 200, {
+            ok: true,
+            action: "run",
+            message: "Website starting on http://localhost:" + WEB_PORT + "." + extra
+          });
         });
       });
     });
@@ -120,10 +176,12 @@ var server = http.createServer(function (req, res) {
         return;
       }
       setPaused(true);
-      sendJson(res, 200, {
-        ok: true,
-        action: "stop",
-        message: "Website paused. Visitors will see a paused message."
+      updateLiveStatus(true).then(function (extra) {
+        sendJson(res, 200, {
+          ok: true,
+          action: "stop",
+          message: "Website paused. Visitors will see a paused message." + extra
+        });
       });
     });
     return;

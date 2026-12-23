@@ -1994,6 +1994,45 @@
       return null;
     }
 
+    async function fetchLiveStatus() {
+      var repo = "HADINAJIISTHEBEDT/HAI-WEB";
+      var sources = [
+        "https://raw.githubusercontent.com/" + repo + "/main/content/site-status.json",
+        "./content/site-status.json"
+      ];
+      for (var i = 0; i < sources.length; i += 1) {
+        try {
+          var response = await fetch(sources[i] + "?v=" + Date.now(), { cache: "no-store" });
+          if (!response.ok) continue;
+          var status = await response.json();
+          return { paused: status.paused === true, message: status.message || "" };
+        } catch (error) {
+          // Try the next source.
+        }
+      }
+      return { paused: false, message: "" };
+    }
+
+    function applyLivePause(status) {
+      var overlay = document.querySelector("#site-paused-overlay");
+      if (!status || !status.paused) {
+        if (overlay) overlay.remove();
+        return;
+      }
+      if (overlay) return;
+      overlay = document.createElement("div");
+      overlay.id = "site-paused-overlay";
+      overlay.className = "site-paused-overlay";
+      overlay.innerHTML =
+        '<div class="site-paused-card">' +
+        '<img src="./assets/logo-mark.png" alt="HAI logo" />' +
+        "<h1>HAI SOFTWARE INTELLIGENCE</h1>" +
+        "<p>" + (status.message || "The website is paused by the admin.") + "</p>" +
+        "<p>Please check back later.</p>" +
+        "</div>";
+      document.body.appendChild(overlay);
+    }
+
     async function loadCommittedJson() {
       var next = await fetchContentJson();
       if (!next) return false;
@@ -2045,6 +2084,13 @@
     wireSiteHashLinks();
     renderPage(siteData);
 
+    var isAdminView =
+      !!(window.HaiAdminLive && window.HaiAdminLive.isActive) ||
+      new URLSearchParams(window.location.search).get("admin") === "1";
+    if (!isAdminView) {
+      applyLivePause(await fetchLiveStatus());
+    }
+
     if (
       contentFromJson &&
       !(window.HaiAdminLive && window.HaiAdminLive.isActive)
@@ -2064,12 +2110,17 @@
         }
         try {
           var next = await fetchContentJson();
-          if (!next) return;
-          if (JSON.stringify(next) === JSON.stringify(siteData)) return;
-          siteData = next;
-          renderPage(siteData);
+          if (next && JSON.stringify(next) !== JSON.stringify(siteData)) {
+            siteData = next;
+            renderPage(siteData);
+          }
         } catch (error) {
           // Offline or file not deployed yet; try again next time.
+        }
+        try {
+          applyLivePause(await fetchLiveStatus());
+        } catch (error) {
+          // Status check failed; keep the current state.
         }
       }, 120000);
     }

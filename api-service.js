@@ -383,6 +383,37 @@
     return JSON.parse(base64ToUtf8(result.content));
   }
 
+  async function setLivePaused(paused) {
+    if (!githubMode()) {
+      throw new Error("Live pause is available on the GitHub Pages admin.");
+    }
+    var sha = "";
+    try {
+      var current = await githubRequest(
+        "/repos/" + GITHUB_REPO + "/contents/content/site-status.json?ref=" + GITHUB_BRANCH + "&t=" + Date.now()
+      );
+      sha = current.sha || "";
+    } catch (error) {
+      // File may not exist yet; create it.
+    }
+    var data = {
+      paused: !!paused,
+      message: "The website is paused by the admin.",
+      updatedAt: new Date().toISOString()
+    };
+    var body = {
+      message: paused ? "Pause live website" : "Resume live website",
+      content: utf8ToBase64(JSON.stringify(data, null, 2)),
+      branch: GITHUB_BRANCH
+    };
+    if (sha) body.sha = sha;
+    await githubRequest("/repos/" + GITHUB_REPO + "/contents/content/site-status.json", {
+      method: "PUT",
+      body: body
+    });
+    return data;
+  }
+
   async function loadCommittedContent(defaultData, normalizeData) {
     try {
       var apiResponse = await fetch(
@@ -508,6 +539,7 @@
     restoreContentVersion: restoreContentVersion,
     getContentVersion: getContentVersion,
     describeChanges: describeChanges,
+    setLivePaused: setLivePaused,
     async signIn(password, email) {
       if (githubMode()) {
         var token = String(password || "").trim();
