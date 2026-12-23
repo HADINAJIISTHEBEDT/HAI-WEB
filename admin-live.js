@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var BUILD = "2026-12-23.8";
+  var BUILD = "2026-12-23.9";
   try {
     console.log("HAI admin build " + BUILD);
   } catch (error) {}
@@ -1363,25 +1363,35 @@
       });
     }
 
-    function callWebControl(action) {
-      statusEl.textContent = action === "run" ? "Starting website..." : "Stopping website...";
-      return fetch("http://127.0.0.1:5501/" + action, { method: "POST" })
+    function callWebControl(action, done) {
+      var isLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
+      if (!isLocal) {
+        statusEl.textContent =
+          "Run/Stop works only on the local site (localhost:5500). A public page cannot start a server on your PC.";
+        toast("Run/Stop needs the local site.", true);
+        if (typeof done === "function") done(false);
+        return;
+      }
+      statusEl.textContent = action === "run" ? "Starting website..." : "Pausing website...";
+      fetch("http://127.0.0.1:5501/" + action, { method: "POST" })
         .then(function (res) {
           return res.json();
         })
         .then(function (data) {
-          statusEl.textContent = (data && data.message) || (action === "run" ? "Website running." : "Website stopped.");
+          statusEl.textContent = (data && data.message) || (action === "run" ? "Website running." : "Website paused.");
           toast(statusEl.textContent);
-          if (action === "run") {
+          if (action === "run" || action === "stop") {
             window.setTimeout(function () {
               window.open("http://localhost:5500", "_blank");
             }, 700);
           }
+          if (typeof done === "function") done(true);
         })
         .catch(function () {
           statusEl.textContent =
-            "Run/Stop works only on the local site. Open http://localhost:5500 while run-web.bat is running.";
-          toast("Run/Stop needs the local site.", true);
+            "Web control is not running. Close this and double-click run-web.bat, then try again.";
+          toast("Start run-web.bat first.", true);
+          if (typeof done === "function") done(false);
         });
     }
 
@@ -1399,6 +1409,9 @@
       setSiteImage("hero");
     });
     modal.querySelector("#set-save").addEventListener("click", function () {
+      var saveBtn = modal.querySelector("#set-save");
+      if (saveBtn.disabled) return;
+      saveBtn.disabled = true;
       var webAction = modal.querySelector("#set-web-action")
         ? modal.querySelector("#set-web-action").value
         : "";
@@ -1406,12 +1419,18 @@
       siteData.tagline = modal.querySelector("#set-tagline").value.trim();
       siteData.primaryColor = modal.querySelector("#set-color").value.trim() || "#1e72ff";
       siteData.defaultLanguage = modal.querySelector("#set-lang").value;
-      modal.remove();
       refresh();
       syncToServer().then(function () {
-        if (webAction === "run" || webAction === "stop") callWebControl(webAction);
+        if (webAction === "run" || webAction === "stop") {
+          callWebControl(webAction, function (ok) {
+            saveBtn.disabled = false;
+            if (ok) modal.remove();
+          });
+        } else {
+          modal.remove();
+          toast("Settings saved.");
+        }
       });
-      toast("Settings saved.");
     });
   }
 
