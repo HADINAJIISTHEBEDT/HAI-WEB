@@ -7,7 +7,7 @@
   "defaultLanguage": "en",
   "textOverrides": {
     "main/div/section[0]/div[1]/div[0]/strong/span": "AI",
-    "label-contact-email": "xw"
+    "label-contact-email": "Email"
   },
   "textOverridesByLanguage": {},
   "imageOverrides": {},
@@ -66,7 +66,8 @@
     "buttonText": "Send Message",
     "i18n": {
       "en": {
-        "title": "Send Message"
+        "title": "Send Message",
+        "description": "Tell us about your project and we will get back to you."
       }
     }
   },
