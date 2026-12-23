@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var BUILD = "2026-12-23.10";
+  var BUILD = "2026-12-23.11";
   try {
     console.log("HAI admin build " + BUILD);
   } catch (error) {}
@@ -1237,7 +1237,10 @@
       '<option value="run">Run Web</option>' +
       '<option value="stop">Stop Web</option>' +
       "</select></div>" +
-      '<p class="section-description" id="set-web-status">Choose Run Web or Stop Web, then press Save.</p>' +
+      '<div class="field"><label>Command</label>' +
+      '<input id="set-web-command" placeholder="run | stop | restart | status" />' +
+      "</div>" +
+      '<p class="section-description" id="set-web-status">Choose Run Web or Stop Web, then press Save. You can also type a command above.</p>' +
       "<h3>Versions</h3>" +
       '<div class="mini-actions" style="margin:0.2rem 0 0.5rem">' +
       '<button type="button" class="btn-soft" id="set-versions-clear">Clear list</button>' +
@@ -1385,7 +1388,12 @@
           });
         return;
       }
-      statusEl.textContent = action === "run" ? "Starting website..." : "Pausing website...";
+      statusEl.textContent =
+        action === "run"
+          ? "Starting website..."
+          : action === "restart"
+            ? "Restarting website..."
+            : "Pausing website...";
       fetch("http://127.0.0.1:5501/" + action, { method: "POST" })
         .then(function (res) {
           return res.json();
@@ -1393,7 +1401,7 @@
         .then(function (data) {
           statusEl.textContent = (data && data.message) || (action === "run" ? "Website running." : "Website paused.");
           toast(statusEl.textContent);
-          if (action === "run" || action === "stop") {
+          if (action === "run" || action === "stop" || action === "restart") {
             window.setTimeout(function () {
               window.open("http://localhost:5500", "_blank");
             }, 700);
@@ -1408,6 +1416,38 @@
         });
     }
 
+
+    var commandInput = modal.querySelector("#set-web-command");
+    if (commandInput) {
+      commandInput.addEventListener("keydown", function (event) {
+        if (event.key !== "Enter") return;
+        event.preventDefault();
+        var command = commandInput.value.trim().toLowerCase();
+        if (["run", "stop", "restart", "status"].indexOf(command) < 0) {
+          statusEl.textContent = "Use one of: run, stop, restart, status.";
+          return;
+        }
+        var isLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
+        if (command === "status") {
+          fetch("http://127.0.0.1:5501/status")
+            .then(function (res) { return res.json(); })
+            .then(function (data) {
+              statusEl.textContent =
+                "Website is " + (data.paused ? "paused" : "running") + " on port " + data.webPort + ".";
+            })
+            .catch(function () {
+              statusEl.textContent = "Web control is not running. Start run-web.bat first.";
+            });
+          return;
+        }
+        if (!isLocal && command === "restart") {
+          statusEl.textContent = "Restart works on the local site only. Use Run or Stop for the live site.";
+          return;
+        }
+        commandInput.value = "";
+        callWebControl(command);
+      });
+    }
 
     modal.querySelector(".card-link-backdrop").addEventListener("click", function () {
       modal.remove();

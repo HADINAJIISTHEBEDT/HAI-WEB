@@ -1994,15 +1994,24 @@
       return null;
     }
 
-    async function fetchLiveStatus() {
+    async function fetchLiveStatus(useApi) {
       var repo = "HADINAJIISTHEBEDT/HAI-WEB";
-      var sources = [
-        "https://raw.githubusercontent.com/" + repo + "/main/content/site-status.json",
-        "./content/site-status.json"
-      ];
+      var sources = [];
+      if (useApi) {
+        sources.push({
+          url: "https://api.github.com/repos/" + repo + "/contents/content/site-status.json?ref=main",
+          headers: { Accept: "application/vnd.github.raw" }
+        });
+      }
+      sources.push({ url: "https://raw.githubusercontent.com/" + repo + "/main/content/site-status.json", headers: {} });
+      sources.push({ url: "./content/site-status.json", headers: {} });
       for (var i = 0; i < sources.length; i += 1) {
         try {
-          var response = await fetch(sources[i] + "?v=" + Date.now(), { cache: "no-store" });
+          var url = sources[i].url;
+          var response = await fetch(
+            url + (url.indexOf("?") >= 0 ? "&" : "?") + "v=" + Date.now(),
+            { cache: "no-store", headers: sources[i].headers }
+          );
           if (!response.ok) continue;
           var status = await response.json();
           return { paused: status.paused === true, message: status.message || "" };
@@ -2088,7 +2097,7 @@
       !!(window.HaiAdminLive && window.HaiAdminLive.isActive) ||
       new URLSearchParams(window.location.search).get("admin") === "1";
     if (!isAdminView) {
-      applyLivePause(await fetchLiveStatus());
+      applyLivePause(await fetchLiveStatus(true));
     }
 
     if (
@@ -2118,7 +2127,7 @@
           // Offline or file not deployed yet; try again next time.
         }
         try {
-          applyLivePause(await fetchLiveStatus());
+          applyLivePause(await fetchLiveStatus(false));
         } catch (error) {
           // Status check failed; keep the current state.
         }

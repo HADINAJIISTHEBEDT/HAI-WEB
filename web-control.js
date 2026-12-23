@@ -169,6 +169,19 @@ var server = http.createServer(function (req, res) {
     return;
   }
 
+  if (url === "/restart" && (req.method === "POST" || req.method === "GET")) {
+    startWeb(function () {
+      updateLiveStatus(false).then(function (extra) {
+        sendJson(res, 200, {
+          ok: true,
+          action: "restart",
+          message: "Website restarted on http://localhost:" + WEB_PORT + "." + extra
+        });
+      });
+    });
+    return;
+  }
+
   if (url === "/stop" && (req.method === "POST" || req.method === "GET")) {
     isPortInUse(WEB_PORT, function (running) {
       if (!running) {
