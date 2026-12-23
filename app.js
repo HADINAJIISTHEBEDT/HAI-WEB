@@ -1951,17 +1951,41 @@
 
   async function start() {
     var siteData = dataApi.clone(dataApi.DEFAULT_SITE_DATA);
+    var contentFromJson = false;
     window.HaiSiteContentLoadFailed = false;
+
+    async function loadCommittedJson() {
+      try {
+        var response = await fetch("./content/site-content.json?v=" + Date.now(), { cache: "no-store" });
+        if (!response.ok) return false;
+        siteData = dataApi.normalize(await response.json());
+        contentFromJson = true;
+        return true;
+      } catch (error) {
+        return false;
+      }
+    }
+
     try {
       if (window.HaiApi && window.HaiApi.isConfigured()) {
         siteData = await window.HaiApi.loadContent(
           dataApi.DEFAULT_SITE_DATA,
           dataApi.normalize
         );
+        contentFromJson = !!(
+          window.HaiApi.isGithubMode && window.HaiApi.isGithubMode()
+        );
+      } else {
+        await loadCommittedJson();
       }
     } catch (error) {
-      window.HaiSiteContentLoadFailed = true;
-      console.error("Failed to load Supabase content:", error.message);
+      // API unreachable: fall back to the content committed in the repository.
+      if (await loadCommittedJson()) {
+        window.HaiSiteContentLoadFailed = false;
+      } else {
+        window.HaiSiteContentLoadFailed = true;
+        console.error("Failed to load site content:", error.message);
+      }
     }
 
     if (window.HaiAdminLive && window.HaiAdminLive.isActive) {
@@ -1986,9 +2010,7 @@
     renderPage(siteData);
 
     if (
-      window.HaiApi &&
-      window.HaiApi.isGithubMode &&
-      window.HaiApi.isGithubMode() &&
+      contentFromJson &&
       !(window.HaiAdminLive && window.HaiAdminLive.isActive)
     ) {
       window.setInterval(async function () {

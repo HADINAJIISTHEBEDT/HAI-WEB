@@ -114,6 +114,60 @@
     return { data: JSON.parse(base64ToUtf8(result.content)), sha: result.sha };
   }
 
+  function describeChanges(before, after) {
+    if (!before) return "Admin: create site content";
+    var changes = [];
+    function changed(key) {
+      return JSON.stringify(before[key]) !== JSON.stringify(after[key]);
+    }
+    var labels = {
+      companyName: "company name",
+      tagline: "description",
+      logoUrl: "logo",
+      heroImageUrl: "main image",
+      primaryColor: "color",
+      defaultLanguage: "language",
+      badges: "badges",
+      heroCtas: "hero buttons",
+      footerLinks: "footer links",
+      socialLinks: "social links",
+      footerOrder: "footer order",
+      contactBlock: "contact block",
+      newsletterBlock: "newsletter block",
+      translations: "translations",
+      textOverrides: "text",
+      textOverridesByLanguage: "text",
+      imageOverrides: "images"
+    };
+    Object.keys(labels).forEach(function (key) {
+      if (changed(key)) changes.push(labels[key]);
+    });
+
+    var beforeSections = Array.isArray(before.sections) ? before.sections : [];
+    var afterSections = Array.isArray(after.sections) ? after.sections : [];
+    var byId = {};
+    beforeSections.forEach(function (section) {
+      byId[section.id] = section;
+    });
+    var seen = {};
+    afterSections.forEach(function (section) {
+      seen[section.id] = true;
+      var old = byId[section.id];
+      if (!old) changes.push("add section " + (section.title || section.id));
+      else if (JSON.stringify(old) !== JSON.stringify(section)) {
+        changes.push("section " + (section.title || section.id));
+      }
+    });
+    beforeSections.forEach(function (section) {
+      if (!seen[section.id]) changes.push("remove section " + (section.title || section.id));
+    });
+
+    if (!changes.length) return "Admin: save content";
+    var message = "Admin: change " + changes.slice(0, 8).join(", ");
+    if (changes.length > 8) message += " +" + (changes.length - 8) + " more";
+    return message.slice(0, 150);
+  }
+
   async function doGithubSave(data) {
     var payload = JSON.stringify(data, null, 2);
     if (payload.length > 900000) {
@@ -122,14 +176,16 @@
     var lastError = null;
     for (var attempt = 0; attempt < 5; attempt += 1) {
       var sha = "";
+      var currentData = null;
       try {
         var current = await githubReadContent();
         sha = current.sha || "";
+        currentData = current.data;
       } catch (error) {
         // File may not exist yet; create it.
       }
       var body = {
-        message: "Update site content from admin",
+        message: describeChanges(currentData, data),
         content: utf8ToBase64(payload),
         branch: GITHUB_BRANCH
       };

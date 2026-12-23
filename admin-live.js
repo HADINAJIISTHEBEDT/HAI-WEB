@@ -124,7 +124,11 @@
           // Edits happened while saving; keep them and save again.
           scheduleServerSync();
         }
-        toast("Saved to database.");
+        toast(
+          window.HaiApi.isGithubMode && window.HaiApi.isGithubMode()
+            ? "Saved. Site updates in about a minute."
+            : "Saved to database."
+        );
         return true;
       })
       .catch(function (error) {
