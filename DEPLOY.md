@@ -1,22 +1,29 @@
-﻿# Make GitHub Pages admin save to XAMPP (MySQL)
+﻿# Connect the GitHub Pages admin to your database
 
-`https://hadinajiisthebedt.github.io/HAI-WEB/` is static hosting. It cannot run Node.js and cannot directly reach the MySQL database on your XAMPP PC. The GitHub Pages admin/forms must call this project's Node API over **public HTTPS**.
+`https://hadinajiisthebedt.github.io/HAI-WEB/` is static hosting. It cannot run Node.js and cannot reach MySQL on your XAMPP PC directly, so the live admin/forms must call this project's Node API over **public HTTPS**.
 
-## Option A (XAMPP database) — use your local XAMPP as the database
-1. Start XAMPP **MySQL**.
-2. Start the site/API: `npm start` (or `run-web.bat`) — uses `hai_web` in XAMPP MySQL.
-3. Expose port 5500 with an HTTPS tunnel (Cloudflare Tunnel / ngrok) while you want the live site to save:
+The admin page remembers the API URL permanently in your browser (`localStorage`). Once connected, it keeps using that URL on every visit - but the URL must still point to a running server.
+
+## Option A - XAMPP + tunnel (your local database)
+
+1. Start **XAMPP MySQL**.
+2. Start the site/API: `run-web.bat` (or `npm start`) - uses `hai_web` in XAMPP MySQL.
+3. Expose port 5500 with an HTTPS tunnel:
    - Cloudflare quick tunnel: `cloudflared tunnel --url http://localhost:5500`
    - or ngrok: `ngrok http 5500`
-4. Copy the HTTPS tunnel URL. Open:
-   - `https://hadinajiisthebedt.github.io/HAI-WEB/admin.html?api=https://YOUR-TUNNEL-URL`
-   This stores the API URL in that browser and connects the live admin/forms to your XAMPP-backed API.
-5. Sign in with the `ADMIN_PASSWORD` from your local `.env`. Saves go to XAMPP MySQL.
+4. Open `https://hadinajiisthebedt.github.io/HAI-WEB/admin.html`.
+5. If the API URL field is shown, paste the HTTPS tunnel URL and press **Connect** (or open `admin.html?api=https://YOUR-TUNNEL-URL` once).
+6. Sign in with `ADMIN_EMAIL` / `ADMIN_PASSWORD` from your local `.env`.
 
-Notes: the tunnel URL changes when you restart a quick tunnel; repeat step 4 with the new URL. Your PC/XAMPP/Node/tunnel must be running for the live site to save. This is the only way for GitHub Pages to use XAMPP directly.
+Notes:
+- Quick tunnel URLs change when the tunnel restarts. Reconnect with the new URL when that happens (the old one is replaced automatically).
+- Your PC, XAMPP, Node server and tunnel must all be running for the live site to save.
+- For a URL that never changes, use a **named Cloudflare tunnel** (needs a Cloudflare account and a domain) or an **ngrok static domain** (needs a free ngrok account). Put that stable URL in the Connect field once.
 
-## Option B — hosted MySQL (always online)
-Deploy the Node API to a host (Render/Railway/etc.) and connect it to a hosted MySQL database using `MYSQL_*` env vars. Set `DEPLOYED_API_URL` in `api-config.js` to the deployed API URL, commit and push. See `render.yaml` for the required env vars.
+## Option B - hosted API (always online)
+
+Deploy the Node API to a host (Render/Railway/etc.) with a hosted MySQL database (`MYSQL_*` env vars) - see `render.yaml`. Set the deployed API URL in `api-config.js` (`DEPLOYED_API_URL`) or connect it once from the admin page. Then GitHub Pages works without your PC being on.
 
 ## Local only
-`http://localhost:5500/admin.html` saves to XAMPP MySQL with no tunnel.
+
+`http://localhost:5500/admin.html` saves to XAMPP MySQL with no tunnel and no API URL needed.

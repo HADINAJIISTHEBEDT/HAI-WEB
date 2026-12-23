@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>HAI Admin Login</title>
-    <link rel="stylesheet" href="./styles.css?v=20261223-db-admin-v1" />
+    <link rel="stylesheet" href="./styles.css?v=20261223-db-admin-v2" />
   </head>
   <body class="admin-page">
     <header class="site-header">
@@ -19,7 +19,7 @@
     <main class="container">
       <section class="panel login-panel">
         <h2>Admin Login</h2>
-        <p id="status" class="section-description">Sign in with the website admin email and password to edit the live website.</p>
+        <p id="status" class="section-description">Sign in to edit the live website.</p>
         <form id="admin-login-form">
           <div class="field">
             <label for="adminEmail">Email</label>
@@ -29,16 +29,22 @@
             <label for="adminPassword">Password</label>
             <input id="adminPassword" type="password" autocomplete="current-password" placeholder="Password" required />
           </div>
+          <div class="field" id="api-url-field" style="display:none;">
+            <label for="apiUrl">API URL (XAMPP tunnel)</label>
+            <input id="apiUrl" type="url" placeholder="https://YOUR-TUNNEL-URL" autocomplete="off" />
+            <div class="mini-actions" style="margin-top:0.5rem;">
+              <button id="connect-api" class="btn-soft" type="button">Connect</button>
+            </div>
+          </div>
           <div class="mini-actions">
             <button id="login-btn" class="btn-primary" type="submit">Sign In &amp; Edit Website</button>
           </div>
         </form>
-        <p id="api-config-note" class="section-description" style="display:none;"></p>
       </section>
     </main>
 
-    <script src="./api-config.js?v=20261223-db-admin-v2"></script>
-    <script src="./api-service.js?v=20261223-db-admin-v2"></script>
+    <script src="./api-config.js?v=20261223-db-admin-v3"></script>
+    <script src="./api-service.js?v=20261223-db-admin-v3"></script>
     <script>
       (function () {
         var AUTH_KEY = "hai_admin_unlocked";
@@ -46,13 +52,27 @@
         var form = document.querySelector("#admin-login-form");
         var emailInput = document.querySelector("#adminEmail");
         var passwordInput = document.querySelector("#adminPassword");
+        var apiField = document.querySelector("#api-url-field");
+        var apiInput = document.querySelector("#apiUrl");
+        var connectButton = document.querySelector("#connect-api");
 
         function showStatus(message, isError) {
           statusBox.textContent = message;
           statusBox.style.color = isError ? "#ff8ea6" : "#9bd0ff";
         }
 
-        var apiNote = document.querySelector("#api-config-note");
+        function cleanUrl(value) {
+          return String(value || "").trim().replace(/\/+$/, "").replace(/\/api$/, "");
+        }
+
+        function showApiField(message) {
+          apiField.style.display = "block";
+          if (!apiInput.value) {
+            apiInput.value = window.HAI_API_BASE || "";
+          }
+          if (message) showStatus(message, true);
+        }
+
         var isGithubPages = /(^|\.)github\.io$/.test(window.location.hostname);
 
         if (!window.HaiApi) {
@@ -63,11 +83,7 @@
         emailInput.value = window.HaiApi.adminEmail || "haisoftwareintellegence@gmail.com";
 
         if (isGithubPages && !window.HaiApi.isConfigured()) {
-          apiNote.style.display = "block";
-          apiNote.style.color = "#ffd38a";
-          apiNote.textContent = "This GitHub Pages admin needs your XAMPP API URL. Start XAMPP MySQL + `npm start` locally, expose port 5500 with a tunnel (e.g. cloudflared/ngrok), then open this page as admin.html?api=https://YOUR-TUNNEL-URL";
-          showStatus("Connect this page to your XAMPP API to save live changes.", true);
-          return;
+          showApiField("Connect this page to your XAMPP API to save live changes.");
         }
 
         window.HaiApi.isAdmin()
@@ -80,6 +96,30 @@
             // Stay quiet on page load; only show errors after the user acts.
           });
 
+        connectButton.addEventListener("click", function () {
+          var url = cleanUrl(apiInput.value);
+          if (!url) {
+            showStatus("Enter the tunnel API URL first.", true);
+            return;
+          }
+          showStatus("Checking " + url + "...");
+          fetch(url + "/api/health", { headers: { Accept: "application/json" } })
+            .then(function (response) {
+              if (!response.ok) throw new Error("HTTP " + response.status);
+              return response.json();
+            })
+            .then(function (result) {
+              window.HAI_setApiBase(url);
+              apiField.style.display = "none";
+              showStatus(
+                "Connected to " + url + (result && result.database ? " (" + result.database + ")" : "") + ". You can sign in now."
+              );
+            })
+            .catch(function () {
+              showStatus("Cannot reach " + url + ". Check that the tunnel and XAMPP server are running.", true);
+            });
+        });
+
         form.addEventListener("submit", function (event) {
           event.preventDefault();
           showStatus("Signing in...");
@@ -89,7 +129,9 @@
               window.location.href = "./index.html?admin=1&v=20261216";
             })
             .catch(function (error) {
-              showStatus(error.message || "Sign-in failed.", true);
+              var message = error.message || "Sign-in failed.";
+              showStatus(message, true);
+              if (message.indexOf("Cannot reach") === 0) showApiField();
             });
         });
       })();
