@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var BUILD = "2026-12-23.5";
+  var BUILD = "2026-12-23.6";
   try {
     console.log("HAI admin build " + BUILD);
   } catch (error) {}
@@ -1244,6 +1244,10 @@
       "First time: double-click <strong>run-web.bat</strong> once (keeps control running). Then use this menu anytime." +
       "</p>" +
       "<h3>Versions</h3>" +
+      '<div class="mini-actions" style="margin:0.2rem 0 0.5rem">' +
+      '<button type="button" class="btn-soft" id="set-versions-clear">Clear list</button>' +
+      '<button type="button" class="btn-soft" id="set-versions-show">Show all</button>' +
+      "</div>" +
       '<div id="set-versions" class="section-description">Loading versions...</div>' +
       '<div class="mini-actions">' +
       '<button type="button" class="btn-soft" id="set-logo">Change Logo</button>' +
@@ -1271,7 +1275,7 @@
       window.HaiApi.listContentVersions()
         .then(function (list) {
           if (!list || !list.length) {
-            host.textContent = "No saved versions yet.";
+            host.textContent = "No versions to show. Old versions are still safe on GitHub.";
             return;
           }
           host.textContent = "";
@@ -1347,6 +1351,22 @@
         });
     }
     renderVersions();
+
+    var clearVersionsBtn = modal.querySelector("#set-versions-clear");
+    if (clearVersionsBtn) {
+      clearVersionsBtn.addEventListener("click", function () {
+        if (!window.confirm("Hide all versions from this list? They stay safe on GitHub.")) return;
+        window.HaiApi.hideContentVersions();
+        renderVersions();
+      });
+    }
+    var showVersionsBtn = modal.querySelector("#set-versions-show");
+    if (showVersionsBtn) {
+      showVersionsBtn.addEventListener("click", function () {
+        window.HaiApi.showAllContentVersions();
+        renderVersions();
+      });
+    }
 
     function callWebControl(action) {
       statusEl.textContent = action === "run" ? "Starting website..." : "Stopping website...";

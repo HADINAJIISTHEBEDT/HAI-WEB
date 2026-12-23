@@ -319,18 +319,46 @@
     return next;
   }
 
+  var VERSIONS_CUTOFF_KEY = "hai_versions_hidden_before";
+
+  function versionsCutoff() {
+    try {
+      return localStorage.getItem(VERSIONS_CUTOFF_KEY) || "";
+    } catch (error) {
+      return "";
+    }
+  }
+
   async function listContentVersions() {
     if (!githubMode()) return [];
     var commits = await githubRequest(
       "/repos/" + GITHUB_REPO + "/commits?path=" + CONTENT_PATH + "&per_page=15&t=" + Date.now()
     );
-    return (commits || []).map(function (commit) {
-      return {
-        id: commit.sha,
-        date: (commit.commit && commit.commit.author && commit.commit.author.date) || "",
-        message: (commit.commit && commit.commit.message) || ""
-      };
-    });
+    var cutoff = versionsCutoff();
+    var cutoffTime = cutoff ? new Date(cutoff).getTime() : 0;
+    return (commits || [])
+      .map(function (commit) {
+        return {
+          id: commit.sha,
+          date: (commit.commit && commit.commit.author && commit.commit.author.date) || "",
+          message: (commit.commit && commit.commit.message) || ""
+        };
+      })
+      .filter(function (version) {
+        return !cutoffTime || new Date(version.date).getTime() > cutoffTime;
+      });
+  }
+
+  function hideContentVersions() {
+    try {
+      localStorage.setItem(VERSIONS_CUTOFF_KEY, new Date().toISOString());
+    } catch (error) {}
+  }
+
+  function showAllContentVersions() {
+    try {
+      localStorage.removeItem(VERSIONS_CUTOFF_KEY);
+    } catch (error) {}
   }
 
   async function restoreContentVersion(id) {
@@ -475,6 +503,8 @@
       return normalizeData(result.data);
     },
     listContentVersions: listContentVersions,
+    hideContentVersions: hideContentVersions,
+    showAllContentVersions: showAllContentVersions,
     restoreContentVersion: restoreContentVersion,
     getContentVersion: getContentVersion,
     describeChanges: describeChanges,
