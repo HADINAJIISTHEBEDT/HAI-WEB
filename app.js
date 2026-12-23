@@ -823,9 +823,20 @@
       : data && data.textOverridesByLanguage && data.textOverridesByLanguage[currentLanguage];
     if (!map) return;
     Object.keys(map).forEach(function (key) {
+      if (key.indexOf("placeholder:") === 0) {
+        var targetName = key.slice("placeholder:".length);
+        var field =
+          document.getElementById(targetName) ||
+          document.querySelector('[name="' + targetName + '"]');
+        if (field && "placeholder" in field) field.setAttribute("placeholder", map[key]);
+        return;
+      }
       var el = document.querySelector('[data-free-text="' + key + '"]');
       if (!el && key.indexOf("id:") === 0) {
         el = document.getElementById(key.slice(3));
+      }
+      if (!el && key.indexOf("copy:") === 0) {
+        el = document.querySelector('[data-copy-key="' + key.slice(5) + '"]');
       }
       if (el) el.textContent = map[key];
     });
@@ -1954,16 +1965,29 @@
     var contentFromJson = false;
     window.HaiSiteContentLoadFailed = false;
 
-    async function loadCommittedJson() {
-      try {
-        var response = await fetch("./content/site-content.json?v=" + Date.now(), { cache: "no-store" });
-        if (!response.ok) return false;
-        siteData = dataApi.normalize(await response.json());
-        contentFromJson = true;
-        return true;
-      } catch (error) {
-        return false;
+    async function fetchContentJson() {
+      var sources = [
+        "https://raw.githubusercontent.com/HADINAJIISTHEBEDT/HAI-WEB/main/content/site-content.json",
+        "./content/site-content.json"
+      ];
+      for (var i = 0; i < sources.length; i += 1) {
+        try {
+          var response = await fetch(sources[i] + "?v=" + Date.now(), { cache: "no-store" });
+          if (!response.ok) continue;
+          return dataApi.normalize(await response.json());
+        } catch (error) {
+          // Try the next source.
+        }
       }
+      return null;
+    }
+
+    async function loadCommittedJson() {
+      var next = await fetchContentJson();
+      if (!next) return false;
+      siteData = next;
+      contentFromJson = true;
+      return true;
     }
 
     try {
@@ -2027,9 +2051,8 @@
           }
         }
         try {
-          var response = await fetch("./content/site-content.json?v=" + Date.now(), { cache: "no-store" });
-          if (!response.ok) return;
-          var next = dataApi.normalize(await response.json());
+          var next = await fetchContentJson();
+          if (!next) return;
           if (JSON.stringify(next) === JSON.stringify(siteData)) return;
           siteData = next;
           renderPage(siteData);

@@ -1363,6 +1363,8 @@
   function buildFreeTextKey(el) {
     if (el.getAttribute("data-free-text")) return el.getAttribute("data-free-text");
     if (el.id) return "id:" + el.id;
+    var copyKey = el.getAttribute("data-copy-key");
+    if (copyKey) return "copy:" + copyKey;
     var parts = [];
     var node = el;
     var depth = 0;
@@ -1540,6 +1542,25 @@
       if (Object.prototype.hasOwnProperty.call(overrides, key)) {
         el.textContent = overrides[key];
       }
+    });
+
+    document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(function (el) {
+      if (el.type === "hidden" || el.closest(".admin-live-bar")) return;
+      el.title = localizeAdminCopy("Double-click to edit placeholder");
+      el.addEventListener("dblclick", function () {
+        var suffix = el.id || el.name || "";
+        if (!suffix) return;
+        var key = "placeholder:" + suffix;
+        var next = window.prompt("Placeholder text", el.getAttribute("placeholder") || "");
+        if (next === null) return;
+        if (!updateText("free-text", key, "", next)) {
+          toast("Could not update placeholder.", true);
+          return;
+        }
+        el.setAttribute("placeholder", next);
+        saveSiteData();
+        toast("Placeholder updated.");
+      });
     });
   }
 

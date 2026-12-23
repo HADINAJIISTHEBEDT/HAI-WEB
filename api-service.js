@@ -262,13 +262,18 @@
   }
 
   async function loadCommittedContent(defaultData, normalizeData) {
-    try {
-      var response = await fetch("./content/site-content.json?v=" + Date.now(), { cache: "no-store" });
-      if (response.ok) {
+    var sources = [
+      "https://raw.githubusercontent.com/" + GITHUB_REPO + "/" + GITHUB_BRANCH + "/" + CONTENT_PATH,
+      "./content/site-content.json"
+    ];
+    for (var i = 0; i < sources.length; i += 1) {
+      try {
+        var response = await fetch(sources[i] + "?v=" + Date.now(), { cache: "no-store" });
+        if (!response.ok) continue;
         return normalizeData(await response.json());
+      } catch (error) {
+        // Try the next source.
       }
-    } catch (error) {
-      // Keep the built-in defaults when the file cannot be loaded.
     }
     return normalizeData(defaultData);
   }
