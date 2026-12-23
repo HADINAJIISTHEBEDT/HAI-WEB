@@ -118,24 +118,39 @@
     if (payload.length > 900000) {
       throw new Error("Content is too large for GitHub (over 900 KB). Use smaller images.");
     }
-    var sha = "";
-    try {
-      var current = await githubReadContent();
-      sha = current.sha || "";
-    } catch (error) {
-      // File may not exist yet; create it.
+    var lastError = null;
+    for (var attempt = 0; attempt < 3; attempt += 1) {
+      var sha = "";
+      try {
+        var current = await githubReadContent();
+        sha = current.sha || "";
+      } catch (error) {
+        // File may not exist yet; create it.
+      }
+      var body = {
+        message: "Update site content from admin",
+        content: utf8ToBase64(payload),
+        branch: GITHUB_BRANCH
+      };
+      if (sha) body.sha = sha;
+      try {
+        await githubRequest("/repos/" + GITHUB_REPO + "/contents/" + CONTENT_PATH, {
+          method: "PUT",
+          body: body
+        });
+        return new Date().toISOString();
+      } catch (error) {
+        lastError = error;
+        if (!/does not match|409|conflict|already exists/i.test(error.message)) {
+          throw error;
+        }
+        await new Promise(function (resolve) { setTimeout(resolve, 500 * (attempt + 1)); });
+      }
     }
-    var body = {
-      message: "Update site content from admin",
-      content: utf8ToBase64(payload),
-      branch: GITHUB_BRANCH
-    };
-    if (sha) body.sha = sha;
-    await githubRequest("/repos/" + GITHUB_REPO + "/contents/" + CONTENT_PATH, {
-      method: "PUT",
-      body: body
-    });
-    return new Date().toISOString();
+    throw new Error(
+      "The file changed on GitHub while saving. Press Save again." +
+      (lastError ? " (" + lastError.message + ")" : "")
+    );
   }
 
   async function loadCommittedContent(defaultData, normalizeData) {
