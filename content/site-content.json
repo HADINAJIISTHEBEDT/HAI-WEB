@@ -60,9 +60,14 @@
   ],
   "contactBlock": {
     "enabled": true,
-    "title": "Send a Message",
+    "title": "Send Message",
     "description": "Tell us about your project and we will get back to you.",
-    "buttonText": "Send Message"
+    "buttonText": "Send Message",
+    "i18n": {
+      "en": {
+        "title": "Send Message"
+      }
+    }
   },
   "newsletterBlock": {
     "enabled": true,
