@@ -955,6 +955,31 @@
     if (modal) modal.remove();
   }
 
+  function extractEmailFromUrl(url) {
+    var value = String(url || "").trim();
+    var match = /^mailto:([^?#]+)/i.exec(value);
+    var source = match && match[1] ? decodeURIComponent(match[1]) : "";
+    if (!source && /mail\.google\.com\/mail/i.test(value)) {
+      try {
+        var q = new URLSearchParams(value.slice(value.indexOf("?") + 1));
+        source = q.get("to") || "";
+      } catch (error) {}
+    }
+    var email = String(source || "").split(",")[0].trim();
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : "";
+  }
+
+  function describeLinkApp(url) {
+    var value = String(url || "").trim();
+    if (!value) return "";
+    if (/^mailto:/i.test(value)) return "Email app (Gmail, Outlook, Apple Mail...)";
+    if (/mail\.google\.com\/mail/i.test(value)) return "Gmail in the browser";
+    if (/^tel:/i.test(value)) return "Phone app";
+    if (/^#/.test(value)) return "This page";
+    if (/^(https?:)?\/\//i.test(value) || value.charAt(0) === "/") return "Browser";
+    return "Default app";
+  }
+
   function openLinkEditor(sectionId, itemIndex) {
     var section = findSection(sectionId);
     var idx = Number(itemIndex);
@@ -995,6 +1020,7 @@
       allCardsLinkOptions(target.type === "card" ? target.href : "") +
       "</select></div>" +
       '<div class="field" id="card-url-field"><label>Link URL</label><input id="card-url" placeholder="https://..." /></div>' +
+      '<div class="field" id="card-link-info" style="display:none;"><label>Link details</label><p class="section-description" id="card-link-info-text"></p></div>' +
       '<div class="field" id="card-video-field"><label>Video URL</label><input id="card-video" placeholder="YouTube URL" /></div>' +
       '<div class="field" id="card-image-field"><label>Image URL</label><input id="card-image" placeholder="https://image..." /></div>' +
       '<div class="mini-actions">' +
@@ -1014,6 +1040,24 @@
     modal.querySelector("#card-video").value = item.videoUrl || "";
     modal.querySelector("#card-image").value = item.imageUrl || "";
 
+    function updateLinkInfo() {
+      var info = modal.querySelector("#card-link-info");
+      var text = modal.querySelector("#card-link-info-text");
+      var url = modal.querySelector("#card-url").value.trim();
+      if (typeSelect.value !== "link" || !url) {
+        info.style.display = "none";
+        text.textContent = "";
+        return;
+      }
+      var email = extractEmailFromUrl(url);
+      info.style.display = "";
+      text.textContent =
+        (email ? "Email address: " + email + " · " : "") +
+        "Opens with: " + describeLinkApp(url);
+    }
+
+    modal.querySelector("#card-url").addEventListener("input", updateLinkInfo);
+
     function syncCardFields() {
       var type = typeSelect.value;
       modal.querySelector("#card-section-field").style.display = type === "section" ? "" : "none";
@@ -1024,6 +1068,7 @@
       modal.querySelector("#card-upload-image").style.display = type === "image" ? "" : "none";
       modal.querySelector("#card-action-style").parentElement.style.display =
         type === "none" ? "none" : "";
+      updateLinkInfo();
     }
     syncCardFields();
     typeSelect.addEventListener("change", syncCardFields);
