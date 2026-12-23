@@ -49,6 +49,47 @@ app.use((req, res, next) => {
 
 app.use(express.json({ limit: "25mb" }));
 
+const PAUSE_FILE = path.join(ROOT, "data", "web-paused.json");
+
+function isWebPaused() {
+  try {
+    var raw = String(fs.readFileSync(PAUSE_FILE, "utf8")).replace(/^\uFEFF/, "");
+    return JSON.parse(raw).paused === true;
+  } catch (error) {
+    return false;
+  }
+}
+
+function maintenancePage() {
+  return [
+    "<!doctype html>",
+    '<html lang="en"><head><meta charset="utf-8">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    "<title>Website paused</title>",
+    "<style>",
+    "body{margin:0;min-height:100vh;display:grid;place-items:center;background:#060d19;color:#e8f0ff;font-family:Segoe UI,Arial,sans-serif;text-align:center;padding:24px}",
+    "main{max-width:520px}",
+    "img{width:120px;height:auto;margin-bottom:22px}",
+    "h1{font-size:1.05rem;letter-spacing:.14em;text-transform:uppercase;color:#cfe0ff;margin:0 0 14px}",
+    "p{color:#9fb1cc;line-height:1.6;margin:0 0 8px}",
+    "</style></head><body><main>",
+    '<img src="/assets/logo-mark.png" alt="HAI logo">',
+    "<h1>HAI SOFTWARE INTELLIGENCE</h1>",
+    "<p>The website is paused by the admin.</p>",
+    "<p>Please check back later.</p>",
+    "</main></body></html>"
+  ].join("");
+}
+
+app.use(function (req, res, next) {
+  if (!isWebPaused()) return next();
+  var accepts = String(req.headers.accept || "");
+  var wantsHtml = accepts.indexOf("text/html") >= 0 || req.path === "/" || /\.html?$/i.test(req.path);
+  if (!wantsHtml) return next();
+  if (req.path === "/admin.html" || String(req.query.admin) === "1") return next();
+  res.status(503).type("html").send(maintenancePage());
+});
+
 function readDataModule() {
   const source = fs.readFileSync(path.join(ROOT, "data.js"), "utf8");
   const sandbox = { window: {} };

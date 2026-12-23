@@ -1,5 +1,6 @@
 "use strict";
 
+var fs = require("fs");
 var http = require("http");
 var net = require("net");
 var { spawn, exec } = require("child_process");
@@ -8,7 +9,31 @@ var path = require("path");
 var CONTROL_PORT = 5501;
 var WEB_PORT = 5500;
 var root = __dirname;
+var PAUSE_FILE = path.join(root, "data", "web-paused.json");
 var webProc = null;
+
+function readPaused() {
+  try {
+    var raw = String(fs.readFileSync(PAUSE_FILE, "utf8")).replace(/^\uFEFF/, "");
+    return JSON.parse(raw).paused === true;
+  } catch (error) {
+    return false;
+  }
+}
+
+function setPaused(paused) {
+  try {
+    var dir = path.dirname(PAUSE_FILE);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(
+      PAUSE_FILE,
+      JSON.stringify({ paused: !!paused, updatedAt: new Date().toISOString() }, null, 2)
+    );
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
 
 function sendJson(res, code, data) {
   res.writeHead(code, {
@@ -66,24 +91,40 @@ var server = http.createServer(function (req, res) {
   var url = (req.url || "").split("?")[0];
 
   if (url === "/status") {
-    sendJson(res, 200, { ok: true, control: true, webPort: WEB_PORT });
+    sendJson(res, 200, { ok: true, control: true, webPort: WEB_PORT, paused: readPaused() });
     return;
   }
 
   if (url === "/run" && (req.method === "POST" || req.method === "GET")) {
-    startWeb(function () {
-      sendJson(res, 200, {
-        ok: true,
-        action: "run",
-        message: "Website starting on http://localhost:" + WEB_PORT
+    setPaused(false);
+    isPortInUse(WEB_PORT, function (running) {
+      if (running) {
+        sendJson(res, 200, { ok: true, action: "run", message: "Website resumed." });
+        return;
+      }
+      startWeb(function () {
+        sendJson(res, 200, {
+          ok: true,
+          action: "run",
+          message: "Website starting on http://localhost:" + WEB_PORT
+        });
       });
     });
     return;
   }
 
   if (url === "/stop" && (req.method === "POST" || req.method === "GET")) {
-    stopWeb(function () {
-      sendJson(res, 200, { ok: true, action: "stop", message: "Website stopped." });
+    isPortInUse(WEB_PORT, function (running) {
+      if (!running) {
+        sendJson(res, 200, { ok: true, action: "stop", message: "Website is not running." });
+        return;
+      }
+      setPaused(true);
+      sendJson(res, 200, {
+        ok: true,
+        action: "stop",
+        message: "Website paused. Visitors will see a paused message."
+      });
     });
     return;
   }
