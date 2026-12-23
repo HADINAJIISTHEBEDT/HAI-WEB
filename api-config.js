@@ -7,7 +7,7 @@
   // - your local XAMPP API exposed by a tunnel: https://xxxx.trycloudflare.com
   // Leave empty to use the built-in default content on GitHub Pages.
   // Localhost (npm start + XAMPP MySQL) ignores this and uses the same-origin /api.
-  var DEPLOYED_API_URL = "https://synthesis-live-angeles-ips.trycloudflare.com";
+  var DEPLOYED_API_URL = "";
 
   var isGithubPages = /(^|\.)github\.io$/.test(window.location.hostname);
   var configured = String(DEPLOYED_API_URL || "").replace(/\/+$/, "");

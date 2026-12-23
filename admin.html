@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>HAI Admin Login</title>
-    <link rel="stylesheet" href="./styles.css?v=20260712h" />
+    <link rel="stylesheet" href="./styles.css?v=20261223-db-admin-v1" />
   </head>
   <body class="admin-page">
     <header class="site-header">
@@ -33,15 +33,12 @@
             <button id="login-btn" class="btn-primary" type="submit">Sign In &amp; Edit Website</button>
           </div>
         </form>
-        <p class="section-description">
-          Website changes are saved to the configured database.
-        </p>
         <p id="api-config-note" class="section-description" style="display:none;"></p>
       </section>
     </main>
 
-    <script src="./api-config.js?v=20261223-tunnel1"></script>
-    <script src="./api-service.js?v=20261223-mysql-auth"></script>
+    <script src="./api-config.js?v=20261223-db-admin-v2"></script>
+    <script src="./api-service.js?v=20261223-db-admin-v2"></script>
     <script>
       (function () {
         var AUTH_KEY = "hai_admin_unlocked";
@@ -73,19 +70,14 @@
           return;
         }
 
-        if (isGithubPages && window.HAI_API_BASE) {
-          apiNote.style.display = "block";
-          apiNote.textContent = "Connected API: " + window.HAI_API_BASE;
-        }
-
         window.HaiApi.isAdmin()
           .then(function (isAdmin) {
             if (!isAdmin) return;
             localStorage.setItem(AUTH_KEY, "1");
             window.location.href = "./index.html?admin=1&v=20261216";
           })
-          .catch(function (error) {
-            showStatus(error.message || "Could not connect to the website server.", true);
+          .catch(function () {
+            // Stay quiet on page load; only show errors after the user acts.
           });
 
         form.addEventListener("submit", function (event) {

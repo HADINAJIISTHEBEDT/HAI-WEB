@@ -16,11 +16,20 @@
     if (token) headers.Authorization = "Bearer " + token;
     if (config.body !== undefined) headers["Content-Type"] = "application/json";
 
-    var response = await fetch(apiUrl(path), {
-      method: config.method || "GET",
-      headers: headers,
-      body: config.body === undefined ? undefined : JSON.stringify(config.body)
-    });
+    var response;
+    try {
+      response = await fetch(apiUrl(path), {
+        method: config.method || "GET",
+        headers: headers,
+        body: config.body === undefined ? undefined : JSON.stringify(config.body)
+      });
+    } catch (networkError) {
+      var target = String(window.HAI_API_BASE || "").replace(/\/+$/, "") || window.location.origin;
+      throw new Error(
+        "Cannot reach the website API at " + target +
+        ". Check that XAMPP MySQL and the website server are running, then try again."
+      );
+    }
     var result;
     try {
       result = await response.json();

@@ -5,7 +5,7 @@
     companyName: "HAI SOFTWARE INTELLIGENCE",
     tagline:
       "Engineering intelligent software, secure systems, and scalable digital products for modern businesses.",
-    logoUrl: "./assets/logo.svg",
+    logoUrl: "./assets/logo-mark.png",
     heroImageUrl: "./assets/image-kit/ai-solutions.svg",
     primaryColor: "#1e72ff",
     defaultLanguage: "en",
