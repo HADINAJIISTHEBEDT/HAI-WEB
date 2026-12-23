@@ -61,12 +61,12 @@
   ],
   "contactBlock": {
     "enabled": true,
-    "title": "Send a Messagesssss",
+    "title": "Send a Message",
     "description": "Tell us about your project and we will get back to you.",
     "buttonText": "Send Message",
     "i18n": {
       "en": {
-        "title": "Send a Messagesssss"
+        "title": "Send a Message"
       }
     }
   },
