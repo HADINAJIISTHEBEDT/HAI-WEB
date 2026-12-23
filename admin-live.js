@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var BUILD = "2026-12-23.6";
+  var BUILD = "2026-12-23.7";
   try {
     console.log("HAI admin build " + BUILD);
   } catch (error) {}
@@ -1218,6 +1218,8 @@
     var existing = document.querySelector("#site-settings-editor");
     if (existing) existing.remove();
 
+    var isLocalHost = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
+
     var modal = document.createElement("div");
     modal.id = "site-settings-editor";
     modal.className = "card-link-editor";
@@ -1230,19 +1232,19 @@
       '<div class="field"><label>Primary Color</label><input id="set-color" placeholder="#1e72ff" /></div>' +
       '<div class="field"><label>Default Language</label>' +
       '<select id="set-lang"><option value="en">English</option><option value="ar">Arabic</option></select></div>' +
-      "<h3>Website Server</h3>" +
-      '<div class="field"><label>Choose action</label>' +
-      '<select id="set-web-action">' +
-      '<option value="">— Select —</option>' +
-      '<option value="run">Run Web</option>' +
-      '<option value="stop">Stop Web</option>' +
-      "</select></div>" +
-      '<div class="mini-actions" style="margin-bottom:0.8rem">' +
-      '<button type="button" class="btn-primary" id="set-web-apply">Apply</button>' +
-      "</div>" +
-      '<p class="section-description" id="set-web-status">' +
-      "First time: double-click <strong>run-web.bat</strong> once (keeps control running). Then use this menu anytime." +
-      "</p>" +
+      (isLocalHost
+        ? "<h3>Website Server</h3>" +
+          '<div class="field"><label>Choose action</label>' +
+          '<select id="set-web-action">' +
+          '<option value="">Select</option>' +
+          '<option value="run">Run Web</option>' +
+          '<option value="stop">Stop Web</option>' +
+          "</select></div>" +
+          '<div class="mini-actions" style="margin-bottom:0.8rem">' +
+          '<button type="button" class="btn-primary" id="set-web-apply">Apply</button>' +
+          "</div>" +
+          '<p class="section-description" id="set-web-status">Run or stop the local website server.</p>'
+        : "") +
       "<h3>Versions</h3>" +
       '<div class="mini-actions" style="margin:0.2rem 0 0.5rem">' +
       '<button type="button" class="btn-soft" id="set-versions-clear">Clear list</button>' +
@@ -1390,14 +1392,17 @@
         });
     }
 
-    modal.querySelector("#set-web-apply").addEventListener("click", function () {
-      var action = modal.querySelector("#set-web-action").value;
-      if (action !== "run" && action !== "stop") {
-        statusEl.textContent = "Choose Run Web or Stop Web first.";
-        return;
-      }
-      callWebControl(action);
-    });
+    var applyWebBtn = modal.querySelector("#set-web-apply");
+    if (applyWebBtn) {
+      applyWebBtn.addEventListener("click", function () {
+        var action = modal.querySelector("#set-web-action").value;
+        if (action !== "run" && action !== "stop") {
+          statusEl.textContent = "Choose Run Web or Stop Web first.";
+          return;
+        }
+        callWebControl(action);
+      });
+    }
 
     modal.querySelector(".card-link-backdrop").addEventListener("click", function () {
       modal.remove();
