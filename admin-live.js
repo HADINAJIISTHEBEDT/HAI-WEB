@@ -1,6 +1,11 @@
 (function () {
   "use strict";
 
+  var BUILD = "2026-12-23.5";
+  try {
+    console.log("HAI admin build " + BUILD);
+  } catch (error) {}
+
   var AUTH_KEY = "hai_admin_unlocked";
   var STORAGE_KEY = "hai_site_content_local_v2";
   var params = new URLSearchParams(window.location.search);
@@ -1245,7 +1250,9 @@
       '<button type="button" class="btn-soft" id="set-hero">Change Main Image</button>' +
       '<button type="button" class="btn-primary" id="set-save">Save</button>' +
       '<button type="button" class="btn-danger" id="set-cancel">Close</button>' +
-      "</div></div>";
+      "</div>" +
+      '<p class="section-description" style="margin-top:0.6rem">Build ' + BUILD + "</p>" +
+      "</div>";
     document.body.appendChild(modal);
 
     modal.querySelector("#set-company").value = siteData.companyName || "";

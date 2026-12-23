@@ -250,14 +250,16 @@
     }
     var lastError = null;
     for (var attempt = 0; attempt < 5; attempt += 1) {
-      var sha = "";
-      var currentData = null;
-      try {
-        var current = await githubReadContent();
-        sha = current.sha || "";
-        currentData = current.data;
-      } catch (error) {
-        // File may not exist yet; create it.
+      var sha = lastSavedSha || "";
+      var currentData = lastSavedData;
+      if (!sha) {
+        try {
+          var current = await githubReadContent();
+          sha = current.sha || "";
+          currentData = current.data;
+        } catch (error) {
+          // File may not exist yet; create it.
+        }
       }
       var body = {
         message: describeChanges(currentData, data),
@@ -266,13 +268,16 @@
       };
       if (sha) body.sha = sha;
       try {
-        await githubRequest("/repos/" + GITHUB_REPO + "/contents/" + CONTENT_PATH, {
+        var result = await githubRequest("/repos/" + GITHUB_REPO + "/contents/" + CONTENT_PATH, {
           method: "PUT",
           body: body
         });
+        lastSavedSha = (result && result.content && result.content.sha) || "";
+        lastSavedData = data;
         return new Date().toISOString();
       } catch (error) {
         lastError = error;
+        lastSavedSha = "";
         if (!/does not match|but expected|409|422|conflict|already exists|sha/i.test(error.message)) {
           throw error;
         }
@@ -280,6 +285,8 @@
         try {
           var latest = await githubReadContent();
           if (JSON.stringify(latest.data) === JSON.stringify(data)) {
+            lastSavedSha = latest.sha || "";
+            lastSavedData = data;
             return new Date().toISOString();
           }
         } catch (readError) {
@@ -297,6 +304,8 @@
   }
 
   var githubSaveQueue = Promise.resolve();
+  var lastSavedSha = "";
+  var lastSavedData = null;
 
   function githubSaveContent(data) {
     var run = function () {
