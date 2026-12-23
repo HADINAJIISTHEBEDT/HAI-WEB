@@ -71,6 +71,7 @@
       response = await fetch("https://api.github.com" + path, {
         method: config.method || "GET",
         headers: headers,
+        cache: "no-store",
         body: config.body === undefined ? undefined : JSON.stringify(config.body)
       });
     } catch (networkError) {
@@ -108,7 +109,7 @@
 
   async function githubReadContent() {
     var result = await githubRequest(
-      "/repos/" + GITHUB_REPO + "/contents/" + CONTENT_PATH + "?ref=" + GITHUB_BRANCH
+      "/repos/" + GITHUB_REPO + "/contents/" + CONTENT_PATH + "?ref=" + GITHUB_BRANCH + "&t=" + Date.now()
     );
     return { data: JSON.parse(base64ToUtf8(result.content)), sha: result.sha };
   }
@@ -119,7 +120,7 @@
       throw new Error("Content is too large for GitHub (over 900 KB). Use smaller images.");
     }
     var lastError = null;
-    for (var attempt = 0; attempt < 3; attempt += 1) {
+    for (var attempt = 0; attempt < 5; attempt += 1) {
       var sha = "";
       try {
         var current = await githubReadContent();
@@ -144,7 +145,18 @@
         if (!/does not match|but expected|409|422|conflict|already exists|sha/i.test(error.message)) {
           throw error;
         }
-        await new Promise(function (resolve) { setTimeout(resolve, 500 * (attempt + 1)); });
+        // Another save may already have written this exact content.
+        try {
+          var latest = await githubReadContent();
+          if (JSON.stringify(latest.data) === JSON.stringify(data)) {
+            return new Date().toISOString();
+          }
+        } catch (readError) {
+          // keep retrying
+        }
+        await new Promise(function (resolve) {
+          setTimeout(resolve, 400 * Math.pow(2, attempt) + Math.floor(Math.random() * 300));
+        });
       }
     }
     throw new Error(

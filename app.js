@@ -1984,6 +1984,38 @@
 
     wireSiteHashLinks();
     renderPage(siteData);
+
+    if (
+      window.HaiApi &&
+      window.HaiApi.isGithubMode &&
+      window.HaiApi.isGithubMode() &&
+      !(window.HaiAdminLive && window.HaiAdminLive.isActive)
+    ) {
+      window.setInterval(async function () {
+        if (document.visibilityState === "hidden") return;
+        var active = document.activeElement;
+        if (active && (active.isContentEditable || /^(input|textarea|select)$/i.test(active.tagName))) {
+          return;
+        }
+        var form = document.querySelector("#public-contact-form");
+        if (form) {
+          var fields = form.querySelectorAll("input, textarea");
+          for (var i = 0; i < fields.length; i += 1) {
+            if (fields[i].type !== "hidden" && String(fields[i].value || "").trim()) return;
+          }
+        }
+        try {
+          var response = await fetch("./content/site-content.json?v=" + Date.now(), { cache: "no-store" });
+          if (!response.ok) return;
+          var next = dataApi.normalize(await response.json());
+          if (JSON.stringify(next) === JSON.stringify(siteData)) return;
+          siteData = next;
+          renderPage(siteData);
+        } catch (error) {
+          // Offline or file not deployed yet; try again next time.
+        }
+      }, 45000);
+    }
   }
 
   window.HaiSiteApp = {

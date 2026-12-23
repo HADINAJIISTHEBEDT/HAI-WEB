@@ -168,8 +168,14 @@
   function toast(message, isError) {
     var box = document.querySelector("#admin-live-toast");
     if (!box) return;
+    if (box.clearTimer) window.clearTimeout(box.clearTimer);
     box.textContent = localizeAdminCopy(message);
     box.style.color = isError ? "#ff8ea6" : "#9bd0ff";
+    box.clearTimer = window.setTimeout(function () {
+      box.textContent = localizeAdminCopy("Click any text to edit. Press Save when done.");
+      box.style.color = "";
+      box.clearTimer = null;
+    }, 5000);
   }
 
   function findSection(sectionId) {
