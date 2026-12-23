@@ -4,7 +4,7 @@
   "logoUrl": "./assets/logo-mark.png",
   "heroImageUrl": "./assets/image-kit/ai-solutions.svg",
   "primaryColor": "#1e72ff",
-  "defaultLanguage": "en",
+  "defaultLanguage": "ar",
   "textOverrides": {
     "main/div/section[0]/div[1]/div[0]/strong/span": "AI",
     "label-contact-email": "Email"
