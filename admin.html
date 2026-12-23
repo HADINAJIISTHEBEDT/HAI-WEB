@@ -26,14 +26,19 @@
             <input id="adminEmail" type="email" autocomplete="username" placeholder="Admin email" required />
           </div>
           <div class="field">
-            <label for="adminPassword">Password</label>
+            <label for="adminPassword" id="password-label">Password</label>
             <input id="adminPassword" type="password" autocomplete="current-password" placeholder="Password" required />
           </div>
+          <p id="github-token-hint" class="section-description" style="display:none;">
+            Create a <a href="https://github.com/settings/tokens" target="_blank" rel="noopener noreferrer">GitHub token</a>
+            with Contents: Read and write access to the HAI-WEB repository.
+          </p>
           <div class="field" id="api-url-field" style="display:none;">
             <label for="apiUrl">API URL (XAMPP tunnel)</label>
             <input id="apiUrl" type="url" placeholder="https://YOUR-TUNNEL-URL" autocomplete="off" />
             <div class="mini-actions" style="margin-top:0.5rem;">
               <button id="connect-api" class="btn-soft" type="button">Connect</button>
+              <button id="forget-api" class="btn-soft" type="button">Forget</button>
             </div>
           </div>
           <div class="mini-actions">
@@ -43,8 +48,8 @@
       </section>
     </main>
 
-    <script src="./api-config.js?v=20261223-db-admin-v3"></script>
-    <script src="./api-service.js?v=20261223-db-admin-v3"></script>
+    <script src="./api-config.js?v=20261223-github-v1"></script>
+    <script src="./api-service.js?v=20261223-github-v1"></script>
     <script>
       (function () {
         var AUTH_KEY = "hai_admin_unlocked";
@@ -82,6 +87,13 @@
 
         emailInput.value = window.HaiApi.adminEmail || "haisoftwareintellegence@gmail.com";
 
+        if (window.HaiApi.isGithubMode && window.HaiApi.isGithubMode()) {
+          document.querySelector("#password-label").textContent = "GitHub token";
+          passwordInput.placeholder = "github_pat_...";
+          passwordInput.autocomplete = "off";
+          document.querySelector("#github-token-hint").style.display = "block";
+        }
+
         if (isGithubPages && !window.HaiApi.isConfigured()) {
           showApiField("Connect this page to your XAMPP API to save live changes.");
         }
@@ -95,6 +107,15 @@
           .catch(function () {
             // Stay quiet on page load; only show errors after the user acts.
           });
+
+        document.querySelector("#forget-api").addEventListener("click", function () {
+          try {
+            localStorage.removeItem("hai_api_base");
+          } catch (error) {}
+          window.HAI_API_BASE = "";
+          apiField.style.display = "none";
+          showStatus("API URL cleared. GitHub-only mode is active.");
+        });
 
         connectButton.addEventListener("click", function () {
           var url = cleanUrl(apiInput.value);

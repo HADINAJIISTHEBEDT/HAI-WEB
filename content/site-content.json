@@ -1,0 +1,696 @@
+{
+  "companyName": "HAI SOFTWARE INTELLIGENCE",
+  "tagline": "Engineering intelligent software, secure systems, and scalable digital products for modern businesses.",
+  "logoUrl": "./assets/logo-mark.png",
+  "heroImageUrl": "./assets/image-kit/ai-solutions.svg",
+  "primaryColor": "#1e72ff",
+  "defaultLanguage": "en",
+  "textOverrides": {},
+  "textOverridesByLanguage": {},
+  "imageOverrides": {},
+  "badges": [
+    {
+      "id": "b1",
+      "text": "Code",
+      "i18n": {}
+    },
+    {
+      "id": "b2",
+      "text": "Develop",
+      "i18n": {}
+    },
+    {
+      "id": "b3",
+      "text": "Solve",
+      "i18n": {}
+    },
+    {
+      "id": "b4",
+      "text": "Innovate",
+      "i18n": {}
+    },
+    {
+      "id": "b5",
+      "text": "Secure",
+      "i18n": {}
+    },
+    {
+      "id": "b6",
+      "text": "Grow",
+      "i18n": {}
+    }
+  ],
+  "heroCtas": [
+    {
+      "id": "cta1",
+      "label": "Contact Us",
+      "href": "#contact",
+      "style": "primary",
+      "i18n": {}
+    },
+    {
+      "id": "cta2",
+      "label": "About Us",
+      "href": "#about",
+      "style": "soft",
+      "i18n": {}
+    }
+  ],
+  "contactBlock": {
+    "enabled": true,
+    "title": "Send a Message",
+    "description": "Tell us about your project and we will get back to you.",
+    "buttonText": "Send Message"
+  },
+  "newsletterBlock": {
+    "enabled": true,
+    "title": "Stay Updated",
+    "description": "Get product updates and software insights from HAI.",
+    "buttonText": "Subscribe",
+    "placeholder": "your@email.com",
+    "i18n": {
+      "en": {
+        "description": "Get product updates and software insights from HAI.",
+        "buttonText": "Subscribe"
+      }
+    }
+  },
+  "footerLinks": [
+    {
+      "id": "f1",
+      "label": "About Us",
+      "href": "#about",
+      "i18n": {}
+    },
+    {
+      "id": "f2",
+      "label": "Services",
+      "href": "#services",
+      "i18n": {}
+    },
+    {
+      "id": "f3",
+      "label": "Contact Us",
+      "href": "#contact",
+      "i18n": {}
+    }
+  ],
+  "footerOrder": [
+    "brand",
+    "links",
+    "social"
+  ],
+  "socialLinks": [
+    {
+      "id": "s1",
+      "platform": "youtube",
+      "label": "YouTube",
+      "url": "https://youtube.com",
+      "i18n": {},
+      "enabled": true
+    },
+    {
+      "id": "s2",
+      "platform": "instagram",
+      "label": "Instagram",
+      "url": "https://instagram.com",
+      "i18n": {},
+      "enabled": true
+    },
+    {
+      "id": "s3",
+      "platform": "facebook",
+      "label": "Facebook",
+      "url": "https://facebook.com",
+      "i18n": {},
+      "enabled": true
+    }
+  ],
+  "translations": {
+    "en": {
+      "companyName": "HAI SOFTWARE INTELLIGENCE",
+      "tagline": "Engineering intelligent software, secure systems, and scalable digital products for modern businesses.",
+      "badges": [
+        "Code",
+        "Develop",
+        "Solve",
+        "Innovate",
+        "Secure",
+        "Grow"
+      ],
+      "ui": {
+        "openLink": "Open Link",
+        "adminPanel": "Admin Panel",
+        "allRightsReserved": "All rights reserved.",
+        "videoUrlLabel": "Video URL:",
+        "sectionsMenu": "Section"
+      }
+    },
+    "ar": {
+      "companyName": "هاي للبرمجيات الذكية",
+      "tagline": "نطوّر برمجيات ذكية وأنظمة آمنة ومنتجات رقمية قابلة للتوسع للشركات الحديثة.",
+      "badges": [
+        "برمجيات",
+        "تطوير",
+        "حلول",
+        "ابتكار",
+        "أمان",
+        "نمو"
+      ],
+      "ui": {
+        "openLink": "فتح الرابط",
+        "adminPanel": "لوحة الإدارة",
+        "allRightsReserved": "جميع الحقوق محفوظة.",
+        "videoUrlLabel": "رابط الفيديو:",
+        "sectionsMenu": "الأقسام"
+      }
+    }
+  },
+  "sections": [
+    {
+      "id": "about",
+      "type": "about",
+      "title": "About Us",
+      "description": "HAI SOFTWARE INTELLIGENCE is a software company focused on intelligent web platforms, business automation, and reliable system architecture. We help organizations move from idea to production with practical AI and strong engineering standards.",
+      "enabled": true,
+      "items": [
+        {
+          "title": "Our Mission",
+          "description": "Deliver powerful and easy-to-use software solutions that improve productivity and create measurable business value.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "Our Vision",
+          "description": "Become a trusted global partner for intelligent software transformation and innovation.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "Core Values",
+          "description": "Quality, security, speed, transparency, and long-term partnership.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        }
+      ],
+      "buttons": [],
+      "imageUrl": "",
+      "i18n": {}
+    },
+    {
+      "id": "services",
+      "type": "services",
+      "title": "Our Services",
+      "description": "From planning to deployment and growth, we provide complete software services.",
+      "enabled": true,
+      "items": [
+        {
+          "title": "Web Development",
+          "description": "Custom responsive websites, dashboards, portals, and full-stack web applications.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "Custom Software",
+          "description": "Purpose-built applications designed around your workflows, users, and business goals.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "AI Integration",
+          "description": "Integrate machine intelligence into operations, support systems, and business analytics.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "id": "ai-video-generation-service",
+          "title": "AI Video Generation",
+          "description": "Create polished product promos, social reels, and animated explainers with AI-assisted video production.",
+          "url": "#contact",
+          "actionType": "section",
+          "actionLabel": "Discuss AI video",
+          "i18n": {
+            "ar": {
+              "title": "إنشاء الفيديو بالذكاء الاصطناعي",
+              "description": "أنشئ فيديوهات ترويجية للمنتجات ومقاطع للسوشيال ميديا وشروحات متحركة بمساعدة الذكاء الاصطناعي.",
+              "actionLabel": "ناقش فيديو الذكاء الاصطناعي"
+            }
+          },
+          "videoUrl": "",
+          "imageUrl": ""
+        },
+        {
+          "title": "System Optimization",
+          "description": "Performance tuning, scaling architecture, and reliability improvements for existing systems.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "Cloud & DevOps",
+          "description": "Cloud deployment pipelines, monitoring, CI/CD, and infrastructure best practices.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "Security Engineering",
+          "description": "Secure coding, access controls, and architecture hardening for business-critical apps.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        }
+      ],
+      "buttons": [],
+      "imageUrl": "",
+      "i18n": {}
+    },
+    {
+      "id": "solutions",
+      "type": "custom",
+      "title": "Industries & Solutions",
+      "description": "We build tailored software products for different sectors and operating models.",
+      "enabled": true,
+      "items": [
+        {
+          "title": "Enterprise Operations",
+          "description": "Internal systems for workflow management, approvals, task automation, and reporting.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "Education & Training",
+          "description": "Learning portals, progress dashboards, content systems, and communication tools.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "E-commerce & Retail",
+          "description": "Smart storefronts, product management systems, and customer engagement features.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "Professional Services",
+          "description": "Service portals, booking systems, service tracking, and digital business workflows.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        }
+      ],
+      "buttons": [],
+      "imageUrl": "",
+      "i18n": {}
+    },
+    {
+      "id": "links",
+      "type": "links",
+      "title": "Useful Links",
+      "description": "Official links, resources, and communication channels.",
+      "enabled": true,
+      "items": [
+        {
+          "title": "Official Website",
+          "description": "Visit the HAI SOFTWARE INTELLIGENCE website.",
+          "url": "/",
+          "actionType": "link",
+          "actionLabel": "Visit website",
+          "videoUrl": "",
+          "imageUrl": "",
+          "i18n": {}
+        },
+        {
+          "title": "Contact Email",
+          "description": "Reach HAI SOFTWARE INTELLIGENCE directly.",
+          "url": "mailto:contact@haisoftware.com",
+          "actionType": "link",
+          "actionLabel": "Email HAI",
+          "videoUrl": "",
+          "imageUrl": "",
+          "i18n": {}
+        },
+        {
+          "title": "Schedule a Meeting",
+          "description": "Email our team to arrange a project discovery meeting.",
+          "url": "mailto:business@haisoftware.com?subject=Request%20a%20meeting",
+          "actionType": "link",
+          "actionLabel": "Request a meeting",
+          "videoUrl": "",
+          "imageUrl": "",
+          "i18n": {}
+        }
+      ],
+      "buttons": [],
+      "imageUrl": "",
+      "i18n": {}
+    },
+    {
+      "id": "process",
+      "type": "custom",
+      "title": "How We Work",
+      "description": "Our delivery process is structured for speed, quality, and transparency.",
+      "enabled": true,
+      "items": [
+        {
+          "title": "1. Discovery",
+          "description": "Understand goals, users, technical requirements, and business priorities.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "2. Planning & Design",
+          "description": "Define architecture, milestones, UX direction, and implementation roadmap.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "3. Development",
+          "description": "Build iteratively with continuous testing, reviews, and communication.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "4. Launch & Support",
+          "description": "Deploy, monitor, optimize, and support your platform after release.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        }
+      ],
+      "buttons": [],
+      "imageUrl": "",
+      "i18n": {}
+    },
+    {
+      "id": "tech-stack",
+      "type": "custom",
+      "title": "Technology Stack",
+      "description": "We use reliable modern technologies for front-end, back-end, data, and cloud.",
+      "enabled": true,
+      "items": [
+        {
+          "title": "Frontend",
+          "description": "HTML, CSS, JavaScript, TypeScript, React, and modern UI frameworks.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "Backend",
+          "description": "Node.js, Python, REST APIs, authentication systems, and scalable services.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "Data & AI",
+          "description": "SQL databases, analytics pipelines, and AI model integrations.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "Cloud & Hosting",
+          "description": "Cloud hosting, CDN delivery, and secure deployment workflows.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        }
+      ],
+      "buttons": [],
+      "imageUrl": "",
+      "i18n": {}
+    },
+    {
+      "id": "faq",
+      "type": "custom",
+      "title": "Frequently Asked Questions",
+      "description": "Answers to common questions about our services, timelines, and collaboration.",
+      "enabled": true,
+      "items": [
+        {
+          "title": "How long does a project take?",
+          "description": "Project timelines depend on complexity; small websites can launch in weeks, larger platforms in phases.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "Do you provide maintenance after launch?",
+          "description": "Yes. We provide support, updates, monitoring, and feature expansion plans.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "Can we request custom features later?",
+          "description": "Absolutely. The platform is built to evolve, and your admin workflow already supports content expansion.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        }
+      ],
+      "buttons": [],
+      "imageUrl": "",
+      "i18n": {}
+    },
+    {
+      "id": "team",
+      "type": "custom",
+      "title": "Our Team",
+      "description": "Leadership of HAI SOFTWARE INTELLIGENCE.",
+      "enabled": true,
+      "items": [
+        {
+          "title": "Hadi Naji - Founder & CEO",
+          "description": "Leads company strategy, product direction, and innovation initiatives.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "Fayez Naji - Co-Founder",
+          "description": "Co-leads the company and supports product and business direction.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        }
+      ],
+      "buttons": [],
+      "imageUrl": "",
+      "i18n": {}
+    },
+    {
+      "id": "portfolio",
+      "type": "custom",
+      "title": "Portfolio / Projects",
+      "description": "Selected software projects and business solutions.",
+      "enabled": true,
+      "items": [
+        {
+          "title": "Enterprise Management Portal",
+          "description": "Centralized workflow, approvals, and reporting platform for internal operations.",
+          "url": "#",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "Smart Operations Dashboard",
+          "description": "Real-time analytics and performance dashboard for service businesses.",
+          "url": "#",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "Digital Service Platform",
+          "description": "Online booking, account management, and communication suite.",
+          "url": "#",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        }
+      ],
+      "buttons": [],
+      "imageUrl": "",
+      "i18n": {}
+    },
+    {
+      "id": "pricing",
+      "type": "custom",
+      "title": "Pricing / Plans",
+      "description": "Flexible engagement models for startups, SMEs, and enterprises.",
+      "enabled": true,
+      "items": [
+        {
+          "title": "Starter Plan",
+          "description": "Landing pages, small business websites, and essential integrations. Ideal for early-stage teams.",
+          "url": "#",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "Business Plan",
+          "description": "Full web applications, admin systems, and structured support for growing companies.",
+          "url": "#",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "Enterprise Plan",
+          "description": "Custom architecture, advanced security, automation, and dedicated long-term partnership.",
+          "url": "#",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        }
+      ],
+      "buttons": [],
+      "imageUrl": "",
+      "i18n": {}
+    },
+    {
+      "id": "contact",
+      "type": "contact",
+      "title": "Contact",
+      "description": "Email: haisoftwareintellegence@gmail.com | Address: Lebanon",
+      "enabled": true,
+      "items": [
+        {
+          "title": "Business Inquiries",
+          "description": "For new projects, partnerships, and proposals.",
+          "url": "mailto:haisoftwareintellegence@gmail.com",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {},
+          "actionStyle": "primary"
+        },
+        {
+          "title": "Technical Support",
+          "description": "For product support, issue reporting, and maintenance requests.",
+          "url": "mailto:haisoftwareintellegence@gmail.com",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {},
+          "actionStyle": "primary"
+        }
+      ],
+      "buttons": [],
+      "imageUrl": "",
+      "i18n": {
+        "en": {
+          "description": "Email: haisoftwareintellegence@gmail.com | Address: Lebanon"
+        }
+      }
+    }
+  ]
+}

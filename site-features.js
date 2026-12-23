@@ -21,6 +21,19 @@
     }
   }
 
+  function mailOnlyMode() {
+    return /(^|\.)github\.io$/.test(window.location.hostname) && !window.HAI_API_BASE;
+  }
+
+  function openGmail(to, subject, body) {
+    var url =
+      "https://mail.google.com/mail/?view=cm&fs=1" +
+      "&to=" + encodeURIComponent(to || "") +
+      "&su=" + encodeURIComponent(subject || "") +
+      "&body=" + encodeURIComponent(body || "");
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+
   async function submitForm(endpoint, data) {
     if (/(^|\.)github\.io$/.test(window.location.hostname) && !window.HAI_API_BASE) {
       throw new Error("This form is not connected yet. Open the site with ?api=YOUR_TUNNEL_URL while your XAMPP server is running.");
@@ -117,13 +130,14 @@
         return;
       }
 
+      var mailOnly = mailOnlyMode();
       var confirmed = await openConfirm({
         title: "Send message",
         text: "Your message will be delivered to HAI SOFTWARE INTELLIGENCE.",
         rows: [
           { label: "Recipient", value: ADMIN_EMAIL },
-          { label: "Sent by", value: "HAI website (this browser)" },
-          { label: "Delivery", value: "Saved to the HAI website inbox" }
+          { label: "Sent by", value: mailOnly ? "Gmail in your browser" : "HAI website (this browser)" },
+          { label: "Delivery", value: mailOnly ? "Opens Gmail with your message" : "Saved to the HAI website inbox" }
         ],
         ok: "Send"
       });
@@ -131,6 +145,12 @@
 
       try {
         if (submitButton) submitButton.disabled = true;
+        if (mailOnlyMode()) {
+          openGmail(ADMIN_EMAIL, "Contact from " + name, message + "\n\nFrom: " + name + " <" + email + ">");
+          form.reset();
+          showStatus(status, "Opening Gmail to send your message...", "#7dffb2", 5000);
+          return;
+        }
         showStatus(status, "Sending message...");
         await submitForm("/api/contact", { name: name, email: email, message: message });
         form.reset();
@@ -159,6 +179,12 @@
 
       try {
         if (submitButton) submitButton.disabled = true;
+        if (mailOnlyMode()) {
+          openGmail(ADMIN_EMAIL, "Newsletter subscription", "Please subscribe: " + email);
+          form.reset();
+          showStatus(status, "Opening Gmail to subscribe...", "#7dffb2", 5000);
+          return;
+        }
         showStatus(status, "Submitting subscription...");
         await submitForm("/api/newsletter", { email: email });
         form.reset();

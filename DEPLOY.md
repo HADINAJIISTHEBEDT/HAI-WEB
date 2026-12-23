@@ -27,3 +27,14 @@ Deploy the Node API to a host (Render/Railway/etc.) with a hosted MySQL database
 ## Local only
 
 `http://localhost:5500/admin.html` saves to XAMPP MySQL with no tunnel and no API URL needed.
+
+## Option C - GitHub only (no server at all)
+
+The site content can live in this repository as `content/site-content.json`:
+
+- Public pages read that file directly from GitHub Pages.
+- The admin signs in with the admin email and a **GitHub token** (fine-grained token for this repo with **Contents: Read and write**). Create it at https://github.com/settings/tokens.
+- Every edit is committed to the repo automatically (Pages redeploys in about a minute).
+- Contact and newsletter forms open Gmail with the message ready to send, since there is no server to store them.
+
+To switch back to a server, connect an API URL on the admin page.
