@@ -113,7 +113,7 @@
     return { data: JSON.parse(base64ToUtf8(result.content)), sha: result.sha };
   }
 
-  async function githubSaveContent(data) {
+  async function doGithubSave(data) {
     var payload = JSON.stringify(data, null, 2);
     if (payload.length > 900000) {
       throw new Error("Content is too large for GitHub (over 900 KB). Use smaller images.");
@@ -141,7 +141,7 @@
         return new Date().toISOString();
       } catch (error) {
         lastError = error;
-        if (!/does not match|409|conflict|already exists/i.test(error.message)) {
+        if (!/does not match|but expected|409|422|conflict|already exists|sha/i.test(error.message)) {
           throw error;
         }
         await new Promise(function (resolve) { setTimeout(resolve, 500 * (attempt + 1)); });
@@ -151,6 +151,20 @@
       "The file changed on GitHub while saving. Press Save again." +
       (lastError ? " (" + lastError.message + ")" : "")
     );
+  }
+
+  var githubSaveQueue = Promise.resolve();
+
+  function githubSaveContent(data) {
+    var run = function () {
+      return doGithubSave(data);
+    };
+    var next = githubSaveQueue.then(run, run);
+    githubSaveQueue = next.then(
+      function () {},
+      function () {}
+    );
+    return next;
   }
 
   async function loadCommittedContent(defaultData, normalizeData) {
