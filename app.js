@@ -2029,6 +2029,10 @@
         return;
       }
       if (overlay) return;
+      var canCommand = false;
+      try {
+        canCommand = Boolean(localStorage.getItem("hai_github_token"));
+      } catch (error) {}
       overlay = document.createElement("div");
       overlay.id = "site-paused-overlay";
       overlay.className = "site-paused-overlay";
@@ -2037,9 +2041,40 @@
         '<img src="./assets/logo-mark.png" alt="HAI logo" />' +
         "<h1>HAI SOFTWARE INTELLIGENCE</h1>" +
         "<p>" + (status.message || "The website is paused by the admin.") + "</p>" +
-        "<p>Please check back later.</p>" +
+        (canCommand
+          ? '<div class="paused-cmd">' +
+            '<input id="paused-cmd-input" placeholder="run | stop | status" />' +
+            '<button id="paused-cmd-go" class="btn-primary" type="button">Go</button>' +
+            "</div>" +
+            '<p id="paused-cmd-out"></p>'
+          : "<p>Please check back later.</p>") +
         "</div>";
       document.body.appendChild(overlay);
+      if (!canCommand) return;
+      var input = overlay.querySelector("#paused-cmd-input");
+      var output = overlay.querySelector("#paused-cmd-out");
+      overlay.querySelector("#paused-cmd-go").addEventListener("click", async function () {
+        var command = (input.value || "").trim().toLowerCase();
+        if (command === "status") {
+          output.textContent = "The website is paused.";
+          return;
+        }
+        if (command !== "run" && command !== "stop") {
+          output.textContent = "Use run, stop or status.";
+          return;
+        }
+        output.textContent = "Updating...";
+        try {
+          if (!window.HaiApi || typeof window.HaiApi.setLivePaused !== "function") {
+            throw new Error("Command unavailable.");
+          }
+          await window.HaiApi.setLivePaused(command === "stop");
+          output.textContent = command === "stop" ? "Paused." : "Resumed.";
+          if (command === "run") applyLivePause({ paused: false });
+        } catch (error) {
+          output.textContent = "Failed: " + error.message;
+        }
+      });
     }
 
     async function loadCommittedJson() {

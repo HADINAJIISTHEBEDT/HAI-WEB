@@ -3524,3 +3524,19 @@ body.brand-intro-active {
   margin: 0 0 14px;
 }
 .site-paused-card p { color: #9fb1cc; margin: 0 0 8px; }
+.paused-cmd {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.paused-cmd input {
+  min-width: 220px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #2a3f61;
+  background: #0b1526;
+  color: #e8f0ff;
+}
+#paused-cmd-out { margin-top: 10px; }
