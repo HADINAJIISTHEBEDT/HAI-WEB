@@ -150,6 +150,20 @@
     return normalizeData(defaultData);
   }
 
+  async function checkGithubToken() {
+    if (!githubToken()) return false;
+    try {
+      await githubRequest("/user");
+      return true;
+    } catch (error) {
+      if (/401|Bad credentials/i.test(error.message)) {
+        localStorage.removeItem(GITHUB_TOKEN_KEY);
+        return false;
+      }
+      throw error;
+    }
+  }
+
   window.HaiApi = {
     adminEmail: ADMIN_EMAIL,
     isGithubMode: githubMode,
@@ -161,7 +175,7 @@
     },
     async saveGithubToken(token) {
       var value = String(token || "").trim();
-      if (!value) throw new Error("Enter your GitHub token.");
+      if (!value) throw new Error("Enter your password.");
       localStorage.setItem(GITHUB_TOKEN_KEY, value);
       try {
         await githubRequest("/user");
@@ -177,16 +191,14 @@
       // On localhost/other hosts the API is served from the same origin.
       return !isGithubPagesHost() || Boolean(window.HAI_API_BASE);
     },
+    async checkGithubToken() {
+      return checkGithubToken();
+    },
     async isAdmin() {
       if (githubMode()) {
-        if (!githubToken()) return false;
         try {
-          await githubRequest("/user");
-          return true;
+          return await checkGithubToken();
         } catch (error) {
-          if (/401|Bad credentials/i.test(error.message)) {
-            localStorage.removeItem(GITHUB_TOKEN_KEY);
-          }
           return false;
         }
       }

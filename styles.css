@@ -3379,3 +3379,26 @@ body.brand-intro-active {
 @media (max-width: 600px) {
   .admin-live-exit { align-self: flex-end; }
 }
+/* Admin toolbar actions */
+.admin-live-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.admin-live-actions button {
+  min-height: 34px;
+  padding: 0.4rem 0.7rem;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+.admin-icon-btn {
+  width: 36px;
+  padding: 0 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  line-height: 1;
+}

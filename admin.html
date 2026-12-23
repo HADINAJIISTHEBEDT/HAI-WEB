@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>HAI Admin Login</title>
-    <link rel="stylesheet" href="./styles.css?v=20261223-db-admin-v3" />
+    <link rel="stylesheet" href="./styles.css?v=20261223-admin-bar-v1" />
   </head>
   <body class="admin-page">
     <header class="site-header">
@@ -23,8 +23,8 @@
 
         <div id="token-step" style="display:none;">
           <div class="field">
-            <label for="githubToken">Token</label>
-            <input id="githubToken" type="password" autocomplete="off" placeholder="github_pat_..." />
+            <label for="githubToken">Password</label>
+            <input id="githubToken" type="password" autocomplete="off" placeholder="Password" />
           </div>
           <div class="mini-actions">
             <button id="token-continue" class="btn-primary" type="button">Continue</button>
@@ -51,9 +51,6 @@
           <div class="mini-actions">
             <button id="login-btn" class="btn-primary" type="submit">Sign In &amp; Edit Website</button>
           </div>
-          <p id="change-token-line" style="display:none;margin-top:0.6rem;">
-            <a href="#" id="change-token" class="section-description">Use another token</a>
-          </p>
         </form>
 
         <p id="api-config-note" class="section-description" style="display:none;"></p>
@@ -61,7 +58,7 @@
     </main>
 
     <script src="./api-config.js?v=20261223-github-v2"></script>
-    <script src="./api-service.js?v=20261223-github-v2"></script>
+    <script src="./api-service.js?v=20261223-admin-bar-v1"></script>
     <script>
       (function () {
         var AUTH_KEY = "hai_admin_unlocked";
@@ -78,7 +75,6 @@
         var apiField = document.querySelector("#api-url-field");
         var apiInput = document.querySelector("#apiUrl");
         var connectButton = document.querySelector("#connect-api");
-        var changeTokenLine = document.querySelector("#change-token-line");
 
         function showStatus(message, isError) {
           statusBox.textContent = message || "";
@@ -116,7 +112,7 @@
         }
 
         async function checkCredentials(email, password) {
-          var value = String(email || "").trim().toLowerCase() + ":" + String(password || "");
+          var value = String(email || "").trim().toLowerCase() + ":" + String(password || "").trim();
           return (await sha256Hex(value)) === CRED_HASH;
         }
 
@@ -128,10 +124,7 @@
           return;
         }
 
-        emailInput.value = window.HaiApi.adminEmail || "haisoftwareintellegence@gmail.com";
-
         if (githubMode) {
-          changeTokenLine.style.display = "block";
           if (window.HaiApi.hasGithubToken()) {
             showStep("credentials");
             if (localStorage.getItem(AUTH_KEY) === "1") {
@@ -157,7 +150,7 @@
         }
 
         tokenButton.addEventListener("click", function () {
-          showStatus("Checking token...");
+          showStatus("Checking password...");
           window.HaiApi.saveGithubToken(tokenInput.value)
             .then(function () {
               tokenInput.value = "";
@@ -165,15 +158,8 @@
               showStep("credentials");
             })
             .catch(function (error) {
-              showStatus(error.message || "Token check failed.", true);
+              showStatus(error.message || "Password check failed.", true);
             });
-        });
-
-        document.querySelector("#change-token").addEventListener("click", function (event) {
-          event.preventDefault();
-          window.HaiApi.forgetGithubToken();
-          showStep("token");
-          showStatus("");
         });
 
         document.querySelector("#forget-api").addEventListener("click", function () {
@@ -218,8 +204,15 @@
                   showStatus("Wrong email or password.", true);
                   return;
                 }
-                passwordInput.value = "";
-                openAdmin();
+                return window.HaiApi.checkGithubToken().then(function (valid) {
+                  if (!valid) {
+                    showStep("token");
+                    showStatus("Enter your password again.", true);
+                    return;
+                  }
+                  passwordInput.value = "";
+                  openAdmin();
+                });
               })
               .catch(function (error) {
                 showStatus(error.message, true);

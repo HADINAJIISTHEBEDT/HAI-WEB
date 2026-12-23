@@ -1248,6 +1248,7 @@
       siteData.defaultLanguage = modal.querySelector("#set-lang").value;
       modal.remove();
       refresh();
+      syncToServer();
       toast("Settings saved.");
     });
   }
@@ -1528,11 +1529,24 @@
     bar.innerHTML =
       '<div class="admin-live-left">' +
       "<strong>" + localizeAdminCopy("Admin Edit Mode") + "</strong>" +
-      '<span id="admin-live-toast">' + localizeAdminCopy("Click any text to edit. Changes save automatically.") + "</span>" +
+      '<span id="admin-live-toast">' + localizeAdminCopy("Click any text to edit. Press Save when done.") + "</span>" +
       "</div>" +
-      '<button type="button" class="admin-live-exit" id="admin-lock" title="' + localizeAdminCopy("Lock") + '" aria-label="' + localizeAdminCopy("Lock") + '">×</button>';
+      '<div class="mini-actions admin-live-actions">' +
+      '<button type="button" class="btn-soft admin-history-btn" id="admin-undo" title="' + localizeAdminCopy("Undo") + ' (Ctrl+Z)">' + localizeAdminCopy("Undo") + "</button>" +
+      '<button type="button" class="btn-soft admin-history-btn" id="admin-redo" title="' + localizeAdminCopy("Redo") + ' (Ctrl+Y)">' + localizeAdminCopy("Redo") + "</button>" +
+      '<button type="button" class="btn-primary" id="admin-save">' + localizeAdminCopy("Save") + "</button>" +
+      '<button type="button" class="btn-soft admin-icon-btn" id="admin-settings" title="' + localizeAdminCopy("Settings") + '" aria-label="' + localizeAdminCopy("Settings") + '">⚙</button>' +
+      '<button type="button" class="admin-live-exit" id="admin-lock" title="' + localizeAdminCopy("Lock") + '" aria-label="' + localizeAdminCopy("Lock") + '">×</button>' +
+      "</div>";
     document.body.appendChild(bar);
 
+    document.querySelector("#admin-undo").addEventListener("click", undoChange);
+    document.querySelector("#admin-redo").addEventListener("click", redoChange);
+    document.querySelector("#admin-save").addEventListener("click", function () {
+      saveSiteData();
+      syncToServer();
+    });
+    document.querySelector("#admin-settings").addEventListener("click", openSiteSettings);
     document.querySelector("#admin-lock").addEventListener("click", function () {
       var signOut = window.HaiApi && window.HaiApi.signOut
         ? window.HaiApi.signOut()
@@ -1546,6 +1560,7 @@
           toast("Sign-out failed: " + error.message, true);
         });
     });
+    updateUndoRedoButtons();
   }
 
   function updateToolbarLanguage() {
@@ -1554,7 +1569,17 @@
     var title = bar.querySelector(".admin-live-left strong");
     if (title) title.textContent = localizeAdminCopy("Admin Edit Mode");
     var toastBox = bar.querySelector("#admin-live-toast");
-    if (toastBox) toastBox.textContent = localizeAdminCopy("Click any text to edit. Changes save automatically.");
+    if (toastBox) toastBox.textContent = localizeAdminCopy("Click any text to edit. Press Save when done.");
+    [["#admin-undo", "Undo"], ["#admin-redo", "Redo"], ["#admin-save", "Save"], ["#admin-settings", "Settings"]].forEach(function (entry) {
+      var button = bar.querySelector(entry[0]);
+      if (!button) return;
+      if (entry[0] === "#admin-settings") {
+        button.title = localizeAdminCopy(entry[1]);
+        button.setAttribute("aria-label", localizeAdminCopy(entry[1]));
+      } else {
+        button.textContent = localizeAdminCopy(entry[1]);
+      }
+    });
     var lock = bar.querySelector("#admin-lock");
     if (lock) {
       lock.title = localizeAdminCopy("Lock");
