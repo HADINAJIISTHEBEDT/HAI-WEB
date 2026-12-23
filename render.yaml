@@ -1,4 +1,4 @@
-services:
+﻿services:
   - type: web
     name: hai-web
     runtime: node
@@ -9,5 +9,16 @@ services:
         value: production
       - key: ADMIN_PASSWORD
         sync: false
-      - key: DATABASE_URL
+      # Hosted MySQL database (use a MySQL provider reachable from Render, not local XAMPP)
+      - key: MYSQL_HOST
         sync: false
+      - key: MYSQL_PORT
+        value: "3306"
+      - key: MYSQL_DATABASE
+        sync: false
+      - key: MYSQL_USER
+        sync: false
+      - key: MYSQL_PASSWORD
+        sync: false
+      - key: ALLOWED_ORIGINS
+        value: https://hadinajiisthebedt.github.io,http://localhost:5500,http://127.0.0.1:5500

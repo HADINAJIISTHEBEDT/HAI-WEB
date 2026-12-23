@@ -1,29 +1,19 @@
-# GitHub Pages with Supabase
+# XAMPP MySQL setup
 
-The GitHub Pages site connects directly to Supabase. It does not need Render to load or save site content.
+The site uses its existing Node.js API to connect to MySQL. XAMPP runs the MySQL service; Node.js runs the website and API. Do not put database credentials in browser JavaScript.
 
-## One-time Supabase setup
+## One-time setup
 
-1. In Supabase, open **SQL Editor** and run [`supabase/schema.sql`](./supabase/schema.sql). This creates the content and admin-allowlist tables with Row Level Security enabled.
-2. In **Authentication → Users**, create your admin account with an email and a strong password. Keep the password private.
-3. Copy that user's UUID. In SQL Editor, add the account to the admin allowlist:
+1. Start **MySQL** in the XAMPP Control Panel.
+2. Open phpMyAdmin at `http://localhost/phpmyadmin`, create a database named `hai_web` with the `utf8mb4_general_ci` collation, then select that database and import [`server/mysql-schema.sql`](./server/mysql-schema.sql). The API also creates these tables on startup.
+3. In the project folder, copy `.env.example` to `.env` if `.env` does not already exist. Set a unique `ADMIN_PASSWORD` and check the `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`, `MYSQL_USER`, and `MYSQL_PASSWORD` values. A default XAMPP install commonly uses `root` with an empty password; use your own MySQL credentials if configured differently.
+4. Install dependencies once with `npm install`.
+5. Start the website with `npm start` or `run-web.bat`, then open `http://localhost:5500`. Sign in at `http://localhost:5500/admin.html`.
 
-   ```sql
-   INSERT INTO public.site_admins (user_id)
-   VALUES ('PASTE_AUTH_USER_UUID_HERE')
-   ON CONFLICT DO NOTHING;
-   ```
+The API stores editable website content and admin sessions in MySQL. Contact messages are stored in `contact_messages` and newsletter addresses in `newsletter_subscribers`; repeated newsletter signups do not create duplicate rows.
 
-4. `supabase-config.js` contains the Supabase project URL and **publishable** API key. Publishable keys are intended for browser use; never put a Supabase secret/service-role key or database password in frontend code.
-5. Push the site files to GitHub. GitHub Pages will deploy the updated static site.
-6. Open `/admin.html` on the GitHub Pages site and sign in with the Supabase admin account. Changes are saved to Supabase when you click **Save**.
+## Existing `.env`
 
-The public website can read site content. Only signed-in accounts listed in `site_admins` can write it; database policies enforce this even if someone bypasses the admin interface.
+If `.env` already exists, keep it private and add/update the `MYSQL_*` settings there. Setting `MYSQL_DATABASE` makes the app use MySQL even if an old `DATABASE_URL` is also present. Never put a database password in `index.html`, `api-service.js`, or other public files.
 
-## Password safety
-
-The database connection URI is not used by the GitHub Pages app. A database password that has been shared should still be reset in Supabase. The browser app uses only the project's publishable API key and Supabase Auth.
-
-## Existing pgAdmin data
-
-The pgAdmin database is separate. This setup does not automatically copy or synchronize its existing records. Export/import that content separately if you need to preserve it.
+This setup is local to the computer running XAMPP. GitHub Pages cannot connect to your local database; a public deployment needs a reachable server/API and a secured, remotely hosted database.

@@ -21,6 +21,28 @@ if (!ADMIN_PASSWORD || ADMIN_PASSWORD === "replace-with-a-unique-strong-password
 const store = createStore();
 const app = express();
 
+const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS ||
+  "https://hadinajiisthebedt.github.io,http://localhost:5500,http://127.0.0.1:5500")
+  .split(",")
+  .map((value) => value.trim())
+  .filter(Boolean);
+
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  const allowed = ALLOWED_ORIGINS.includes("*") ? "*" : ALLOWED_ORIGINS.includes(origin) ? origin : null;
+  if (origin && allowed) {
+    res.setHeader("Access-Control-Allow-Origin", allowed);
+    res.setHeader("Vary", "Origin");
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type, Accept");
+    if (req.method === "OPTIONS") {
+      res.status(204).end();
+      return;
+    }
+  }
+  next();
+});
+
 app.use(express.json({ limit: "25mb" }));
 
 function readDataModule() {
@@ -70,6 +92,10 @@ app.get("/api/health", async (_req, res) => {
   res.json({ ok: true, database: store.kind });
 });
 
+app.get("/api/auth/session", requireAuth, (_req, res) => {
+  res.json({ ok: true });
+});
+
 app.get("/api/content", async (_req, res) => {
   try {
     const row = await store.getContent();
@@ -94,6 +120,50 @@ app.put("/api/content", requireAuth, async (req, res) => {
     res.json({ data: normalized, updatedAt });
   } catch (error) {
     res.status(500).json({ error: error.message || "Could not save content." });
+  }
+});
+
+app.post("/api/contact", async (req, res) => {
+  const body = req.body && typeof req.body === "object" ? req.body : {};
+  const name = typeof body.name === "string" ? body.name.trim() : "";
+  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const message = typeof body.message === "string" ? body.message.trim() : "";
+  if (
+    !name ||
+    name.length > 200 ||
+    !email ||
+    email.length > 254 ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+    !message ||
+    message.length > 10000
+  ) {
+    res.status(400).json({ error: "Please provide a valid name, email, and message." });
+    return;
+  }
+
+  try {
+    await store.saveContact({ name, email, message });
+    res.status(201).json({ ok: true });
+  } catch (error) {
+    console.error("Contact message could not be saved:", error);
+    res.status(500).json({ error: "Could not save your message. Please try again." });
+  }
+});
+
+app.post("/api/newsletter", async (req, res) => {
+  const body = req.body && typeof req.body === "object" ? req.body : {};
+  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    res.status(400).json({ error: "Please provide a valid email address." });
+    return;
+  }
+
+  try {
+    await store.subscribeNewsletter(email);
+    res.status(201).json({ ok: true });
+  } catch (error) {
+    console.error("Newsletter subscription could not be saved:", error);
+    res.status(500).json({ error: "Could not save your subscription. Please try again." });
   }
 });
 

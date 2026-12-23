@@ -19,12 +19,8 @@
     <main class="container">
       <section class="panel login-panel">
         <h2>Admin Login</h2>
-        <p id="status" class="section-description">Sign in with your Supabase admin account to edit the live website.</p>
+        <p id="status" class="section-description">Sign in with the website admin password to edit the live website.</p>
         <form id="admin-login-form">
-          <div class="field">
-            <label for="adminEmail">Email</label>
-            <input id="adminEmail" type="email" autocomplete="username" placeholder="Admin email" required />
-          </div>
           <div class="field">
             <label for="adminPassword">Password</label>
             <input id="adminPassword" type="password" autocomplete="current-password" placeholder="Password" required />
@@ -34,20 +30,19 @@
           </div>
         </form>
         <p class="section-description">
-          Only an account authorized in Supabase can save website changes.
+          Website changes are saved to the configured database.
         </p>
+        <p id="api-config-note" class="section-description" style="display:none;"></p>
       </section>
     </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="./supabase-config.js?v=20261216"></script>
-    <script src="./api-service.js?v=20261216-supabase"></script>
+    <script src="./api-config.js?v=20261223-hosted-api"></script>
+    <script src="./api-service.js?v=20261223-mysql"></script>
     <script>
       (function () {
         var AUTH_KEY = "hai_admin_unlocked";
         var statusBox = document.querySelector("#status");
         var form = document.querySelector("#admin-login-form");
-        var emailInput = document.querySelector("#adminEmail");
         var passwordInput = document.querySelector("#adminPassword");
 
         function showStatus(message, isError) {
@@ -55,9 +50,25 @@
           statusBox.style.color = isError ? "#ff8ea6" : "#9bd0ff";
         }
 
-        if (!window.HaiApi || !window.HaiApi.isConfigured()) {
-          showStatus("Supabase is unavailable. Check the site configuration and try again.", true);
+        var apiNote = document.querySelector("#api-config-note");
+        var isGithubPages = /(^|\.)github\.io$/.test(window.location.hostname);
+
+        if (!window.HaiApi) {
+          showStatus("Website API is unavailable. Start the website server and try again.", true);
           return;
+        }
+
+        if (isGithubPages && !window.HaiApi.isConfigured()) {
+          apiNote.style.display = "block";
+          apiNote.style.color = "#ffd38a";
+          apiNote.textContent = "This GitHub Pages admin needs your XAMPP API URL. Start XAMPP MySQL + `npm start` locally, expose port 5500 with a tunnel (e.g. cloudflared/ngrok), then open this page as admin.html?api=https://YOUR-TUNNEL-URL";
+          showStatus("Connect this page to your XAMPP API to save live changes.", true);
+          return;
+        }
+
+        if (isGithubPages && window.HAI_API_BASE) {
+          apiNote.style.display = "block";
+          apiNote.textContent = "Connected API: " + window.HAI_API_BASE;
         }
 
         window.HaiApi.isAdmin()
@@ -67,13 +78,13 @@
             window.location.href = "./index.html?admin=1&v=20261216";
           })
           .catch(function (error) {
-            showStatus(error.message || "Could not verify admin access.", true);
+            showStatus(error.message || "Could not connect to the website server.", true);
           });
 
         form.addEventListener("submit", function (event) {
           event.preventDefault();
           showStatus("Signing in...");
-          window.HaiApi.signIn(emailInput.value.trim(), passwordInput.value)
+          window.HaiApi.signIn(passwordInput.value)
             .then(function () {
               localStorage.setItem(AUTH_KEY, "1");
               window.location.href = "./index.html?admin=1&v=20261216";

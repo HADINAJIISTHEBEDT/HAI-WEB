@@ -100,7 +100,7 @@
       return Promise.resolve(false);
     }
     if (window.HaiSiteContentLoadFailed) {
-      toast("Could not load saved Supabase content. Reload before saving.", true);
+      toast("Could not load saved site content. Reload before saving.", true);
       return Promise.resolve(false);
     }
     return window.HaiApi.saveContent(siteData, dataApi.normalize)

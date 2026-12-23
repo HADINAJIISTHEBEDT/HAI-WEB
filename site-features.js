@@ -18,11 +18,24 @@
     }
   }
 
-  async function submitToFormspree(form) {
-    var response = await fetch(form.action, {
+  function apiUrl(path) {
+    return String(window.HAI_API_BASE || "").replace(/\/+$/, "") + path;
+  }
+
+  async function submitForm(endpoint, data) {
+    if (/(^|\.)github\.io$/.test(window.location.hostname) && !window.HAI_API_BASE) {
+      throw new Error(copy(
+        "This form is not connected yet. Open the site with ?api=YOUR_TUNNEL_URL while your XAMPP server is running.",
+        "هذا النموذج غير متصل بعد. افتح الموقع مع ?api=YOUR_TUNNEL_URL أثناء تشغيل خادم XAMPP."
+      ));
+    }
+    var response = await fetch(apiUrl(endpoint), {
       method: "POST",
-      headers: { Accept: "application/json" },
-      body: new FormData(form)
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(data)
     });
     var result = {};
     try {
@@ -31,9 +44,7 @@
       result = {};
     }
     if (!response.ok) {
-      var formError =
-        result && result.errors && result.errors.length ? result.errors[0].message : "";
-      throw new Error(formError || "Form submission failed.");
+      throw new Error(result.error || "Form submission failed.");
     }
   }
 
@@ -70,7 +81,11 @@
       try {
         if (submitButton) submitButton.disabled = true;
         showStatus(status, copy("Sending message...", "جارٍ إرسال الرسالة..."));
-        await submitToFormspree(form);
+        await submitForm("/api/contact", {
+          name: name,
+          email: email,
+          message: message
+        });
 
         form.reset();
         showStatus(status, copy("Message sent. Thank you!", "تم إرسال رسالتك، شكراً لك."), "#7dffb2", 5000);
@@ -106,7 +121,7 @@
       try {
         if (submitButton) submitButton.disabled = true;
         showStatus(status, copy("Submitting subscription...", "جارٍ تسجيل اشتراكك..."));
-        await submitToFormspree(form);
+        await submitForm("/api/newsletter", { email: email });
 
         form.reset();
         showStatus(status, copy("Subscribed successfully. Thank you!", "تم تسجيل اشتراكك بنجاح، شكراً لك."), "#7dffb2", 5000);

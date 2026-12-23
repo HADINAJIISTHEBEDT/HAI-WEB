@@ -1,108 +1,87 @@
 (function () {
   "use strict";
 
-  var CONTENT_ID = "main";
-  var AUTH_KEY = "hai_admin_unlocked";
-  var config = window.HAI_SUPABASE_CONFIG || {};
-  var sdk = window.supabase;
-  var client =
-    sdk &&
-    typeof sdk.createClient === "function" &&
-    config.url &&
-    config.publishableKey
-      ? sdk.createClient(config.url, config.publishableKey)
-      : null;
+  var AUTH_TOKEN_KEY = "hai_admin_token";
 
-  function requireClient() {
-    if (!client) {
-      throw new Error("Supabase is not configured. Check supabase-config.js.");
-    }
-    return client;
+  function apiUrl(path) {
+    return String(window.HAI_API_BASE || "").replace(/\/+$/, "") + path;
   }
 
-  async function loadContent(defaultData, normalizeData) {
-    var result = await requireClient()
-      .from("site_content")
-      .select("payload")
-      .eq("id", CONTENT_ID)
-      .maybeSingle();
+  async function request(path, options) {
+    var config = options || {};
+    var headers = { Accept: "application/json" };
+    var token = localStorage.getItem(AUTH_TOKEN_KEY);
+    if (token) headers.Authorization = "Bearer " + token;
+    if (config.body !== undefined) headers["Content-Type"] = "application/json";
 
-    if (result.error) throw result.error;
-    return normalizeData(result.data ? result.data.payload : defaultData);
-  }
-
-  async function saveContent(data, normalizeData) {
-    var normalized = normalizeData(data);
-    var result = await requireClient()
-      .from("site_content")
-      .upsert(
-        {
-          id: CONTENT_ID,
-          payload: normalized,
-          updated_at: new Date().toISOString()
-        },
-        { onConflict: "id" }
-      )
-      .select("payload")
-      .single();
-
-    if (result.error) throw result.error;
-    return normalizeData(result.data.payload || normalized);
-  }
-
-  async function isAdmin() {
-    var current = requireClient();
-    var userResult = await current.auth.getUser();
-    if (userResult.error) throw userResult.error;
-    if (!userResult.data.user) return false;
-
-    var adminResult = await current
-      .from("site_admins")
-      .select("user_id")
-      .eq("user_id", userResult.data.user.id)
-      .maybeSingle();
-
-    if (adminResult.error) throw adminResult.error;
-    return Boolean(adminResult.data);
-  }
-
-  async function signIn(email, password) {
-    var current = requireClient();
-    var result = await current.auth.signInWithPassword({
-      email: email,
-      password: password
+    var response = await fetch(apiUrl(path), {
+      method: config.method || "GET",
+      headers: headers,
+      body: config.body === undefined ? undefined : JSON.stringify(config.body)
     });
-
-    if (result.error) throw result.error;
-
+    var result;
     try {
-      if (!(await isAdmin())) {
-        throw new Error("This account is not authorized to edit the website.");
-      }
-      return result.data;
+      result = await response.json();
     } catch (error) {
-      await current.auth.signOut();
-      throw error;
+      throw new Error("The server returned an invalid response.");
     }
+    if (!response.ok) {
+      throw new Error(result.error || "Request failed (" + response.status + ").");
+    }
+    return result;
   }
 
-  async function signOut() {
-    try {
-      var result = await requireClient().auth.signOut();
-      if (result.error) throw result.error;
-    } finally {
-      localStorage.removeItem(AUTH_KEY);
-    }
+  function isGithubPagesHost() {
+    return /(^|\.)github\.io$/.test(window.location.hostname);
   }
 
   window.HaiApi = {
     isConfigured: function () {
-      return Boolean(client);
+      // On GitHub Pages we need a deployed HTTPS API URL (or a tunnel to XAMPP).
+      // On localhost/other hosts the API is served from the same origin.
+      return !isGithubPagesHost() || Boolean(window.HAI_API_BASE);
     },
-    isAdmin: isAdmin,
-    loadContent: loadContent,
-    saveContent: saveContent,
-    signIn: signIn,
-    signOut: signOut
+    async isAdmin() {
+      if (!localStorage.getItem(AUTH_TOKEN_KEY)) return false;
+      try {
+        await request("/api/auth/session");
+        return true;
+      } catch (error) {
+        if (error.message === "Authentication required." ||
+            error.message === "Session expired or invalid.") {
+          localStorage.removeItem(AUTH_TOKEN_KEY);
+          return false;
+        }
+        throw error;
+      }
+    },
+    async loadContent(defaultData, normalizeData) {
+      var result = await request("/api/content");
+      return normalizeData(result.data || defaultData);
+    },
+    async saveContent(data, normalizeData) {
+      var result = await request("/api/content", {
+        method: "PUT",
+        body: normalizeData(data)
+      });
+      return normalizeData(result.data);
+    },
+    async signIn(password) {
+      var result = await request("/api/auth/login", {
+        method: "POST",
+        body: { password: password }
+      });
+      localStorage.setItem(AUTH_TOKEN_KEY, result.token);
+      return result;
+    },
+    async signOut() {
+      try {
+        if (localStorage.getItem(AUTH_TOKEN_KEY)) {
+          await request("/api/auth/logout", { method: "POST", body: {} });
+        }
+      } finally {
+        localStorage.removeItem(AUTH_TOKEN_KEY);
+      }
+    }
   };
 })();
