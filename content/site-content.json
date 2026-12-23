@@ -98,8 +98,8 @@
     }
   ],
   "footerOrder": [
-    "brand",
     "links",
+    "brand",
     "social"
   ],
   "socialLinks": [
