@@ -1215,8 +1215,8 @@
         })
         .catch(function () {
           statusEl.textContent =
-            "Control is not running. Double-click run-web.bat in the HAI WEB folder first, then try again.";
-          toast("Start run-web.bat first.", true);
+            "Run/Stop works only on the local site. Open http://localhost:5500 while run-web.bat is running.";
+          toast("Run/Stop needs the local site.", true);
         });
     }
 
@@ -1538,7 +1538,17 @@
       '<button type="button" class="btn-soft admin-icon-btn" id="admin-settings" title="' + localizeAdminCopy("Settings") + '" aria-label="' + localizeAdminCopy("Settings") + '">⚙</button>' +
       '<button type="button" class="admin-live-exit" id="admin-lock" title="' + localizeAdminCopy("Lock") + '" aria-label="' + localizeAdminCopy("Lock") + '">×</button>' +
       "</div>";
-    document.body.appendChild(bar);
+    var headerInner = document.querySelector(".site-header .header-inner");
+    var languageSwitch = document.querySelector("#language-switch");
+    if (headerInner) {
+      if (languageSwitch && languageSwitch.parentNode === headerInner) {
+        headerInner.insertBefore(bar, languageSwitch);
+      } else {
+        headerInner.appendChild(bar);
+      }
+    } else {
+      document.body.insertBefore(bar, document.body.firstChild);
+    }
 
     document.querySelector("#admin-undo").addEventListener("click", undoChange);
     document.querySelector("#admin-redo").addEventListener("click", redoChange);

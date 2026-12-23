@@ -3402,3 +3402,79 @@ body.brand-intro-active {
   font-size: 1.05rem;
   line-height: 1;
 }
+/* Admin controls live in the header, next to the language selector */
+.site-header .admin-live-bar {
+  position: static;
+  z-index: auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  backdrop-filter: none;
+  flex-wrap: wrap;
+}
+.site-header .admin-live-bar .admin-live-left {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+.site-header .admin-live-bar .admin-live-left strong {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #cfe0ff;
+  white-space: nowrap;
+}
+.site-header .admin-live-bar #admin-live-toast {
+  font-size: 0.72rem;
+  color: #8fb2e8;
+  white-space: nowrap;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.site-header .admin-live-bar .admin-live-actions {
+  flex-wrap: nowrap;
+}
+.site-header .admin-live-bar .admin-live-actions button {
+  min-height: 30px;
+  padding: 0.25rem 0.55rem;
+  font-size: 0.75rem;
+}
+.site-header .admin-live-bar .admin-live-exit {
+  width: 30px;
+  height: 30px;
+  font-size: 1rem;
+}
+@media (max-width: 960px) {
+  .site-header .admin-live-bar {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .site-header .admin-live-bar #admin-live-toast {
+    max-width: 160px;
+  }
+}
+@media (max-width: 600px) {
+  .header-inner .admin-live-bar {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .site-header .admin-live-bar .admin-live-left {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.1rem;
+  }
+  .site-header .admin-live-bar #admin-live-toast {
+    max-width: none;
+    white-space: normal;
+  }
+  .site-header .admin-live-bar .admin-live-actions {
+    flex-wrap: wrap;
+  }
+}
