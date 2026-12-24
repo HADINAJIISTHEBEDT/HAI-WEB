@@ -710,6 +710,9 @@ a {
 @media (max-width: 960px) {
   .mobile-menu-btn {
     display: inline-flex;
+    position: relative;
+    z-index: 1000;
+    touch-action: manipulation;
   }
 
   .section-sidebar {
@@ -2894,7 +2897,7 @@ body.brand-intro-active {
   .section-sidebar.open {
     position: sticky;
     top: 76px;
-    z-index: 20;
+    z-index: 945;
     max-height: min(62vh, 480px);
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -2906,6 +2909,10 @@ body.brand-intro-active {
     min-height: 44px;
     display: flex;
     align-items: center;
+    position: relative;
+    z-index: 1;
+    pointer-events: auto;
+    cursor: pointer;
   }
 
   [data-sections] > .section[id] {
@@ -3453,7 +3460,6 @@ body.brand-intro-active {
 }
 @media (max-width: 960px) {
   .site-header .admin-live-bar {
-    width: 100%;
     justify-content: flex-start;
   }
   .site-header .admin-live-bar #admin-live-toast {
@@ -3461,9 +3467,12 @@ body.brand-intro-active {
   }
 }
 @media (max-width: 600px) {
+  .header-inner {
+    flex-wrap: wrap;
+  }
   .header-inner .admin-live-bar {
-    grid-column: 1 / -1;
-    width: 100%;
+    width: auto;
+    margin-top: 0.5rem;
   }
   .site-header .admin-live-bar .admin-live-left {
     flex-direction: column;
