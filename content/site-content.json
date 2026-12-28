@@ -9,7 +9,8 @@
     "main/div/section[0]/div[1]/div[0]/strong/span": "AI",
     "label-contact-email": "Email",
     "mobile-menu-label": "Menu",
-    "main/div/section[1]/div[1]/span": "Hero Ads are hidden from visitors. Enable them in Settings (gear icon)."
+    "main/div/section[1]/div[1]/span": "Hero Ads are hidden from visitors. Enable them in Settings (gear icon).",
+    "header/div/a": ""
   },
   "textOverridesByLanguage": {},
   "imageOverrides": {},
