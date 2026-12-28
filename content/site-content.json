@@ -122,7 +122,7 @@
         "videoUrl": "",
         "videoType": "youtube",
         "buttonText": "Learn More",
-        "buttonUrl": "#",
+        "buttonUrl": "#contact",
         "fontFamily": "system-ui",
         "fontSize": "1.15rem",
         "textColor": "#ffffff",
