@@ -2024,9 +2024,25 @@
           if (adModal && adBody) {
             if (!adBody.contains(heroAdsSection)) adBody.appendChild(heroAdsSection);
             heroAdsSection.style.display = "block";
+            var adSig = "";
+            try {
+              adSig = JSON.stringify(
+                visibleSlides.map(function (slide) {
+                  return [slide.id, slide.title, slide.imageUrl, slide.videoUrl, slide.buttonText, slide.enabled];
+                })
+              );
+            } catch (error) {}
+            adModal._sig = adSig;
+            function restoreHeroAdsInline() {
+              var bannerEl = document.querySelector(".image-kit-banner");
+              if (bannerEl && bannerEl.parentNode) {
+                bannerEl.parentNode.insertBefore(heroAdsSection, bannerEl);
+              }
+              heroAdsSection.style.display = "block";
+            }
             var adSeen = false;
             try {
-              adSeen = window.sessionStorage.getItem("hai_ad_seen") === "1";
+              adSeen = window.sessionStorage.getItem("hai_ad_sig") === adSig;
             } catch (error) {}
             if (!adModal._wired) {
               adModal._wired = true;
@@ -2034,8 +2050,10 @@
                 adModal.hidden = true;
                 document.body.classList.remove("hero-ad-open");
                 try {
-                  window.sessionStorage.setItem("hai_ad_seen", "1");
+                  window.sessionStorage.setItem("hai_ad_sig", adModal._sig || "");
+                  window.sessionStorage.removeItem("hai_ad_seen");
                 } catch (error) {}
+                restoreHeroAdsInline();
               };
               adModal.querySelectorAll("[data-ad-close]").forEach(function (el) {
                 el.addEventListener("click", closeAd);
@@ -2046,13 +2064,13 @@
             }
             if (adSeen) {
               adModal.hidden = true;
-              heroAdsSection.style.display = "none";
-              if (heroAdsSection._heroAdsTimer) {
-                window.clearInterval(heroAdsSection._heroAdsTimer);
-                heroAdsSection._heroAdsTimer = null;
-              }
+              document.body.classList.remove("hero-ad-open");
+              restoreHeroAdsInline();
             } else {
               window.setTimeout(function () {
+                try {
+                  if (window.sessionStorage.getItem("hai_ad_sig") === adModal._sig) return;
+                } catch (error) {}
                 adModal.hidden = false;
                 document.body.classList.add("hero-ad-open");
               }, 600);
@@ -2164,16 +2182,22 @@
 
     async function fetchContentJson() {
       var repo = "HADINAJIISTHEBEDT/HAI-WEB";
+      var ghToken = "";
+      try {
+        ghToken = window.localStorage.getItem("hai_github_token") || "";
+      } catch (error) {}
+      var apiHeaders = { Accept: "application/vnd.github.raw" };
+      if (ghToken) apiHeaders.Authorization = "Bearer " + ghToken;
       var sources = [
+        { url: "./content/site-content.json", headers: {} },
         {
           url: "https://api.github.com/repos/" + repo + "/contents/content/site-content.json?ref=main",
-          headers: { Accept: "application/vnd.github.raw" }
+          headers: apiHeaders
         },
         {
           url: "https://raw.githubusercontent.com/" + repo + "/main/content/site-content.json",
           headers: {}
-        },
-        { url: "./content/site-content.json", headers: {} }
+        }
       ];
       for (var i = 0; i < sources.length; i += 1) {
         try {
