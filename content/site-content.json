@@ -7,7 +7,8 @@
   "defaultLanguage": "en",
   "textOverrides": {
     "main/div/section[0]/div[1]/div[0]/strong/span": "AI",
-    "label-contact-email": "Email"
+    "label-contact-email": "Email",
+    "mobile-menu-label": "Menu"
   },
   "textOverridesByLanguage": {},
   "imageOverrides": {},
@@ -85,7 +86,7 @@
     }
   },
   "heroAds": {
-    "enabled": true,
+    "enabled": false,
     "slides": [
       {
         "id": "ha-demo-1",
