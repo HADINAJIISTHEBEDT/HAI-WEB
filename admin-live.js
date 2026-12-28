@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var BUILD = "2026-12-28.4";
+  var BUILD = "2026-12-28.5";
   try {
     console.log("HAI admin build " + BUILD);
   } catch (error) {}
@@ -1313,6 +1313,9 @@
       '<div class="field"><label>Slide Title</label><input id="ha-title" /></div>' +
       '<div class="field"><label>Description</label><textarea id="ha-desc"></textarea></div>' +
       '<div class="field"><label>Image URL</label><input id="ha-img" /></div>' +
+      '<div class="mini-actions" style="margin-bottom:0.6rem">' +
+      '<button type="button" class="btn-soft" id="ha-upload-img">Upload Photo</button>' +
+      "</div>" +
       '<div class="field"><label>Video URL (YouTube / Vimeo / direct)</label><input id="ha-video" /></div>' +
       '<div class="field"><label>Video Type</label>' +
       '<select id="ha-video-type">' +
@@ -1344,6 +1347,13 @@
     modal.querySelector("#ha-font-size").value = slide.fontSize || "1.15rem";
     modal.querySelector("#ha-text-color").value = slide.textColor || "#ffffff";
     modal.querySelector("#ha-bg-color").value = slide.bgColor || "rgba(0, 0, 0, 0.5)";
+
+    modal.querySelector("#ha-upload-img").addEventListener("click", function () {
+      pickImageFile(function (dataUrl) {
+        modal.querySelector("#ha-img").value = dataUrl;
+        toast("Photo loaded.");
+      });
+    });
 
     modal.querySelector(".card-link-backdrop").addEventListener("click", function () {
       modal.remove();
@@ -1416,12 +1426,16 @@
       '<button type="button" class="btn-soft" id="set-versions-show">Show all</button>' +
       "</div>" +
       '<div id="set-versions" class="section-description">Loading versions...</div>' +
-      "<h3>Hero Ads</h3>" +
+      "<h3>Advertisement</h3>" +
       '<div class="field"><label>' +
-      '<input type="checkbox" id="set-ha-enabled" /> Enable Hero Ads</label></div>' +
+      '<input type="checkbox" id="set-ha-enabled" /> Activate advertisement popup</label>' +
+      ' <span id="set-ha-status" class="section-description"></span></div>' +
+      '<div class="mini-actions" style="margin:0.4rem 0">' +
+      '<button type="button" class="btn-soft" id="set-ha-add-photo">Add Photo Ad</button>' +
+      '<button type="button" class="btn-soft" id="set-ha-add-slide">Add Slide</button>' +
+      "</div>" +
       '<div class="field" id="set-ha-slides-wrap">' +
       '<div id="set-ha-slides-list"></div>' +
-      '<button type="button" class="btn-soft" id="set-ha-add-slide">Add Slide</button>' +
       "</div>" +
       '<div class="mini-actions">' +
       '<button type="button" class="btn-soft" id="set-logo">Change Logo</button>' +
@@ -1440,7 +1454,16 @@
 
     var setHaEnabled = modal.querySelector("#set-ha-enabled");
     var setHaSlidesList = modal.querySelector("#set-ha-slides-list");
+    var setHaStatus = modal.querySelector("#set-ha-status");
     setHaEnabled.checked = siteData.heroAds && siteData.heroAds.enabled === true;
+
+    function updateHaStatus() {
+      if (setHaStatus) {
+        setHaStatus.textContent = setHaEnabled.checked ? "— popup is ON" : "— popup is OFF";
+      }
+    }
+    updateHaStatus();
+    setHaEnabled.addEventListener("change", updateHaStatus);
 
     function renderHaSlides() {
       renderHeroAdsSlidesList(setHaSlidesList);
@@ -1450,6 +1473,34 @@
 
     modal.querySelector("#set-ha-add-slide").addEventListener("click", function () {
       openHaSlideEditor(null, null);
+    });
+
+    modal.querySelector("#set-ha-add-photo").addEventListener("click", function () {
+      pickImageFile(function (dataUrl) {
+        if (!siteData.heroAds) siteData.heroAds = { enabled: true, slides: [] };
+        if (!siteData.heroAds.slides) siteData.heroAds.slides = [];
+        siteData.heroAds.slides.push({
+          id: dataApi.createId("ha"),
+          title: "New Ad",
+          description: "",
+          imageUrl: dataUrl,
+          videoUrl: "",
+          videoType: "youtube",
+          buttonText: "Learn More",
+          buttonUrl: "#contact",
+          fontFamily: "system-ui",
+          fontSize: "1.15rem",
+          textColor: "#ffffff",
+          bgColor: "rgba(0, 0, 0, 0.5)",
+          sortOrder: siteData.heroAds.slides.length,
+          enabled: true
+        });
+        setHaEnabled.checked = true;
+        updateHaStatus();
+        renderHaSlides();
+        refresh();
+        toast("Photo ad added. Press Save to publish.");
+      });
     });
 
     var statusEl = modal.querySelector("#set-web-status");
