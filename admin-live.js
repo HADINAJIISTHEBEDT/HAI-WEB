@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var BUILD = "2026-12-23.11";
+  var BUILD = "2026-12-28.1";
   try {
     console.log("HAI admin build " + BUILD);
   } catch (error) {}
@@ -655,6 +655,24 @@
       setLocalizedField(siteData.socialLinks[sIdx], "label", value);
       return true;
     }
+    if (type === "ha-title") {
+      var idx = Number(itemIndex);
+      if (!siteData.heroAds || !siteData.heroAds.slides || !siteData.heroAds.slides[idx]) return false;
+      siteData.heroAds.slides[idx].title = value;
+      return true;
+    }
+    if (type === "ha-desc") {
+      var idx = Number(itemIndex);
+      if (!siteData.heroAds || !siteData.heroAds.slides || !siteData.heroAds.slides[idx]) return false;
+      siteData.heroAds.slides[idx].description = value;
+      return true;
+    }
+    if (type === "ha-btn-text") {
+      var idx = Number(itemIndex);
+      if (!siteData.heroAds || !siteData.heroAds.slides || !siteData.heroAds.slides[idx]) return false;
+      siteData.heroAds.slides[idx].buttonText = value;
+      return true;
+    }
     if (type === "sidebar-title") {
       setTranslationValue("ui", "sectionsMenu", value);
       return true;
@@ -1214,6 +1232,157 @@
     });
   }
 
+  function renderHeroAdsSlidesList(host) {
+    if (!host) return;
+    host.innerHTML = "";
+    var slides = (siteData.heroAds && siteData.heroAds.slides) || [];
+    slides.forEach(function (slide, index) {
+      var row = document.createElement("div");
+      row.className = "version-row";
+      row.style.padding = "0.6rem 0";
+      row.style.borderBottom = "1px solid rgba(169, 185, 212, 0.12)";
+      var info = document.createElement("span");
+      info.textContent = slide.title || "Untitled";
+      info.style.fontWeight = "600";
+      var status = document.createElement("span");
+      status.textContent = slide.enabled === false ? " · Off" : "";
+      status.style.color = "#ff8ea6";
+      info.appendChild(status);
+      var actions = document.createElement("div");
+      actions.style.display = "flex";
+      actions.style.gap = "0.4rem";
+      var editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "btn-soft";
+      editBtn.textContent = "Edit";
+      var delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn-danger";
+      delBtn.textContent = "Del";
+      actions.appendChild(editBtn);
+      actions.appendChild(delBtn);
+      row.appendChild(info);
+      row.appendChild(actions);
+      host.appendChild(row);
+      editBtn.addEventListener("click", function () {
+        openHaSlideEditor(slide, index);
+      });
+      delBtn.addEventListener("click", function () {
+        if (!window.confirm("Delete this ad slide?")) return;
+        siteData.heroAds.slides.splice(index, 1);
+        renderHeroAdsSlidesList(host);
+        refresh();
+      });
+    });
+  }
+
+  function openHaSlideEditor(slide, index) {
+    var existing = document.querySelector("#ha-slide-editor");
+    if (existing) existing.remove();
+
+    var isNew = !slide;
+    if (!slide) {
+      slide = {
+        id: dataApi.createId("ha"),
+        title: "",
+        description: "",
+        imageUrl: "",
+        videoUrl: "",
+        videoType: "youtube",
+        buttonText: "Learn More",
+        buttonUrl: "#",
+        fontFamily: "system-ui",
+        fontSize: "1.15rem",
+        textColor: "#ffffff",
+        bgColor: "rgba(0, 0, 0, 0.5)",
+        sortOrder: (siteData.heroAds && siteData.heroAds.slides) ? siteData.heroAds.slides.length : 0,
+        enabled: true
+      };
+    }
+
+    var modal = document.createElement("div");
+    modal.id = "ha-slide-editor";
+    modal.className = "card-link-editor";
+    modal.innerHTML =
+      '<div class="card-link-backdrop"></div>' +
+      '<div class="card-link-panel" style="max-height:85vh;overflow:auto">' +
+      "<h3>" + (isNew ? "Add Ad Slide" : "Edit Ad Slide") + "</h3>" +
+      '<div class="field"><label>Enabled</label>' +
+      '<input type="checkbox" id="ha-enabled" />' +
+      "</div>" +
+      '<div class="field"><label>Slide Title</label><input id="ha-title" /></div>' +
+      '<div class="field"><label>Description</label><textarea id="ha-desc"></textarea></div>' +
+      '<div class="field"><label>Image URL</label><input id="ha-img" /></div>' +
+      '<div class="field"><label>Video URL (YouTube / Vimeo / direct)</label><input id="ha-video" /></div>' +
+      '<div class="field"><label>Video Type</label>' +
+      '<select id="ha-video-type">' +
+      '<option value="youtube">YouTube</option>' +
+      '<option value="vimeo">Vimeo</option>' +
+      '<option value="direct">Direct File</option>' +
+      '</select></div>' +
+      '<div class="field"><label>Button Text</label><input id="ha-btn-text" /></div>' +
+      '<div class="field"><label>Button URL</label><input id="ha-btn-url" /></div>' +
+      '<div class="field"><label>Font Family</label><input id="ha-font" /></div>' +
+      '<div class="field"><label>Font Size</label><input id="ha-font-size" /></div>' +
+      '<div class="field"><label>Text Color</label><input id="ha-text-color" placeholder="#ffffff" /></div>' +
+      '<div class="field"><label>Background Color</label><input id="ha-bg-color" placeholder="rgba(0, 0, 0, 0.5)" /></div>' +
+      '<div class="mini-actions">' +
+      '<button type="button" class="btn-primary" id="ha-slide-save">Save Slide</button>' +
+      '<button type="button" class="btn-danger" id="ha-slide-cancel">Cancel</button>' +
+      "</div></div>";
+    document.body.appendChild(modal);
+
+    modal.querySelector("#ha-enabled").checked = slide.enabled !== false;
+    modal.querySelector("#ha-title").value = slide.title || "";
+    modal.querySelector("#ha-desc").value = slide.description || "";
+    modal.querySelector("#ha-img").value = slide.imageUrl || "";
+    modal.querySelector("#ha-video").value = slide.videoUrl || "";
+    modal.querySelector("#ha-video-type").value = slide.videoType || "youtube";
+    modal.querySelector("#ha-btn-text").value = slide.buttonText || "";
+    modal.querySelector("#ha-btn-url").value = slide.buttonUrl || "";
+    modal.querySelector("#ha-font").value = slide.fontFamily || "system-ui";
+    modal.querySelector("#ha-font-size").value = slide.fontSize || "1.15rem";
+    modal.querySelector("#ha-text-color").value = slide.textColor || "#ffffff";
+    modal.querySelector("#ha-bg-color").value = slide.bgColor || "rgba(0, 0, 0, 0.5)";
+
+    modal.querySelector(".card-link-backdrop").addEventListener("click", function () {
+      modal.remove();
+    });
+    modal.querySelector("#ha-slide-cancel").addEventListener("click", function () {
+      modal.remove();
+    });
+    modal.querySelector("#ha-slide-save").addEventListener("click", function () {
+      slide.enabled = modal.querySelector("#ha-enabled").checked;
+      slide.title = modal.querySelector("#ha-title").value.trim() || "Hero Slide";
+      slide.description = modal.querySelector("#ha-desc").value.trim();
+      slide.imageUrl = modal.querySelector("#ha-img").value.trim();
+      slide.videoUrl = modal.querySelector("#ha-video").value.trim();
+      slide.videoType = modal.querySelector("#ha-video-type").value;
+      slide.buttonText = modal.querySelector("#ha-btn-text").value.trim() || "Learn More";
+      slide.buttonUrl = modal.querySelector("#ha-btn-url").value.trim() || "#";
+      slide.fontFamily = modal.querySelector("#ha-font").value.trim() || "system-ui";
+      slide.fontSize = modal.querySelector("#ha-font-size").value.trim() || "1.15rem";
+      slide.textColor = modal.querySelector("#ha-text-color").value || "#ffffff";
+      slide.bgColor = modal.querySelector("#ha-bg-color").value || "rgba(0, 0, 0, 0.5)";
+      slide.id = slide.id || dataApi.createId("ha");
+
+      if (!siteData.heroAds) siteData.heroAds = { enabled: true, slides: [] };
+      if (!siteData.heroAds.slides) siteData.heroAds.slides = [];
+
+      if (isNew) {
+        siteData.heroAds.slides.push(slide);
+      }
+      if (index !== null && index !== undefined) {
+        siteData.heroAds.slides[index] = slide;
+      }
+      var listHost = document.querySelector("#set-ha-slides-list");
+      if (listHost) renderHeroAdsSlidesList(listHost);
+      refresh();
+      modal.remove();
+      toast("Ad slide saved.");
+    });
+  }
+
   function openSiteSettings() {
     var existing = document.querySelector("#site-settings-editor");
     if (existing) existing.remove();
@@ -1247,6 +1416,13 @@
       '<button type="button" class="btn-soft" id="set-versions-show">Show all</button>' +
       "</div>" +
       '<div id="set-versions" class="section-description">Loading versions...</div>' +
+      "<h3>Hero Ads</h3>" +
+      '<div class="field"><label>' +
+      '<input type="checkbox" id="set-ha-enabled" /> Enable Hero Ads</label></div>' +
+      '<div class="field" id="set-ha-slides-wrap">' +
+      '<div id="set-ha-slides-list"></div>' +
+      '<button type="button" class="btn-soft" id="set-ha-add-slide">Add Slide</button>' +
+      "</div>" +
       '<div class="mini-actions">' +
       '<button type="button" class="btn-soft" id="set-logo">Change Logo</button>' +
       '<button type="button" class="btn-soft" id="set-hero">Change Main Image</button>' +
@@ -1261,6 +1437,20 @@
     modal.querySelector("#set-tagline").value = siteData.tagline || "";
     modal.querySelector("#set-color").value = siteData.primaryColor || "#1e72ff";
     modal.querySelector("#set-lang").value = siteData.defaultLanguage || "en";
+
+    var setHaEnabled = modal.querySelector("#set-ha-enabled");
+    var setHaSlidesList = modal.querySelector("#set-ha-slides-list");
+    setHaEnabled.checked = siteData.heroAds && siteData.heroAds.enabled === true;
+
+    function renderHaSlides() {
+      renderHeroAdsSlidesList(setHaSlidesList);
+    }
+
+    renderHaSlides();
+
+    modal.querySelector("#set-ha-add-slide").addEventListener("click", function () {
+      openHaSlideEditor(null, null);
+    });
 
     var statusEl = modal.querySelector("#set-web-status");
 
@@ -1472,6 +1662,9 @@
       siteData.tagline = modal.querySelector("#set-tagline").value.trim();
       siteData.primaryColor = modal.querySelector("#set-color").value.trim() || "#1e72ff";
       siteData.defaultLanguage = modal.querySelector("#set-lang").value;
+      if (siteData.heroAds) {
+        siteData.heroAds.enabled = modal.querySelector("#set-ha-enabled").checked;
+      }
       refresh();
       syncToServer().then(function () {
         if (webAction === "run" || webAction === "stop") {
@@ -1725,7 +1918,7 @@
       };
     }
 
-    document.querySelectorAll("[data-image-edit], [data-edit-card-image]").forEach(function (image) {
+    document.querySelectorAll("[data-image-edit], [data-edit-card-image], [data-edit-hero-ad-image]").forEach(function (image) {
       image.classList.add("editable-image");
       image.title = localizeAdminCopy("Click to replace image or icon");
       var isNestedControl = image.closest("button, label");
@@ -1747,7 +1940,15 @@
         pickImageFile(function (dataUrl) {
           var sectionId = image.getAttribute("data-section-id");
           var itemIndex = image.getAttribute("data-item-index");
-          if (image.hasAttribute("data-edit-card-image")) {
+          if (image.hasAttribute("data-edit-hero-ad-image")) {
+            var haIndex = Number(image.getAttribute("data-edit-hero-ad-image"));
+            var haSlide = siteData.heroAds && siteData.heroAds.slides && siteData.heroAds.slides[haIndex];
+            if (!haSlide) {
+              toast("Could not update this image.", true);
+              return;
+            }
+            haSlide.imageUrl = dataUrl;
+          } else if (image.hasAttribute("data-edit-card-image")) {
             var section = findSection(sectionId);
             var item = section && section.items && section.items[Number(itemIndex)];
             if (!item) {

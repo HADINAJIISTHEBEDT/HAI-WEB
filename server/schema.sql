@@ -111,3 +111,26 @@ CREATE TABLE IF NOT EXISTS link_click_events (
   link_label TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+CREATE TABLE IF NOT EXISTS site_hero_ads (
+  id TEXT PRIMARY KEY,
+  enabled BOOLEAN NOT NULL DEFAULT FALSE,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS site_hero_ad_slides (
+  id TEXT PRIMARY KEY,
+  title TEXT,
+  description TEXT,
+  image_url TEXT,
+  video_url TEXT,
+  video_type TEXT NOT NULL DEFAULT 'youtube',
+  button_text TEXT,
+  button_url TEXT,
+  font_family TEXT,
+  font_size TEXT,
+  text_color TEXT,
+  bg_color TEXT,
+  sort_order INT NOT NULL DEFAULT 0,
+  enabled BOOLEAN NOT NULL DEFAULT TRUE,
+  slide_json TEXT NOT NULL
+);

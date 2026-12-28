@@ -128,3 +128,27 @@ CREATE TABLE IF NOT EXISTS link_click_events (
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_link_click_events_created_at (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS site_hero_ads (
+  id VARCHAR(64) NOT NULL PRIMARY KEY,
+  enabled TINYINT(1) NOT NULL DEFAULT 0,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS site_hero_ad_slides (
+  id VARCHAR(255) NOT NULL PRIMARY KEY,
+  title TEXT,
+  description LONGTEXT,
+  image_url LONGTEXT,
+  video_url LONGTEXT,
+  video_type VARCHAR(32) NOT NULL DEFAULT 'youtube',
+  button_text TEXT,
+  button_url LONGTEXT,
+  font_family VARCHAR(255),
+  font_size VARCHAR(64),
+  text_color VARCHAR(64),
+  bg_color VARCHAR(128),
+  sort_order INT NOT NULL DEFAULT 0,
+  enabled TINYINT(1) NOT NULL DEFAULT 1,
+  slide_json LONGTEXT NOT NULL,
+  INDEX idx_site_hero_ad_slides_sort (sort_order)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

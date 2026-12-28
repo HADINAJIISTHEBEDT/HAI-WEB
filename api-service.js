@@ -199,6 +199,35 @@
     });
     mapDiff(before.imageOverrides, after.imageOverrides, "image");
 
+    var beforeHa = before.heroAds || {};
+    var afterHa = after.heroAds || {};
+    if (!!beforeHa.enabled !== !!afterHa.enabled) {
+      push(afterHa.enabled ? "hero ads enabled" : "hero ads disabled");
+    }
+    var beforeHaSlides = Array.isArray(beforeHa.slides) ? beforeHa.slides : [];
+    var afterHaSlides = Array.isArray(afterHa.slides) ? afterHa.slides : [];
+    var beforeHaById = {};
+    beforeHaSlides.forEach(function (slide) { beforeHaById[slide.id] = slide; });
+    var seenHa = {};
+    afterHaSlides.forEach(function (slide) {
+      seenHa[slide.id] = true;
+      var old = beforeHaById[slide.id];
+      var name = slide.title || "ad slide";
+      if (!old) {
+        push("hero ad added " + name);
+        return;
+      }
+      ["title", "description", "imageUrl", "videoUrl", "videoType", "buttonText", "buttonUrl", "fontFamily", "fontSize", "textColor", "bgColor"].forEach(function (key) {
+        fieldDiff(old, slide, key, "hero ad " + name + " " + key);
+      });
+      if (!!old.enabled !== !!slide.enabled) {
+        push("hero ad " + name + (slide.enabled === false ? " hidden" : " shown"));
+      }
+    });
+    beforeHaSlides.forEach(function (slide) {
+      if (!seenHa[slide.id]) push("hero ad removed " + (slide.title || "slide"));
+    });
+
     var beforeSections = Array.isArray(before.sections) ? before.sections : [];
     var afterSections = Array.isArray(after.sections) ? after.sections : [];
     var byId = {};

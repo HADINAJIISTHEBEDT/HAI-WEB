@@ -37,6 +37,26 @@
       buttonText: "Subscribe",
       placeholder: "your@email.com"
     },
+    heroAds: {
+      enabled: false,
+      slides: [
+        {
+          id: "ha1",
+          title: "AI Solutions",
+          description: "Transform your business with intelligent automation.",
+          imageUrl: "",
+          videoUrl: "",
+          videoType: "youtube",
+          buttonText: "Learn More",
+          buttonUrl: "#contact",
+          fontFamily: "system-ui",
+          fontSize: "1.15rem",
+          textColor: "#ffffff",
+          bgColor: "rgba(0, 0, 0, 0.5)",
+          sortOrder: 0
+        }
+      ]
+    },
     footerLinks: [
       { id: "f1", label: "About Us", href: "#about" },
       { id: "f2", label: "Services", href: "#services" },
@@ -503,6 +523,40 @@
     };
   }
 
+  function mergeHeroAds(data) {
+    var ha = {
+      enabled: false,
+      slides: []
+    };
+    if (data && typeof data === "object") {
+      ha.enabled = data.enabled === true;
+      ha.slides = Array.isArray(data.slides) ? data.slides.map(mergeHeroAdSlide) : [];
+      ha.slides.sort(function (a, b) {
+        return (a.sortOrder || 0) - (b.sortOrder || 0);
+      });
+    }
+    return ha;
+  }
+
+  function mergeHeroAdSlide(item) {
+    return {
+      id: (item && item.id) || createId("ha"),
+      title: (item && item.title) || "Hero Slide",
+      description: (item && item.description) || "",
+      imageUrl: (item && item.imageUrl) || "",
+      videoUrl: (item && item.videoUrl) || "",
+      videoType: (item && item.videoType) || "youtube",
+      buttonText: (item && item.buttonText) || "Learn More",
+      buttonUrl: (item && item.buttonUrl) || "#",
+      fontFamily: (item && item.fontFamily) || "system-ui",
+      fontSize: (item && item.fontSize) || "1.15rem",
+      textColor: (item && item.textColor) || "#ffffff",
+      bgColor: (item && item.bgColor) || "rgba(0, 0, 0, 0.5)",
+      sortOrder: item && typeof item.sortOrder === "number" ? item.sortOrder : 0,
+      enabled: item && item.enabled !== false
+    };
+  }
+
   function isAllowedTeamMember(item) {
     var title = ((item && item.title) || "").toLowerCase();
     return title.indexOf("hadi naji") >= 0 || title.indexOf("fayez naji") >= 0;
@@ -543,6 +597,13 @@
     var next = data || {};
     next.logoUrl = publicAssetUrl(next.logoUrl);
     next.heroImageUrl = publicAssetUrl(next.heroImageUrl);
+    if (next.heroAds && Array.isArray(next.heroAds.slides)) {
+      next.heroAds.slides = next.heroAds.slides.map(function (slide) {
+        slide.imageUrl = publicAssetUrl(slide.imageUrl);
+        slide.videoUrl = publicAssetUrl(slide.videoUrl);
+        return slide;
+      });
+    }
     next.sections = Array.isArray(next.sections)
       ? next.sections
           .filter(function (section) {
@@ -693,6 +754,7 @@
       data.imageOverrides && typeof data.imageOverrides === "object" ? data.imageOverrides : {};
     base.contactBlock = Object.assign({}, base.contactBlock, data.contactBlock || {});
     base.newsletterBlock = Object.assign({}, base.newsletterBlock, data.newsletterBlock || {});
+    base.heroAds = mergeHeroAds(data.heroAds || base.heroAds);
 
     return sanitizePublicContent(base);
   }

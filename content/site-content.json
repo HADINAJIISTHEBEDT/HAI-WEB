@@ -701,5 +701,58 @@
         }
       }
     }
-  ]
+  ],
+  "heroAds": {
+    "enabled": true,
+    "slides": [
+      {
+        "id": "ha-demo-1",
+        "title": "AI Solutions",
+        "description": "Transform your business with intelligent automation.",
+        "imageUrl": "./assets/image-kit/ai-solutions.svg",
+        "videoUrl": "",
+        "videoType": "youtube",
+        "buttonText": "Learn More",
+        "buttonUrl": "#contact",
+        "fontFamily": "system-ui",
+        "fontSize": "1.15rem",
+        "textColor": "#ffffff",
+        "bgColor": "rgba(0, 0, 0, 0.5)",
+        "sortOrder": 0,
+        "enabled": true
+      },
+      {
+        "id": "ha-demo-2",
+        "title": "Watch HAI",
+        "description": "See our AI video generation in action.",
+        "imageUrl": "",
+        "videoUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        "videoType": "youtube",
+        "buttonText": "Contact Us",
+        "buttonUrl": "#contact",
+        "fontFamily": "system-ui",
+        "fontSize": "1.15rem",
+        "textColor": "#ffffff",
+        "bgColor": "rgba(10, 20, 40, 0.6)",
+        "sortOrder": 1,
+        "enabled": true
+      },
+      {
+        "id": "ha-demo-3",
+        "title": "Hidden Offer",
+        "description": "This one is off.",
+        "imageUrl": "",
+        "videoUrl": "",
+        "videoType": "youtube",
+        "buttonText": "X",
+        "buttonUrl": "#",
+        "fontFamily": "system-ui",
+        "fontSize": "1.15rem",
+        "textColor": "#ffffff",
+        "bgColor": "rgba(0, 0, 0, 0.5)",
+        "sortOrder": 2,
+        "enabled": false
+      }
+    ]
+  }
 }

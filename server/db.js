@@ -91,7 +91,31 @@ function normalizedRows(data){
   const imageOverrides = [];
   const io = asObj(d.imageOverrides);
   Object.keys(io).forEach((k)=>{ imageOverrides.push({ override_key:textVal(k), value: textVal(io[k]) }); });
-  return { settings, sections, items, links, translations, overrides, imageOverrides };
+  const ha = asObj(d.heroAds);
+  const heroAds = {
+    enabled: ha.enabled === true ? 1 : 0,
+    slides: asArray(ha.slides).map((slide, idx) => {
+      const s = asObj(slide);
+      return {
+        id: textVal(s.id || ('hero_ad_' + (idx + 1))),
+        title: textVal(s.title || ''),
+        description: textVal(s.description || ''),
+        image_url: s.imageUrl || null,
+        video_url: s.videoUrl || null,
+        video_type: textVal(s.videoType || 'youtube'),
+        button_text: textVal(s.buttonText || ''),
+        button_url: textVal(s.buttonUrl || ''),
+        font_family: textVal(s.fontFamily || 'system-ui'),
+        font_size: textVal(s.fontSize || '1.15rem'),
+        text_color: textVal(s.textColor || '#ffffff'),
+        bg_color: textVal(s.bgColor || 'rgba(0, 0, 0, 0.5)'),
+        sort_order: typeof s.sortOrder === 'number' ? s.sortOrder : idx,
+        enabled: s.enabled === false ? 0 : 1,
+        slide_json: JSON.stringify(s)
+      };
+    })
+  };
+  return { settings, sections, items, links, translations, overrides, imageOverrides, heroAds };
 }
 
 function classifyLinkUrl(url){
@@ -311,6 +335,20 @@ function createPostgresStore(connectionString) {
         for (const io of n.imageOverrides) {
           await client.query(`INSERT INTO site_image_overrides (override_key, value) VALUES ($1,$2) ON CONFLICT (override_key) DO UPDATE SET value=EXCLUDED.value`, [io.override_key,io.value]);
         }
+        await client.query('DELETE FROM site_hero_ad_slides');
+        await client.query('DELETE FROM site_hero_ads');
+        await client.query(
+          `INSERT INTO site_hero_ads (id, enabled, updated_at) VALUES ($1,$2,NOW())
+           ON CONFLICT (id) DO UPDATE SET enabled=EXCLUDED.enabled, updated_at=NOW()`,
+          [CONTENT_ID, !!n.heroAds.enabled]
+        );
+        for (const sl of n.heroAds.slides) {
+          await client.query(
+            `INSERT INTO site_hero_ad_slides (id, title, description, image_url, video_url, video_type, button_text, button_url, font_family, font_size, text_color, bg_color, sort_order, enabled, slide_json)
+             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
+            [sl.id, sl.title, sl.description, sl.image_url, sl.video_url, sl.video_type, sl.button_text, sl.button_url, sl.font_family, sl.font_size, sl.text_color, sl.bg_color, sl.sort_order, !!sl.enabled, sl.slide_json]
+          );
+        }
         await client.query('COMMIT');
         return new Date(result.rows[0].updated_at).toISOString();
       } catch (err) {
@@ -484,6 +522,21 @@ function createMysqlStore() {
         await conn.query('DELETE FROM site_image_overrides');
         for (const io of n.imageOverrides) {
           await conn.query('INSERT INTO site_image_overrides (override_key, value) VALUES (?, ?)', [io.override_key, io.value]);
+        }
+        await conn.query('DELETE FROM site_hero_ad_slides');
+        await conn.query('DELETE FROM site_hero_ads');
+        await conn.query(
+          `INSERT INTO site_hero_ads (id, enabled, updated_at)
+           VALUES (?, ?, CURRENT_TIMESTAMP)
+           ON DUPLICATE KEY UPDATE enabled=VALUES(enabled), updated_at=CURRENT_TIMESTAMP`,
+          [CONTENT_ID, n.heroAds.enabled]
+        );
+        for (const sl of n.heroAds.slides) {
+          await conn.query(
+            `INSERT INTO site_hero_ad_slides (id, title, description, image_url, video_url, video_type, button_text, button_url, font_family, font_size, text_color, bg_color, sort_order, enabled, slide_json)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [sl.id, sl.title, sl.description, sl.image_url, sl.video_url, sl.video_type, sl.button_text, sl.button_url, sl.font_family, sl.font_size, sl.text_color, sl.bg_color, sl.sort_order, sl.enabled, sl.slide_json]
+          );
         }
         await conn.commit();
       } catch (err) {

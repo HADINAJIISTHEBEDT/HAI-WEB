@@ -1870,6 +1870,154 @@
 
     setThemeColor(data.primaryColor);
 
+    var heroAdsSection = document.querySelector("[data-hero-ads]");
+    if (heroAdsSection) {
+      if (heroAdsSection._heroAdsTimer) {
+        window.clearInterval(heroAdsSection._heroAdsTimer);
+        heroAdsSection._heroAdsTimer = null;
+      }
+      var heroAdsData = data.heroAds || { enabled: false, slides: [] };
+      var allSlides = Array.isArray(heroAdsData.slides) ? heroAdsData.slides : [];
+      var visibleSlides = allSlides.filter(function (slide) {
+        return slide.enabled !== false;
+      });
+      var showHeroAds =
+        (heroAdsData.enabled && visibleSlides.length > 0) ||
+        (isAdminPreview && allSlides.length > 0);
+      if (!showHeroAds) {
+        heroAdsSection.style.display = "none";
+      } else {
+        heroAdsSection.style.display = "block";
+        var slider = document.querySelector("[data-hero-ads-slider]");
+        if (slider) {
+          slider.innerHTML = "";
+          slider.style.transform = "";
+          function escText(value) {
+            return String(value == null ? "" : value)
+              .replace(/&/g, "&amp;")
+              .replace(/</g, "&lt;")
+              .replace(/>/g, "&gt;");
+          }
+          function escAttr(value) {
+            return escText(value).replace(/"/g, "&quot;");
+          }
+          var slideEls = [];
+          allSlides.forEach(function (slide, idx) {
+            if (slide.enabled === false) return;
+            var item = document.createElement("div");
+            item.className = "hero-ad-slide";
+            item.style.fontFamily = slide.fontFamily || "system-ui";
+            item.style.color = slide.textColor || "#ffffff";
+            item.style.backgroundColor = slide.bgColor || "rgba(0, 0, 0, 0.5)";
+            item.style.fontSize = slide.fontSize || "1.15rem";
+            var inner = "";
+            if (slide.imageUrl) {
+              inner +=
+                '<img src="' + escAttr(slide.imageUrl) + '" class="hero-ad-image" alt="' +
+                escAttr(slide.title || "") + '" loading="lazy" decoding="async"' +
+                (isAdminPreview ? ' data-edit-hero-ad-image="' + idx + '"' : "") + ">";
+            }
+            if (slide.videoUrl) {
+              inner += '<div class="hero-ad-video-wrap">';
+              if (slide.videoType === "youtube") {
+                var ytId = slide.videoUrl.match(/(?:youtube\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+                if (ytId) {
+                  inner += '<iframe class="hero-ad-video" src="https://www.youtube.com/embed/' + ytId[1] + '?rel=0" allowfullscreen></iframe>';
+                } else {
+                  inner += '<iframe class="hero-ad-video" src="' + escAttr(slide.videoUrl) + '" allowfullscreen></iframe>';
+                }
+              } else if (slide.videoType === "vimeo") {
+                inner += '<iframe class="hero-ad-video" src="https://player.vimeo.com/video/' + escAttr(slide.videoUrl.replace(/^.*(?:vimeo\.com\/|\/v\/)/, "")) + '" allowfullscreen></iframe>';
+              } else {
+                inner += '<video class="hero-ad-video" controls poster="' + escAttr(slide.imageUrl || "") + '"><source src="' + escAttr(slide.videoUrl) + '" type="video/mp4">Your browser does not support the video tag.</video>';
+              }
+              inner += "</div>";
+            }
+            if (slide.title || slide.description || slide.buttonText) {
+              inner += '<div class="hero-ad-content">';
+              if (slide.title) {
+                inner += '<h2 class="hero-ad-title"' + (isAdminPreview ? ' data-inline-edit="ha-title" data-item-index="' + idx + '"' : "") + ">" + escText(slide.title) + "</h2>";
+              }
+              if (slide.description) {
+                inner += '<p class="hero-ad-desc"' + (isAdminPreview ? ' data-inline-edit="ha-desc" data-item-index="' + idx + '"' : "") + ">" + escText(slide.description) + "</p>";
+              }
+              if (slide.buttonText && slide.buttonUrl) {
+                inner += '<a href="' + escAttr(slide.buttonUrl) + '" class="hero-ad-btn btn-primary"' + (isAdminPreview ? ' data-inline-edit="ha-btn-text" data-item-index="' + idx + '"' : "") + ">" + escText(slide.buttonText) + "</a>";
+              }
+              inner += "</div>";
+            }
+            item.innerHTML = inner;
+            slider.appendChild(item);
+            slideEls.push(item);
+          });
+
+          if (isAdminPreview && !heroAdsData.enabled) {
+            var note = document.createElement("div");
+            note.className = "hero-ads-admin-note";
+            note.textContent = "Hero Ads are hidden from visitors. Enable them in Settings (gear icon).";
+            heroAdsSection.appendChild(note);
+          }
+
+          if (!isAdminPreview && slideEls.length > 1) {
+            var current = 0;
+            var prevBtn = document.createElement("button");
+            prevBtn.type = "button";
+            prevBtn.className = "hero-ad-nav hero-ad-prev";
+            prevBtn.setAttribute("aria-label", "Previous slide");
+            prevBtn.textContent = "‹";
+            var nextBtn = document.createElement("button");
+            nextBtn.type = "button";
+            nextBtn.className = "hero-ad-nav hero-ad-next";
+            nextBtn.setAttribute("aria-label", "Next slide");
+            nextBtn.textContent = "›";
+            var dots = document.createElement("div");
+            dots.className = "hero-ad-dots";
+            slideEls.forEach(function (_slideEl, dotIndex) {
+              var dot = document.createElement("button");
+              dot.type = "button";
+              dot.className = "hero-ad-dot" + (dotIndex === 0 ? " active" : "");
+              dot.setAttribute("aria-label", "Go to slide " + (dotIndex + 1));
+              dot.addEventListener("click", function () {
+                goTo(dotIndex);
+                restartAuto();
+              });
+              dots.appendChild(dot);
+            });
+            heroAdsSection.appendChild(prevBtn);
+            heroAdsSection.appendChild(nextBtn);
+            heroAdsSection.appendChild(dots);
+
+            function goTo(index) {
+              current = (index + slideEls.length) % slideEls.length;
+              slider.style.transform = "translateX(-" + current * 100 + "%)";
+              var dotEls = dots.querySelectorAll(".hero-ad-dot");
+              dotEls.forEach(function (dotEl, dotIndex) {
+                dotEl.classList.toggle("active", dotIndex === current);
+              });
+            }
+            function restartAuto() {
+              if (heroAdsSection._heroAdsTimer) {
+                window.clearInterval(heroAdsSection._heroAdsTimer);
+              }
+              heroAdsSection._heroAdsTimer = window.setInterval(function () {
+                goTo(current + 1);
+              }, 5000);
+            }
+            prevBtn.addEventListener("click", function () {
+              goTo(current - 1);
+              restartAuto();
+            });
+            nextBtn.addEventListener("click", function () {
+              goTo(current + 1);
+              restartAuto();
+            });
+            goTo(0);
+            restartAuto();
+          }
+        }
+      }
+    }
+
     var nav = document.querySelector("[data-nav]");
     var sectionsRoot = document.querySelector("[data-sections]");
     if (!nav || !sectionsRoot) return;
