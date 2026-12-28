@@ -70,7 +70,7 @@
     "placeholder": "your@email.com"
   },
   "heroAds": {
-    "enabled": false,
+    "enabled": true,
     "slides": [
       {
         "id": "ha1",
