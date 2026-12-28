@@ -45,6 +45,7 @@
           title: "AI Solutions",
           description: "Transform your business with intelligent automation.",
           imageUrl: "./assets/image-kit/ai-solutions.svg",
+          images: ["./assets/image-kit/ai-solutions.svg", "./assets/image-kit/stay-updated.svg"],
           videoUrl: "",
           videoType: "youtube",
           buttonText: "Learn More",
@@ -61,6 +62,7 @@
           title: "Built to Scale",
           description: "Cloud-ready software that grows with your business.",
           imageUrl: "./assets/image-kit/main-visual.svg",
+          images: ["./assets/image-kit/main-visual.svg", "./assets/image-kit/cloud-built-to-scale.svg"],
           videoUrl: "",
           videoType: "youtube",
           buttonText: "Start Your Project",
@@ -701,11 +703,22 @@
   }
 
   function mergeHeroAdSlide(item) {
+    var images = [];
+    if (item && Array.isArray(item.images)) {
+      images = item.images
+        .filter(function (value) { return value !== null && value !== undefined && String(value).trim(); })
+        .map(function (value) { return String(value).trim(); });
+    }
+    var primaryImage = (item && item.imageUrl) || images[0] || "";
+    if (primaryImage && images.indexOf(primaryImage) < 0) {
+      images.unshift(primaryImage);
+    }
     return {
       id: (item && item.id) || createId("ha"),
       title: (item && item.title) || "Hero Slide",
       description: (item && item.description) || "",
-      imageUrl: (item && item.imageUrl) || "",
+      imageUrl: primaryImage,
+      images: images,
       videoUrl: (item && item.videoUrl) || "",
       videoType: (item && item.videoType) || "youtube",
       buttonText: (item && item.buttonText) || "Learn More",
@@ -763,6 +776,12 @@
       next.heroAds.slides = next.heroAds.slides.map(function (slide) {
         slide.imageUrl = publicAssetUrl(slide.imageUrl);
         slide.videoUrl = publicAssetUrl(slide.videoUrl);
+        if (Array.isArray(slide.images)) {
+          slide.images = slide.images
+            .map(function (value) { return publicAssetUrl(value); })
+            .filter(function (value) { return !!value; });
+          if (slide.images.length && !slide.imageUrl) slide.imageUrl = slide.images[0];
+        }
         return slide;
       });
     }

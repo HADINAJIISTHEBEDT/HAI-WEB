@@ -217,7 +217,7 @@
         push("hero ad added " + name);
         return;
       }
-      ["title", "description", "imageUrl", "videoUrl", "videoType", "buttonText", "buttonUrl", "fontFamily", "fontSize", "textColor", "bgColor"].forEach(function (key) {
+      ["title", "description", "imageUrl", "images", "videoUrl", "videoType", "buttonText", "buttonUrl", "fontFamily", "fontSize", "textColor", "bgColor"].forEach(function (key) {
         fieldDiff(old, slide, key, "hero ad " + name + " " + key);
       });
       if (!!old.enabled !== !!slide.enabled) {

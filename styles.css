@@ -3817,3 +3817,39 @@ body.hero-ad-open { overflow: hidden; }
 }
 .settings-group > summary:hover { color: #fff; }
 .settings-group > *:not(summary) { margin-top: 0.4rem; }
+.hero-ad-gallery {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.hero-ad-gallery .hero-ad-main-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.hero-ad-thumbs {
+  position: absolute;
+  right: 12px;
+  bottom: 52px;
+  z-index: 3;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 72%;
+}
+.hero-ad-photo-thumb {
+  width: 58px;
+  height: 42px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+  background: #0a1220;
+  padding: 0;
+}
+.hero-ad-photo-thumb.active {
+  border-color: #fff;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.85);
+}

@@ -100,7 +100,7 @@ function normalizedRows(data){
         id: textVal(s.id || ('hero_ad_' + (idx + 1))),
         title: textVal(s.title || ''),
         description: textVal(s.description || ''),
-        image_url: s.imageUrl || null,
+        image_url: (Array.isArray(s.images) && s.images[0]) || s.imageUrl || null,
         video_url: s.videoUrl || null,
         video_type: textVal(s.videoType || 'youtube'),
         button_text: textVal(s.buttonText || ''),

@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var BUILD = "2026-12-28.8";
+  var BUILD = "2026-12-28.9";
   try {
     console.log("HAI admin build " + BUILD);
   } catch (error) {}
@@ -293,6 +293,7 @@
       title: "New Ad",
       description: "",
       imageUrl: dataUrl,
+      images: [dataUrl],
       videoUrl: "",
       videoType: "youtube",
       buttonText: "Learn More",
@@ -1347,6 +1348,7 @@
         title: "",
         description: "",
         imageUrl: "",
+        images: [],
         videoUrl: "",
         videoType: "youtube",
         buttonText: "Learn More",
@@ -1372,7 +1374,7 @@
       "</div>" +
       '<div class="field"><label>Slide Title</label><input id="ha-title" /></div>' +
       '<div class="field"><label>Description</label><textarea id="ha-desc"></textarea></div>' +
-      '<div class="field"><label>Image URL</label><input id="ha-img" /></div>' +
+      '<div class="field"><label>Photos (one URL per line)</label><textarea id="ha-images" rows="3"></textarea></div>' +
       '<div class="mini-actions" style="margin-bottom:0.6rem">' +
       '<button type="button" class="btn-soft" id="ha-upload-img">Upload Photo</button>' +
       "</div>" +
@@ -1398,7 +1400,9 @@
     modal.querySelector("#ha-enabled").checked = slide.enabled !== false;
     modal.querySelector("#ha-title").value = slide.title || "";
     modal.querySelector("#ha-desc").value = slide.description || "";
-    modal.querySelector("#ha-img").value = slide.imageUrl || "";
+    var haImagesInit =
+      slide.images && slide.images.length ? slide.images : slide.imageUrl ? [slide.imageUrl] : [];
+    modal.querySelector("#ha-images").value = haImagesInit.join("\n");
     modal.querySelector("#ha-video").value = slide.videoUrl || "";
     modal.querySelector("#ha-video-type").value = slide.videoType || "youtube";
     modal.querySelector("#ha-btn-text").value = slide.buttonText || "";
@@ -1410,8 +1414,10 @@
 
     modal.querySelector("#ha-upload-img").addEventListener("click", function () {
       pickAdPhotoFile(function (dataUrl) {
-        modal.querySelector("#ha-img").value = dataUrl;
-        toast("Photo loaded.");
+        var box = modal.querySelector("#ha-images");
+        var current = (box.value || "").trim();
+        box.value = current ? current + "\n" + dataUrl : dataUrl;
+        toast("Photo added.");
       });
     });
 
@@ -1425,7 +1431,13 @@
       slide.enabled = modal.querySelector("#ha-enabled").checked;
       slide.title = modal.querySelector("#ha-title").value.trim() || "Hero Slide";
       slide.description = modal.querySelector("#ha-desc").value.trim();
-      slide.imageUrl = modal.querySelector("#ha-img").value.trim();
+      var haLines = modal
+        .querySelector("#ha-images")
+        .value.split("\n")
+        .map(function (value) { return value.trim(); })
+        .filter(Boolean);
+      slide.images = haLines;
+      slide.imageUrl = haLines[0] || "";
       slide.videoUrl = modal.querySelector("#ha-video").value.trim();
       slide.videoType = modal.querySelector("#ha-video-type").value;
       slide.buttonText = modal.querySelector("#ha-btn-text").value.trim() || "Learn More";

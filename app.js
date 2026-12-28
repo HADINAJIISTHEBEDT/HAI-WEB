@@ -1885,8 +1885,7 @@
         return slide.enabled !== false;
       });
       var showHeroAds =
-        (heroAdsData.enabled && visibleSlides.length > 0) ||
-        (isAdminPreview && allSlides.length > 0);
+        visibleSlides.length > 0 || (isAdminPreview && allSlides.length > 0);
       if (!showHeroAds) {
         heroAdsSection.style.display = "none";
       } else {
@@ -1913,8 +1912,27 @@
             item.style.color = slide.textColor || "#ffffff";
             item.style.backgroundColor = slide.bgColor || "rgba(0, 0, 0, 0.5)";
             item.style.fontSize = slide.fontSize || "1.15rem";
+            var slidePhotos = [];
+            if (Array.isArray(slide.images)) {
+              slidePhotos = slide.images.filter(function (value) { return !!value; });
+            }
+            if (!slidePhotos.length && slide.imageUrl) slidePhotos = [slide.imageUrl];
             var inner = "";
-            if (slide.imageUrl) {
+            if (!slide.videoUrl && slidePhotos.length > 1) {
+              inner += '<div class="hero-ad-gallery">';
+              inner +=
+                '<img src="' + escAttr(slidePhotos[0]) + '" class="hero-ad-main-img hero-ad-image" alt="' +
+                escAttr(slide.title || "") + '" loading="lazy" decoding="async"' +
+                (isAdminPreview ? ' data-edit-hero-ad-image="' + idx + '"' : "") + ">";
+              inner += '<div class="hero-ad-thumbs">';
+              slidePhotos.forEach(function (photo, photoIndex) {
+                inner +=
+                  '<img class="hero-ad-photo-thumb' + (photoIndex === 0 ? " active" : "") +
+                  '" src="' + escAttr(photo) + '" data-full="' + escAttr(photo) +
+                  '" alt="" loading="lazy" decoding="async">';
+              });
+              inner += "</div></div>";
+            } else if (slide.imageUrl) {
               inner +=
                 '<img src="' + escAttr(slide.imageUrl) + '" class="hero-ad-image" alt="' +
                 escAttr(slide.title || "") + '" loading="lazy" decoding="async"' +
@@ -1951,13 +1969,26 @@
             }
             item.innerHTML = inner;
             slider.appendChild(item);
+            if (slidePhotos.length > 1 && !slide.videoUrl) {
+              var mainImgEl = item.querySelector(".hero-ad-main-img");
+              item.querySelectorAll(".hero-ad-photo-thumb").forEach(function (thumb) {
+                thumb.addEventListener("click", function () {
+                  if (mainImgEl) {
+                    mainImgEl.src = thumb.getAttribute("data-full") || thumb.src;
+                  }
+                  item.querySelectorAll(".hero-ad-photo-thumb").forEach(function (other) {
+                    other.classList.toggle("active", other === thumb);
+                  });
+                });
+              });
+            }
             slideEls.push(item);
           });
 
           if (isAdminPreview && !heroAdsData.enabled) {
             var note = document.createElement("div");
             note.className = "hero-ads-admin-note";
-            note.textContent = "Hero Ads are hidden from visitors. Enable them in Settings (gear icon).";
+            note.textContent = "Advertisement popup is OFF. The ad section stays visible on the page. Turn it on in Settings (gear icon).";
             heroAdsSection.appendChild(note);
           }
 
@@ -2018,7 +2049,7 @@
             restartAuto();
           }
         }
-        if (!isAdminPreview && visibleSlides.length > 0) {
+        if (!isAdminPreview && visibleSlides.length > 0 && heroAdsData.enabled) {
           var adModal = document.getElementById("hero-ad-modal");
           var adBody = adModal ? adModal.querySelector(".hero-ad-modal-body") : null;
           if (adModal && adBody) {
@@ -2028,7 +2059,7 @@
             try {
               adSig = JSON.stringify(
                 visibleSlides.map(function (slide) {
-                  return [slide.id, slide.title, slide.imageUrl, slide.videoUrl, slide.buttonText, slide.enabled];
+                  return [slide.id, slide.title, slide.imageUrl, slide.images, slide.videoUrl, slide.buttonText, slide.enabled];
                 })
               );
             } catch (error) {}
@@ -2076,10 +2107,16 @@
               }, 600);
             }
           }
-        } else if (isAdminPreview) {
+        } else {
           var banner = document.querySelector(".image-kit-banner");
           if (banner && banner.parentNode && !banner.parentNode.contains(heroAdsSection)) {
             banner.parentNode.insertBefore(heroAdsSection, banner);
+          }
+          heroAdsSection.style.display = "block";
+          if (!isAdminPreview) {
+            var offModal = document.getElementById("hero-ad-modal");
+            if (offModal) offModal.hidden = true;
+            document.body.classList.remove("hero-ad-open");
           }
         }
       }
