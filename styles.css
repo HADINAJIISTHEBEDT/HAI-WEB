@@ -3827,6 +3827,7 @@ body.hero-ad-open { overflow: hidden; }
   height: 100%;
   object-fit: cover;
   display: block;
+  background: #1e293b;
 }
 .hero-ad-thumbs {
   position: absolute;
