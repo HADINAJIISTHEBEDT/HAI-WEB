@@ -59,6 +59,13 @@
       "href": "#portfolio",
       "style": "soft",
       "i18n": {}
+    },
+    {
+      "id": "cta-bnohkdne",
+      "label": "New Button",
+      "href": "#services",
+      "style": "primary",
+      "i18n": {}
     }
   ],
   "contactBlock": {
@@ -87,17 +94,13 @@
     }
   },
   "heroAds": {
-    "enabled": false,
+    "enabled": true,
     "slides": [
       {
         "id": "ha-demo-1",
         "title": "AI Solutions",
         "description": "Transform your business with intelligent automation.",
         "imageUrl": "./assets/image-kit/ai-solutions.svg",
-        "images": [
-          "./assets/image-kit/ai-solutions.svg",
-          "./assets/image-kit/stay-updated.svg"
-        ],
         "videoUrl": "",
         "videoType": "youtube",
         "buttonText": "Learn More",
@@ -114,10 +117,6 @@
         "title": "Built to Scale",
         "description": "Cloud-ready software that grows with your business.",
         "imageUrl": "./assets/image-kit/main-visual.svg",
-        "images": [
-          "./assets/image-kit/main-visual.svg",
-          "./assets/image-kit/cloud-built-to-scale.svg"
-        ],
         "videoUrl": "",
         "videoType": "youtube",
         "buttonText": "Start Your Project",
@@ -134,7 +133,6 @@
         "title": "Hidden Offer",
         "description": "This one is off.",
         "imageUrl": "",
-        "images": [],
         "videoUrl": "",
         "videoType": "youtube",
         "buttonText": "X",
