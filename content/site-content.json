@@ -9,7 +9,8 @@
     "main/div/section[0]/div[1]/div[0]/strong/span": "AI",
     "label-contact-email": "Email",
     "mobile-menu-label": "Menu",
-    "main/div/section[1]/div[1]/span": "Hero Ads are hidden from visitors. Enable them in Settings (gear icon)."
+    "main/div/section[1]/div[1]/span": "Hero Ads are hidden from visitors. Enable them in Settings (gear icon).",
+    "header/div/a": "Get a Quote"
   },
   "textOverridesByLanguage": {},
   "imageOverrides": {},
@@ -95,7 +96,8 @@
         "description": "Transform your business with intelligent automation.",
         "imageUrl": "./assets/image-kit/ai-solutions.svg",
         "images": [
-          "./assets/image-kit/ai-solutions.svg"
+          "./assets/image-kit/ai-solutions.svg",
+          "./assets/image-kit/stay-updated.svg"
         ],
         "videoUrl": "",
         "videoType": "youtube",
@@ -114,7 +116,8 @@
         "description": "Cloud-ready software that grows with your business.",
         "imageUrl": "./assets/image-kit/main-visual.svg",
         "images": [
-          "./assets/image-kit/main-visual.svg"
+          "./assets/image-kit/main-visual.svg",
+          "./assets/image-kit/cloud-built-to-scale.svg"
         ],
         "videoUrl": "",
         "videoType": "youtube",
@@ -142,7 +145,7 @@
         "textColor": "#ffffff",
         "bgColor": "rgba(0, 0, 0, 0.5)",
         "sortOrder": 2,
-        "enabled": true
+        "enabled": false
       }
     ]
   },
