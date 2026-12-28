@@ -1876,6 +1876,9 @@
         window.clearInterval(heroAdsSection._heroAdsTimer);
         heroAdsSection._heroAdsTimer = null;
       }
+      heroAdsSection
+        .querySelectorAll(".hero-ad-nav, .hero-ad-dots, .hero-ads-admin-note")
+        .forEach(function (el) { el.remove(); });
       var heroAdsData = data.heroAds || { enabled: false, slides: [] };
       var allSlides = Array.isArray(heroAdsData.slides) ? heroAdsData.slides : [];
       var visibleSlides = allSlides.filter(function (slide) {
@@ -2013,6 +2016,52 @@
             });
             goTo(0);
             restartAuto();
+          }
+        }
+        if (!isAdminPreview && visibleSlides.length > 0) {
+          var adModal = document.getElementById("hero-ad-modal");
+          var adBody = adModal ? adModal.querySelector(".hero-ad-modal-body") : null;
+          if (adModal && adBody) {
+            if (!adBody.contains(heroAdsSection)) adBody.appendChild(heroAdsSection);
+            heroAdsSection.style.display = "block";
+            var adSeen = false;
+            try {
+              adSeen = window.sessionStorage.getItem("hai_ad_seen") === "1";
+            } catch (error) {}
+            if (!adModal._wired) {
+              adModal._wired = true;
+              var closeAd = function () {
+                adModal.hidden = true;
+                document.body.classList.remove("hero-ad-open");
+                try {
+                  window.sessionStorage.setItem("hai_ad_seen", "1");
+                } catch (error) {}
+              };
+              adModal.querySelectorAll("[data-ad-close]").forEach(function (el) {
+                el.addEventListener("click", closeAd);
+              });
+              document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape" && !adModal.hidden) closeAd();
+              });
+            }
+            if (adSeen) {
+              adModal.hidden = true;
+              heroAdsSection.style.display = "none";
+              if (heroAdsSection._heroAdsTimer) {
+                window.clearInterval(heroAdsSection._heroAdsTimer);
+                heroAdsSection._heroAdsTimer = null;
+              }
+            } else {
+              window.setTimeout(function () {
+                adModal.hidden = false;
+                document.body.classList.add("hero-ad-open");
+              }, 600);
+            }
+          }
+        } else if (isAdminPreview) {
+          var banner = document.querySelector(".image-kit-banner");
+          if (banner && banner.parentNode && !banner.parentNode.contains(heroAdsSection)) {
+            banner.parentNode.insertBefore(heroAdsSection, banner);
           }
         }
       }
