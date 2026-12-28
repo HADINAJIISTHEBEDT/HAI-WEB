@@ -2188,17 +2188,18 @@
       } catch (error) {}
       var apiHeaders = { Accept: "application/vnd.github.raw" };
       if (ghToken) apiHeaders.Authorization = "Bearer " + ghToken;
-      var sources = [
-        { url: "./content/site-content.json", headers: {} },
-        {
-          url: "https://api.github.com/repos/" + repo + "/contents/content/site-content.json?ref=main",
-          headers: apiHeaders
-        },
-        {
-          url: "https://raw.githubusercontent.com/" + repo + "/main/content/site-content.json",
-          headers: {}
-        }
-      ];
+      var apiSource = {
+        url: "https://api.github.com/repos/" + repo + "/contents/content/site-content.json?ref=main",
+        headers: apiHeaders
+      };
+      var pagesSource = { url: "./content/site-content.json", headers: {} };
+      var rawSource = {
+        url: "https://raw.githubusercontent.com/" + repo + "/main/content/site-content.json",
+        headers: {}
+      };
+      // Signed-in browsers may use the API first (fresh, no deploy lag).
+      // Anonymous visitors use the deployed file first (no API rate limit).
+      var sources = ghToken ? [apiSource, pagesSource, rawSource] : [pagesSource, apiSource, rawSource];
       for (var i = 0; i < sources.length; i += 1) {
         try {
           var url = sources[i].url;

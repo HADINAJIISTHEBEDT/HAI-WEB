@@ -174,7 +174,14 @@ app.put("/api/content", requireAuth, async (req, res) => {
   try {
     const normalized = normalizeSiteData(req.body || {});
     const updatedAt = await store.saveContent(normalized);
-    res.json({ data: normalized, updatedAt });
+    let github = "skipped";
+    try {
+      github = await syncContentToGithub(normalized);
+    } catch (error) {
+      github = "failed";
+      console.warn("GitHub sync after local save failed:", error.message);
+    }
+    res.json({ data: normalized, updatedAt, github });
   } catch (error) {
     res.status(500).json({ error: error.message || "Could not save content." });
   }
@@ -327,6 +334,57 @@ async function syncContentFromGithub() {
   } catch (error) {
     console.warn("GitHub content sync skipped:", error.message);
   }
+}
+
+async function syncContentToGithub(data) {
+  const token = process.env.GITHUB_TOKEN;
+  if (!token) return "skipped";
+  const repo = process.env.GITHUB_REPO || "HADINAJIISTHEBEDT/HAI-WEB";
+  const filePath = "content/site-content.json";
+  const headers = {
+    Accept: "application/vnd.github+json",
+    Authorization: "Bearer " + token,
+    "Content-Type": "application/json"
+  };
+  const payload = JSON.stringify(data, null, 2);
+  if (payload.length > 900000) return "failed";
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      let sha = "";
+      const getRes = await fetch(
+        "https://api.github.com/repos/" + repo + "/contents/" + filePath + "?ref=main&t=" + Date.now(),
+        { headers: headers, cache: "no-store", signal: AbortSignal.timeout(10000) }
+      );
+      if (getRes.ok) {
+        const existing = await getRes.json();
+        sha = existing.sha || "";
+        const currentText = existing.content
+          ? Buffer.from(existing.content.replace(/\n/g, ""), "base64").toString("utf8")
+          : "";
+        if (currentText.trim() === payload.trim()) return "synced";
+      }
+      const body = {
+        message: "Update site content from admin",
+        content: Buffer.from(payload).toString("base64"),
+        branch: "main"
+      };
+      if (sha) body.sha = sha;
+      const putRes = await fetch("https://api.github.com/repos/" + repo + "/contents/" + filePath, {
+        method: "PUT",
+        headers: headers,
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(15000)
+      });
+      if (putRes.ok) return "synced";
+      if (putRes.status !== 409 && putRes.status !== 422) return "failed";
+    } catch (error) {
+      return "failed";
+    }
+    await new Promise(function (resolve) {
+      setTimeout(resolve, 500 * (attempt + 1));
+    });
+  }
+  return "failed";
 }
 
 function ensureWebControl() {

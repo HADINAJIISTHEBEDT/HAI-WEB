@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var BUILD = "2026-12-28.6";
+  var BUILD = "2026-12-28.7";
   try {
     console.log("HAI admin build " + BUILD);
   } catch (error) {}
