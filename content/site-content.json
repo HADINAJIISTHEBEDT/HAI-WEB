@@ -62,8 +62,8 @@
     },
     {
       "id": "cta-bnohkdne",
-      "label": "Get a Quote",
-      "href": "#contact",
+      "label": "New Button",
+      "href": "#services",
       "style": "primary",
       "i18n": {}
     }
