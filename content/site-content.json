@@ -135,7 +135,7 @@
         "textColor": "#ffffff",
         "bgColor": "rgba(0, 0, 0, 0.5)",
         "sortOrder": 2,
-        "enabled": false
+        "enabled": true
       }
     ]
   },
