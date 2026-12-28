@@ -1922,14 +1922,14 @@
               inner += '<div class="hero-ad-gallery">';
               inner +=
                 '<img src="' + escAttr(slidePhotos[0]) + '" class="hero-ad-main-img hero-ad-image" alt="' +
-                escAttr(slide.title || "") + '" loading="lazy" decoding="async"' +
+                escAttr(slide.title || "") + '" loading="lazy" decoding="async" onerror="this.style.display=\'none\'; this.parentNode.style.background=\'#1e293b\'"' +
                 (isAdminPreview ? ' data-edit-hero-ad-image="' + idx + '"' : "") + ">";
               inner += '<div class="hero-ad-thumbs">';
               slidePhotos.forEach(function (photo, photoIndex) {
                 inner +=
                   '<img class="hero-ad-photo-thumb' + (photoIndex === 0 ? " active" : "") +
                   '" src="' + escAttr(photo) + '" data-full="' + escAttr(photo) +
-                  '" alt="" loading="lazy" decoding="async">';
+                  '" alt="" loading="lazy" decoding="async" onerror="this.style.opacity=\'0\'; this.parentNode.style.background=\'#1e293b\'"';
               });
               inner += "</div></div>";
             } else if (slide.imageUrl) {
