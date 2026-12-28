@@ -502,6 +502,99 @@
     });
   })();
 
+  // Automation research defaults: AI category, card buttons, section CTAs.
+  (function () {
+    function sectionById(id) {
+      return DEFAULT_SITE_DATA.sections.find(function (section) { return section.id === id; });
+    }
+    function findItem(section, title) {
+      return section.items.find(function (item) { return item.title === title; });
+    }
+    var services = sectionById("services");
+    if (services) {
+      services.buttons = [
+        { id: "sbtn-automation", label: "Explore Automation", href: "#ai-automation", style: "soft" }
+      ];
+      var ba = findItem(services, "Business Automation");
+      if (ba) ba.description = "Reduce repetitive work: data entry, report generation, notifications and internal approvals.";
+      var agents = findItem(services, "AI Agents");
+      if (agents) agents.description = "AI agents process documents, connect to your business systems and complete tasks with human approval when needed.";
+      var bots = findItem(services, "AI Chatbots");
+      if (bots) bots.description = "Chatbots and virtual assistants that answer customer questions, provide support and help your team find information.";
+      if (!findItem(services, "Sales & Marketing Automation")) {
+        services.items.splice(9, 0, {
+          title: "Sales & Marketing Automation",
+          description: "Collect leads, organize clients, update your CRM and manage follow-up messages automatically.",
+          url: ""
+        });
+      }
+      if (!findItem(services, "Document & Data Automation")) {
+        services.items.splice(12, 0, {
+          title: "Document & Data Automation",
+          description: "Extract information from invoices, summarize documents, organize records and generate reports.",
+          url: ""
+        });
+      }
+      services.items.forEach(function (item) {
+        if (!item.actionType || item.actionType === "none") {
+          item.actionType = "link";
+          item.actionLabel = "Learn More";
+          item.url = "#contact";
+        }
+      });
+    }
+    var about = sectionById("about");
+    if (about) {
+      about.buttons = [
+        { id: "sbtn-about", label: "More About Us", href: "#team", style: "soft" }
+      ];
+    }
+    var portfolio = sectionById("portfolio");
+    if (portfolio) {
+      portfolio.items.forEach(function (item) {
+        if (!item.actionType || item.actionType === "none") {
+          item.actionType = "link";
+          item.actionLabel = "View Case Study";
+          item.url = "#contact";
+        }
+      });
+    }
+    var contact = sectionById("contact");
+    if (contact) {
+      contact.buttons = [
+        { id: "sbtn-consult", label: "Book a Consultation", href: "#contact-form-section", style: "primary" }
+      ];
+    }
+    if (!sectionById("ai-automation")) {
+      DEFAULT_SITE_DATA.sections.push({
+        id: "ai-automation",
+        type: "custom",
+        title: "AI Automation",
+        description: "Automate Your Business with AI. We connect chatbots, agents and integrations to your existing tools so your team spends less time on repetitive work and more time on growth.",
+        enabled: true,
+        items: [
+          { title: "Business Process Automation", description: "Data entry, report generation, notifications and internal approvals \u2014 handled automatically.", url: "#contact", actionType: "link", actionLabel: "Learn More" },
+          { title: "AI Chatbots & Assistants", description: "Answer customer questions, provide support and help employees find information instantly.", url: "#contact", actionType: "link", actionLabel: "Learn More" },
+          { title: "AI Agents", description: "Process documents, interact with your systems and complete tasks with human approval when necessary.", url: "#contact", actionType: "link", actionLabel: "Learn More" },
+          { title: "Sales & Marketing Automation", description: "Collect customer information, organize leads, update CRM systems and manage follow-up messages.", url: "#contact", actionType: "link", actionLabel: "Learn More" },
+          { title: "Document & Data Automation", description: "Extract data from invoices, summarize documents, organize records and generate reports.", url: "#contact", actionType: "link", actionLabel: "Learn More" },
+          { title: "Example Workflow", description: "A customer sends an inquiry, the AI categorizes it, saves the customer in your CRM, prepares a response and notifies the right employee.", url: "#contact", actionType: "link", actionLabel: "Learn More" }
+        ],
+        buttons: [
+          { id: "sbtn-auto-consult", label: "Request an Automation Consultation", href: "#contact-form-section", style: "primary" }
+        ],
+        imageUrl: "",
+        i18n: {}
+      });
+    }
+    var order = ["services", "ai-automation", "about", "solutions", "portfolio", "process", "tech-stack", "faq", "team", "pricing", "links", "contact"];
+    DEFAULT_SITE_DATA.sections.sort(function (a, b) {
+      var ai = order.indexOf(a.id);
+      var bi = order.indexOf(b.id);
+      return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi);
+    });
+  })();
+
   function createId(prefix) {
     return (prefix || "section") + "-" + Math.random().toString(36).slice(2, 10);
   }

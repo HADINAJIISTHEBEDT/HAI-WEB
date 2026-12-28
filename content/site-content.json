@@ -239,101 +239,111 @@
         {
           "title": "Website Development",
           "description": "Fast, responsive business websites that turn visitors into customers.",
-          "url": "",
+          "url": "#contact",
+          "actionType": "link",
+          "actionLabel": "Learn More",
           "videoUrl": "",
           "imageUrl": "",
-          "actionType": "none",
-          "actionLabel": "Open",
           "i18n": {}
         },
         {
           "title": "Web Applications",
           "description": "Dashboards, portals and full-stack web applications built around your workflows.",
-          "url": "",
+          "url": "#contact",
+          "actionType": "link",
+          "actionLabel": "Learn More",
           "videoUrl": "",
           "imageUrl": "",
-          "actionType": "none",
-          "actionLabel": "Open",
           "i18n": {}
         },
         {
           "title": "Mobile Applications",
           "description": "Android and iOS apps with clean design and reliable performance.",
-          "url": "",
+          "url": "#contact",
+          "actionType": "link",
+          "actionLabel": "Learn More",
           "videoUrl": "",
           "imageUrl": "",
-          "actionType": "none",
-          "actionLabel": "Open",
           "i18n": {}
         },
         {
           "title": "Custom Software",
           "description": "Purpose-built software designed around your business processes.",
-          "url": "",
+          "url": "#contact",
+          "actionType": "link",
+          "actionLabel": "Learn More",
           "videoUrl": "",
           "imageUrl": "",
-          "actionType": "none",
-          "actionLabel": "Open",
           "i18n": {}
         },
         {
           "title": "E-commerce",
           "description": "Online stores with product, order and payment management.",
-          "url": "",
+          "url": "#contact",
+          "actionType": "link",
+          "actionLabel": "Learn More",
           "videoUrl": "",
           "imageUrl": "",
-          "actionType": "none",
-          "actionLabel": "Open",
           "i18n": {}
         },
         {
           "title": "AI Integration",
           "description": "Add AI features to your products, support and internal tools.",
-          "url": "",
+          "url": "#contact",
+          "actionType": "link",
+          "actionLabel": "Learn More",
           "videoUrl": "",
           "imageUrl": "",
-          "actionType": "none",
-          "actionLabel": "Open",
           "i18n": {}
         },
         {
           "title": "AI Chatbots",
-          "description": "Smart chatbots for support, sales and customer questions.",
-          "url": "",
+          "description": "Chatbots and virtual assistants that answer customer questions, provide support and help your team find information.",
+          "url": "#contact",
+          "actionType": "link",
+          "actionLabel": "Learn More",
           "videoUrl": "",
           "imageUrl": "",
-          "actionType": "none",
-          "actionLabel": "Open",
           "i18n": {}
         },
         {
           "title": "AI Agents",
-          "description": "AI agents that automate repetitive tasks and workflows.",
-          "url": "",
+          "description": "AI agents process documents, connect to your business systems and complete tasks with human approval when needed.",
+          "url": "#contact",
+          "actionType": "link",
+          "actionLabel": "Learn More",
           "videoUrl": "",
           "imageUrl": "",
-          "actionType": "none",
-          "actionLabel": "Open",
           "i18n": {}
         },
         {
           "title": "Business Automation",
-          "description": "Automate approvals, reports and daily operations to save time.",
-          "url": "",
+          "description": "Reduce repetitive work: data entry, report generation, notifications and internal approvals.",
+          "url": "#contact",
+          "actionType": "link",
+          "actionLabel": "Learn More",
           "videoUrl": "",
           "imageUrl": "",
-          "actionType": "none",
-          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "Sales & Marketing Automation",
+          "description": "Collect leads, organize clients, update your CRM and manage follow-up messages automatically.",
+          "url": "#contact",
+          "actionType": "link",
+          "actionLabel": "Learn More",
+          "videoUrl": "",
+          "imageUrl": "",
           "i18n": {}
         },
         {
           "title": "Data Analysis",
           "description": "Dashboards and reports that turn data into decisions.",
-          "url": "",
+          "url": "#contact",
+          "actionType": "link",
+          "actionLabel": "Learn More",
           "videoUrl": "",
           "imageUrl": "",
-          "actionType": "none",
-          "actionLabel": "Open",
           "i18n": {}
         },
         {
@@ -354,67 +364,165 @@
           "imageUrl": ""
         },
         {
-          "title": "UI/UX Design",
-          "description": "Research-based interfaces that are clear, modern and easy to use.",
-          "url": "",
+          "title": "Document & Data Automation",
+          "description": "Extract information from invoices, summarize documents, organize records and generate reports.",
+          "url": "#contact",
+          "actionType": "link",
+          "actionLabel": "Learn More",
           "videoUrl": "",
           "imageUrl": "",
-          "actionType": "none",
-          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "UI/UX Design",
+          "description": "Research-based interfaces that are clear, modern and easy to use.",
+          "url": "#contact",
+          "actionType": "link",
+          "actionLabel": "Learn More",
+          "videoUrl": "",
+          "imageUrl": "",
           "i18n": {}
         },
         {
           "title": "Cloud Services",
           "description": "Cloud deployment, hosting and scaling for reliable growth.",
-          "url": "",
+          "url": "#contact",
+          "actionType": "link",
+          "actionLabel": "Learn More",
           "videoUrl": "",
           "imageUrl": "",
-          "actionType": "none",
-          "actionLabel": "Open",
           "i18n": {}
         },
         {
           "title": "API Integration",
           "description": "Connect your systems with secure APIs and third-party services.",
-          "url": "",
+          "url": "#contact",
+          "actionType": "link",
+          "actionLabel": "Learn More",
           "videoUrl": "",
           "imageUrl": "",
-          "actionType": "none",
-          "actionLabel": "Open",
           "i18n": {}
         },
         {
           "title": "Software Maintenance",
           "description": "Updates, fixes and improvements so your software stays fast and secure.",
-          "url": "",
+          "url": "#contact",
+          "actionType": "link",
+          "actionLabel": "Learn More",
           "videoUrl": "",
           "imageUrl": "",
-          "actionType": "none",
-          "actionLabel": "Open",
           "i18n": {}
         },
         {
           "title": "Technical Consulting",
           "description": "Architecture and technology advice before you build.",
-          "url": "",
+          "url": "#contact",
+          "actionType": "link",
+          "actionLabel": "Learn More",
           "videoUrl": "",
           "imageUrl": "",
-          "actionType": "none",
-          "actionLabel": "Open",
           "i18n": {}
         },
         {
           "title": "Security Engineering",
           "description": "Secure coding, access controls, and architecture hardening for business-critical apps.",
-          "url": "",
+          "url": "#contact",
+          "actionType": "link",
+          "actionLabel": "Learn More",
           "videoUrl": "",
           "imageUrl": "",
-          "actionType": "none",
-          "actionLabel": "Open",
           "i18n": {}
         }
       ],
-      "buttons": [],
+      "buttons": [
+        {
+          "id": "sbtn-automation",
+          "label": "Explore Automation",
+          "href": "#ai-automation",
+          "style": "soft",
+          "i18n": {}
+        }
+      ],
+      "imageUrl": "",
+      "i18n": {}
+    },
+    {
+      "id": "ai-automation",
+      "type": "custom",
+      "title": "AI Automation",
+      "description": "Automate Your Business with AI. We connect chatbots, agents and integrations to your existing tools so your team spends less time on repetitive work and more time on growth.",
+      "enabled": true,
+      "items": [
+        {
+          "title": "Business Process Automation",
+          "description": "Data entry, report generation, notifications and internal approvals — handled automatically.",
+          "url": "#contact",
+          "actionType": "link",
+          "actionLabel": "Learn More",
+          "videoUrl": "",
+          "imageUrl": "",
+          "i18n": {}
+        },
+        {
+          "title": "AI Chatbots & Assistants",
+          "description": "Answer customer questions, provide support and help employees find information instantly.",
+          "url": "#contact",
+          "actionType": "link",
+          "actionLabel": "Learn More",
+          "videoUrl": "",
+          "imageUrl": "",
+          "i18n": {}
+        },
+        {
+          "title": "AI Agents",
+          "description": "Process documents, interact with your systems and complete tasks with human approval when necessary.",
+          "url": "#contact",
+          "actionType": "link",
+          "actionLabel": "Learn More",
+          "videoUrl": "",
+          "imageUrl": "",
+          "i18n": {}
+        },
+        {
+          "title": "Sales & Marketing Automation",
+          "description": "Collect customer information, organize leads, update CRM systems and manage follow-up messages.",
+          "url": "#contact",
+          "actionType": "link",
+          "actionLabel": "Learn More",
+          "videoUrl": "",
+          "imageUrl": "",
+          "i18n": {}
+        },
+        {
+          "title": "Document & Data Automation",
+          "description": "Extract data from invoices, summarize documents, organize records and generate reports.",
+          "url": "#contact",
+          "actionType": "link",
+          "actionLabel": "Learn More",
+          "videoUrl": "",
+          "imageUrl": "",
+          "i18n": {}
+        },
+        {
+          "title": "Example Workflow",
+          "description": "A customer sends an inquiry, the AI categorizes it, saves the customer in your CRM, prepares a response and notifies the right employee.",
+          "url": "#contact",
+          "actionType": "link",
+          "actionLabel": "Learn More",
+          "videoUrl": "",
+          "imageUrl": "",
+          "i18n": {}
+        }
+      ],
+      "buttons": [
+        {
+          "id": "sbtn-auto-consult",
+          "label": "Request an Automation Consultation",
+          "href": "#contact-form-section",
+          "style": "primary",
+          "i18n": {}
+        }
+      ],
       "imageUrl": "",
       "i18n": {}
     },
@@ -456,7 +564,15 @@
           "i18n": {}
         }
       ],
-      "buttons": [],
+      "buttons": [
+        {
+          "id": "sbtn-about",
+          "label": "More About Us",
+          "href": "#team",
+          "style": "soft",
+          "i18n": {}
+        }
+      ],
       "imageUrl": "",
       "i18n": {}
     },
@@ -552,31 +668,31 @@
         {
           "title": "Enterprise Management Portal",
           "description": "Centralized workflow, approvals, and reporting platform for internal operations.",
-          "url": "#",
+          "url": "#contact",
+          "actionType": "link",
+          "actionLabel": "View Case Study",
           "videoUrl": "",
           "imageUrl": "",
-          "actionType": "none",
-          "actionLabel": "Open",
           "i18n": {}
         },
         {
           "title": "Smart Operations Dashboard",
           "description": "Real-time analytics and performance dashboard for service businesses.",
-          "url": "#",
+          "url": "#contact",
+          "actionType": "link",
+          "actionLabel": "View Case Study",
           "videoUrl": "",
           "imageUrl": "",
-          "actionType": "none",
-          "actionLabel": "Open",
           "i18n": {}
         },
         {
           "title": "Digital Service Platform",
           "description": "Online booking, account management, and communication suite.",
-          "url": "#",
+          "url": "#contact",
+          "actionType": "link",
+          "actionLabel": "View Case Study",
           "videoUrl": "",
           "imageUrl": "",
-          "actionType": "none",
-          "actionLabel": "Open",
           "i18n": {}
         }
       ],
@@ -876,7 +992,15 @@
           "actionStyle": "primary"
         }
       ],
-      "buttons": [],
+      "buttons": [
+        {
+          "id": "sbtn-consult",
+          "label": "Book a Consultation",
+          "href": "#contact-form-section",
+          "style": "primary",
+          "i18n": {}
+        }
+      ],
       "imageUrl": "",
       "i18n": {
         "en": {
