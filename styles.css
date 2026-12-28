@@ -3801,3 +3801,19 @@ h1, h2, h3, .hero-ad-title {
   height: min(480px, 62dvh);
 }
 body.hero-ad-open { overflow: hidden; }
+.settings-group {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.55rem 0.9rem;
+  margin: 0.8rem 0;
+}
+.settings-group > summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 0.35rem 0;
+  color: #cfe0ff;
+  list-style-position: inside;
+}
+.settings-group > summary:hover { color: #fff; }
+.settings-group > *:not(summary) { margin-top: 0.4rem; }

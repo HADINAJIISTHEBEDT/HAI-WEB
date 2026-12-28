@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var BUILD = "2026-12-28.7";
+  var BUILD = "2026-12-28.8";
   try {
     console.log("HAI admin build " + BUILD);
   } catch (error) {}
@@ -39,6 +39,7 @@
     "Main Image": "الصورة الرئيسية",
     "Social Icons": "أيقونات التواصل",
     Save: "حفظ",
+    "Add Photo": "إضافة صورة",
     Lock: "قفل",
     "Click to change logo": "انقر لتغيير الشعار",
     "Click to change main image": "انقر لتغيير الصورة الرئيسية",
@@ -247,6 +248,65 @@
       readFileAsDataUrl(file, callback);
     });
     input.click();
+  }
+
+  // Ad photos are resized/compressed so GitHub saves always succeed.
+  function pickAdPhotoFile(callback) {
+    var input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+    input.addEventListener("change", function () {
+      var file = input.files && input.files[0];
+      if (!file) return;
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var max = 1280;
+          var scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+          var canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+          canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+          var ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(url);
+          callback(canvas.toDataURL("image/jpeg", 0.82));
+        } catch (error) {
+          URL.revokeObjectURL(url);
+          readFileAsDataUrl(file, callback);
+        }
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        readFileAsDataUrl(file, callback);
+      };
+      img.src = url;
+    });
+    input.click();
+  }
+
+  function addPhotoAdSlide(dataUrl) {
+    if (!siteData.heroAds) siteData.heroAds = { enabled: true, slides: [] };
+    if (!siteData.heroAds.slides) siteData.heroAds.slides = [];
+    siteData.heroAds.slides.push({
+      id: dataApi.createId("ha"),
+      title: "New Ad",
+      description: "",
+      imageUrl: dataUrl,
+      videoUrl: "",
+      videoType: "youtube",
+      buttonText: "Learn More",
+      buttonUrl: "#contact",
+      fontFamily: "system-ui",
+      fontSize: "1.15rem",
+      textColor: "#ffffff",
+      bgColor: "rgba(0, 0, 0, 0.5)",
+      sortOrder: siteData.heroAds.slides.length,
+      enabled: true
+    });
+    siteData.heroAds.enabled = true;
+    refresh();
+    toast("Photo ad added. Press Save to publish.");
   }
 
   function addSection() {
@@ -1349,7 +1409,7 @@
     modal.querySelector("#ha-bg-color").value = slide.bgColor || "rgba(0, 0, 0, 0.5)";
 
     modal.querySelector("#ha-upload-img").addEventListener("click", function () {
-      pickImageFile(function (dataUrl) {
+      pickAdPhotoFile(function (dataUrl) {
         modal.querySelector("#ha-img").value = dataUrl;
         toast("Photo loaded.");
       });
@@ -1409,7 +1469,7 @@
       '<div class="field"><label>Primary Color</label><input id="set-color" placeholder="#1e72ff" /></div>' +
       '<div class="field"><label>Default Language</label>' +
       '<select id="set-lang"><option value="en">English</option><option value="ar">Arabic</option></select></div>' +
-      "<h3>Website Server</h3>" +
+      '<details class="settings-group"><summary>Website Server</summary>' +
       '<div class="field"><label>Choose action</label>' +
       '<select id="set-web-action">' +
       '<option value="">Select</option>' +
@@ -1420,13 +1480,15 @@
       '<input id="set-web-command" placeholder="run | stop | restart | status" />' +
       "</div>" +
       '<p class="section-description" id="set-web-status">Choose Run Web or Stop Web, then press Save. You can also type a command above.</p>' +
-      "<h3>Versions</h3>" +
+      "</details>" +
+      '<details class="settings-group"><summary>Versions</summary>' +
       '<div class="mini-actions" style="margin:0.2rem 0 0.5rem">' +
       '<button type="button" class="btn-soft" id="set-versions-clear">Clear list</button>' +
       '<button type="button" class="btn-soft" id="set-versions-show">Show all</button>' +
       "</div>" +
       '<div id="set-versions" class="section-description">Loading versions...</div>' +
-      "<h3>Advertisement</h3>" +
+      "</details>" +
+      '<details class="settings-group" open><summary>Advertisement</summary>' +
       '<div class="field"><label>' +
       '<input type="checkbox" id="set-ha-enabled" /> Activate advertisement popup</label>' +
       ' <span id="set-ha-status" class="section-description"></span></div>' +
@@ -1437,6 +1499,7 @@
       '<div class="field" id="set-ha-slides-wrap">' +
       '<div id="set-ha-slides-list"></div>' +
       "</div>" +
+      "</details>" +
       '<div class="mini-actions">' +
       '<button type="button" class="btn-soft" id="set-logo">Change Logo</button>' +
       '<button type="button" class="btn-soft" id="set-hero">Change Main Image</button>' +
@@ -1476,30 +1539,11 @@
     });
 
     modal.querySelector("#set-ha-add-photo").addEventListener("click", function () {
-      pickImageFile(function (dataUrl) {
-        if (!siteData.heroAds) siteData.heroAds = { enabled: true, slides: [] };
-        if (!siteData.heroAds.slides) siteData.heroAds.slides = [];
-        siteData.heroAds.slides.push({
-          id: dataApi.createId("ha"),
-          title: "New Ad",
-          description: "",
-          imageUrl: dataUrl,
-          videoUrl: "",
-          videoType: "youtube",
-          buttonText: "Learn More",
-          buttonUrl: "#contact",
-          fontFamily: "system-ui",
-          fontSize: "1.15rem",
-          textColor: "#ffffff",
-          bgColor: "rgba(0, 0, 0, 0.5)",
-          sortOrder: siteData.heroAds.slides.length,
-          enabled: true
-        });
+      pickAdPhotoFile(function (dataUrl) {
+        addPhotoAdSlide(dataUrl);
         setHaEnabled.checked = true;
         updateHaStatus();
         renderHaSlides();
-        refresh();
-        toast("Photo ad added. Press Save to publish.");
       });
     });
 
@@ -2041,6 +2085,7 @@
       '<div class="mini-actions admin-live-actions">' +
       '<button type="button" class="btn-soft admin-history-btn" id="admin-undo" title="' + localizeAdminCopy("Undo") + ' (Ctrl+Z)">' + localizeAdminCopy("Undo") + "</button>" +
       '<button type="button" class="btn-soft admin-history-btn" id="admin-redo" title="' + localizeAdminCopy("Redo") + ' (Ctrl+Y)">' + localizeAdminCopy("Redo") + "</button>" +
+      '<button type="button" class="btn-soft" id="admin-add-photo">' + localizeAdminCopy("Add Photo") + "</button>" +
       '<button type="button" class="btn-primary" id="admin-save">' + localizeAdminCopy("Save") + "</button>" +
       '<button type="button" class="btn-soft admin-icon-btn" id="admin-settings" title="' + localizeAdminCopy("Settings") + '" aria-label="' + localizeAdminCopy("Settings") + '">⚙</button>' +
       '<button type="button" class="admin-live-exit" id="admin-lock" title="' + localizeAdminCopy("Lock") + '" aria-label="' + localizeAdminCopy("Lock") + '">×</button>' +
@@ -2059,6 +2104,11 @@
 
     document.querySelector("#admin-undo").addEventListener("click", undoChange);
     document.querySelector("#admin-redo").addEventListener("click", redoChange);
+    document.querySelector("#admin-add-photo").addEventListener("click", function () {
+      pickAdPhotoFile(function (dataUrl) {
+        addPhotoAdSlide(dataUrl);
+      });
+    });
     document.querySelector("#admin-save").addEventListener("click", function () {
       saveSiteData();
       syncToServer();
@@ -2087,7 +2137,7 @@
     if (title) title.textContent = localizeAdminCopy("Admin Edit Mode");
     var toastBox = bar.querySelector("#admin-live-toast");
     if (toastBox) toastBox.textContent = localizeAdminCopy("Click any text to edit. Press Save when done.");
-    [["#admin-undo", "Undo"], ["#admin-redo", "Redo"], ["#admin-save", "Save"], ["#admin-settings", "Settings"]].forEach(function (entry) {
+    [["#admin-undo", "Undo"], ["#admin-redo", "Redo"], ["#admin-add-photo", "Add Photo"], ["#admin-save", "Save"], ["#admin-settings", "Settings"]].forEach(function (entry) {
       var button = bar.querySelector(entry[0]);
       if (!button) return;
       if (entry[0] === "#admin-settings") {

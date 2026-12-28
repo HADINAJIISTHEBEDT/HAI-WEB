@@ -44,7 +44,7 @@
           id: "ha1",
           title: "AI Solutions",
           description: "Transform your business with intelligent automation.",
-          imageUrl: "",
+          imageUrl: "./assets/image-kit/ai-solutions.svg",
           videoUrl: "",
           videoType: "youtube",
           buttonText: "Learn More",
@@ -53,7 +53,24 @@
           fontSize: "1.15rem",
           textColor: "#ffffff",
           bgColor: "rgba(0, 0, 0, 0.5)",
-          sortOrder: 0
+          sortOrder: 0,
+          enabled: true
+        },
+        {
+          id: "ha2",
+          title: "Built to Scale",
+          description: "Cloud-ready software that grows with your business.",
+          imageUrl: "./assets/image-kit/main-visual.svg",
+          videoUrl: "",
+          videoType: "youtube",
+          buttonText: "Start Your Project",
+          buttonUrl: "#contact",
+          fontFamily: "system-ui",
+          fontSize: "1.15rem",
+          textColor: "#ffffff",
+          bgColor: "rgba(10, 20, 40, 0.6)",
+          sortOrder: 1,
+          enabled: true
         }
       ]
     },
