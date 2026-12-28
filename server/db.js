@@ -115,7 +115,20 @@ function normalizedRows(data){
       };
     })
   };
-  return { settings, sections, items, links, translations, overrides, imageOverrides, heroAds };
+  const customButtons = asArray(d.customButtons).map((btn, idx) => {
+    const b = asObj(btn);
+    return {
+      id: textVal(b.id || ('custom_btn_' + (idx + 1))),
+      label: textVal(b.label || 'Button'),
+      href: textVal(b.href || '#contact'),
+      btn_style: textVal(b.style || 'primary'),
+      zone: textVal(b.zone || 'hero'),
+      sort_order: typeof b.sortOrder === 'number' ? b.sortOrder : idx,
+      enabled: b.enabled === false ? 0 : 1,
+      btn_json: JSON.stringify(b)
+    };
+  });
+  return { settings, sections, items, links, translations, overrides, imageOverrides, heroAds, customButtons };
 }
 
 function classifyLinkUrl(url){
@@ -349,6 +362,14 @@ function createPostgresStore(connectionString) {
             [sl.id, sl.title, sl.description, sl.image_url, sl.video_url, sl.video_type, sl.button_text, sl.button_url, sl.font_family, sl.font_size, sl.text_color, sl.bg_color, sl.sort_order, !!sl.enabled, sl.slide_json]
           );
         }
+        await client.query('DELETE FROM site_custom_buttons');
+        for (const cb of n.customButtons) {
+          await client.query(
+            `INSERT INTO site_custom_buttons (id, label, href, btn_style, zone, sort_order, enabled, btn_json)
+             VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+            [cb.id, cb.label, cb.href, cb.btn_style, cb.zone, cb.sort_order, !!cb.enabled, cb.btn_json]
+          );
+        }
         await client.query('COMMIT');
         return new Date(result.rows[0].updated_at).toISOString();
       } catch (err) {
@@ -536,6 +557,14 @@ function createMysqlStore() {
             `INSERT INTO site_hero_ad_slides (id, title, description, image_url, video_url, video_type, button_text, button_url, font_family, font_size, text_color, bg_color, sort_order, enabled, slide_json)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [sl.id, sl.title, sl.description, sl.image_url, sl.video_url, sl.video_type, sl.button_text, sl.button_url, sl.font_family, sl.font_size, sl.text_color, sl.bg_color, sl.sort_order, sl.enabled, sl.slide_json]
+          );
+        }
+        await conn.query('DELETE FROM site_custom_buttons');
+        for (const cb of n.customButtons) {
+          await conn.query(
+            `INSERT INTO site_custom_buttons (id, label, href, btn_style, zone, sort_order, enabled, btn_json)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+            [cb.id, cb.label, cb.href, cb.btn_style, cb.zone, cb.sort_order, cb.enabled, cb.btn_json]
           );
         }
         await conn.commit();

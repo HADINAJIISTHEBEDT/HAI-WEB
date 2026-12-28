@@ -2122,6 +2122,135 @@
       }
     }
 
+    var customButtons = Array.isArray(data.customButtons) ? data.customButtons : [];
+    document.querySelectorAll("[data-custom-buttons-zone]").forEach(function (zoneEl) {
+      var zone = zoneEl.getAttribute("data-custom-buttons-zone");
+      zoneEl.innerHTML = "";
+      var zoneButtons = customButtons
+        .map(function (btn, idx) {
+          return { btn: btn, idx: idx };
+        })
+        .filter(function (entry) {
+          return entry.btn.zone === zone && (isAdminPreview || entry.btn.enabled !== false);
+        })
+        .sort(function (a, b) {
+          return (a.btn.sortOrder || 0) - (b.btn.sortOrder || 0) || a.idx - b.idx;
+        });
+      zoneEl.style.display = zoneButtons.length || isAdminPreview ? "" : "none";
+      zoneButtons.forEach(function (entry) {
+        var btn = entry.btn;
+        var btnIndex = entry.idx;
+        var link = document.createElement("a");
+        link.className =
+          (btn.style === "soft" ? "btn-soft" : "btn-primary") + " custom-btn";
+        link.href = btn.href || "#contact";
+        if (btn.enabled === false) link.classList.add("custom-btn-off");
+        var label = document.createElement("span");
+        label.textContent = btn.label || "Button";
+        if (isAdminPreview) {
+          label.setAttribute("data-inline-edit", "custom-btn-label");
+          label.setAttribute("data-item-index", String(btnIndex));
+        }
+        link.appendChild(label);
+        if (isAdminPreview) {
+          link.classList.add("editable-block");
+          var handle = document.createElement("span");
+          handle.className = "drag-handle custom-btn-handle";
+          handle.textContent = "⋮⋮";
+          handle.title = "Drag to move this button";
+          handle.draggable = true;
+          handle.addEventListener("dragstart", function (event) {
+            event.stopPropagation();
+            try {
+              event.dataTransfer.effectAllowed = "move";
+              event.dataTransfer.setData(
+                "text/plain",
+                JSON.stringify({ itemIndex: btnIndex })
+              );
+            } catch (error) {}
+            link.classList.add("is-dragging");
+          });
+          handle.addEventListener("dragend", function () {
+            link.classList.remove("is-dragging");
+            document
+              .querySelectorAll(".custom-buttons-zone.drop-target")
+              .forEach(function (zoneNode) {
+                zoneNode.classList.remove("drop-target");
+              });
+          });
+          link.insertBefore(handle, link.firstChild);
+          link.appendChild(
+            createHoverToolbar([
+              {
+                label: "Edit",
+                onClick: function () {
+                  sendAdminAction({ action: "edit-custom-btn", itemIndex: btnIndex });
+                }
+              },
+              {
+                label: "Delete",
+                className: "hover-btn-delete",
+                onClick: function () {
+                  if (window.confirm("Delete this button?")) {
+                    sendAdminAction({ action: "delete-custom-btn", itemIndex: btnIndex });
+                  }
+                }
+              }
+            ])
+          );
+          link.addEventListener("click", function (event) {
+            if (event.target.closest(".hover-toolbar, .drag-handle")) return;
+            if (event.target.closest("[contenteditable='true']")) return;
+            event.preventDefault();
+          });
+        }
+        zoneEl.appendChild(link);
+      });
+
+      if (isAdminPreview && !zoneEl._dropWired) {
+        zoneEl._dropWired = true;
+        zoneEl.addEventListener("dragover", function (event) {
+          event.preventDefault();
+          zoneEl.classList.add("drop-target");
+        });
+        zoneEl.addEventListener("dragleave", function () {
+          zoneEl.classList.remove("drop-target");
+        });
+        zoneEl.addEventListener("drop", function (event) {
+          event.preventDefault();
+          zoneEl.classList.remove("drop-target");
+          var raw = "";
+          try {
+            raw = event.dataTransfer.getData("text/plain");
+          } catch (error) {}
+          var parsed = null;
+          try {
+            parsed = JSON.parse(raw);
+          } catch (error) {}
+          if (!parsed || typeof parsed.itemIndex !== "number") return;
+          var buttonsInZone = zoneEl.querySelectorAll(".custom-btn");
+          var toIndex = buttonsInZone.length;
+          for (var i = 0; i < buttonsInZone.length; i += 1) {
+            var rect = buttonsInZone[i].getBoundingClientRect();
+            var before =
+              rect.width >= rect.height
+                ? event.clientX < rect.left + rect.width / 2
+                : event.clientY < rect.top + rect.height / 2;
+            if (before) {
+              toIndex = i;
+              break;
+            }
+          }
+          sendAdminAction({
+            action: "move-custom-btn",
+            itemIndex: parsed.itemIndex,
+            zone: zoneEl.getAttribute("data-custom-buttons-zone"),
+            toIndex: toIndex
+          });
+        });
+      }
+    });
+
     var nav = document.querySelector("[data-nav]");
     var sectionsRoot = document.querySelector("[data-sections]");
     if (!nav || !sectionsRoot) return;

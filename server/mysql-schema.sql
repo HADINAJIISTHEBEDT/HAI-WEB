@@ -152,3 +152,14 @@ CREATE TABLE IF NOT EXISTS site_hero_ad_slides (
   slide_json LONGTEXT NOT NULL,
   INDEX idx_site_hero_ad_slides_sort (sort_order)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS site_custom_buttons (
+  id VARCHAR(255) NOT NULL PRIMARY KEY,
+  label TEXT,
+  href LONGTEXT,
+  btn_style VARCHAR(32) NOT NULL DEFAULT 'primary',
+  zone VARCHAR(32) NOT NULL DEFAULT 'hero',
+  sort_order INT NOT NULL DEFAULT 0,
+  enabled TINYINT(1) NOT NULL DEFAULT 1,
+  btn_json LONGTEXT NOT NULL,
+  INDEX idx_site_custom_buttons_zone (zone, sort_order)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

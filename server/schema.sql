@@ -134,3 +134,13 @@ CREATE TABLE IF NOT EXISTS site_hero_ad_slides (
   enabled BOOLEAN NOT NULL DEFAULT TRUE,
   slide_json TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS site_custom_buttons (
+  id TEXT PRIMARY KEY,
+  label TEXT,
+  href TEXT,
+  btn_style TEXT NOT NULL DEFAULT 'primary',
+  zone TEXT NOT NULL DEFAULT 'hero',
+  sort_order INT NOT NULL DEFAULT 0,
+  enabled BOOLEAN NOT NULL DEFAULT TRUE,
+  btn_json TEXT NOT NULL
+);

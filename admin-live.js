@@ -40,6 +40,7 @@
     "Social Icons": "أيقونات التواصل",
     Save: "حفظ",
     "Add Photo": "إضافة صورة",
+    "Add Btn": "إضافة زر",
     Lock: "قفل",
     "Click to change logo": "انقر لتغيير الشعار",
     "Click to change main image": "انقر لتغيير الصورة الرئيسية",
@@ -716,6 +717,12 @@
       setLocalizedField(siteData.socialLinks[sIdx], "label", value);
       return true;
     }
+    if (type === "custom-btn-label") {
+      var cbIdx = Number(itemIndex);
+      if (!siteData.customButtons || !siteData.customButtons[cbIdx]) return false;
+      siteData.customButtons[cbIdx].label = value;
+      return true;
+    }
     if (type === "ha-title") {
       var idx = Number(itemIndex);
       if (!siteData.heroAds || !siteData.heroAds.slides || !siteData.heroAds.slides[idx]) return false;
@@ -1344,6 +1351,151 @@
     });
   }
 
+  function renderCustomButtonsList(host) {
+    if (!host) return;
+    host.innerHTML = "";
+    var buttons = siteData.customButtons || [];
+    buttons.forEach(function (btn, index) {
+      var row = document.createElement("div");
+      row.className = "version-row";
+      row.style.padding = "0.6rem 0";
+      row.style.borderBottom = "1px solid rgba(169, 185, 212, 0.12)";
+      var info = document.createElement("span");
+      info.textContent = (btn.label || "Button") + " · " + (btn.zone || "hero");
+      info.style.fontWeight = "600";
+      var status = document.createElement("span");
+      status.textContent = btn.enabled === false ? " · Off" : "";
+      status.style.color = "#ff8ea6";
+      info.appendChild(status);
+      var actions = document.createElement("div");
+      actions.style.display = "flex";
+      actions.style.gap = "0.4rem";
+      var editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "btn-soft";
+      editBtn.textContent = "Edit";
+      var delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn-danger";
+      delBtn.textContent = "Del";
+      actions.appendChild(editBtn);
+      actions.appendChild(delBtn);
+      row.appendChild(info);
+      row.appendChild(actions);
+      host.appendChild(row);
+      editBtn.addEventListener("click", function () {
+        openCustomBtnEditor(btn, index);
+      });
+      delBtn.addEventListener("click", function () {
+        if (!window.confirm("Delete this button?")) return;
+        siteData.customButtons.splice(index, 1);
+        renderCustomButtonsList(host);
+        refresh();
+      });
+    });
+  }
+
+  function openCustomBtnEditor(btn, index) {
+    var existing = document.querySelector("#custom-btn-editor");
+    if (existing) existing.remove();
+
+    var isNew = !btn;
+    if (!btn) {
+      btn = {
+        id: dataApi.createId("cbtn"),
+        label: "New Button",
+        href: "#contact",
+        style: "primary",
+        zone: "header",
+        sortOrder: 0,
+        enabled: true
+      };
+    }
+
+    var modal = document.createElement("div");
+    modal.id = "custom-btn-editor";
+    modal.className = "card-link-editor";
+    modal.innerHTML =
+      '<div class="card-link-backdrop"></div>' +
+      '<div class="card-link-panel">' +
+      "<h3>" + (isNew ? "Add Btn" : "Edit Button") + "</h3>" +
+      '<div class="field"><label>Button Text</label><input id="cbtn-label" /></div>' +
+      '<div class="field"><label>Link URL</label><input id="cbtn-href" placeholder="#contact or https://..." /></div>' +
+      '<div class="field"><label>Style</label>' +
+      '<select id="cbtn-style"><option value="primary">Primary</option><option value="soft">Soft</option></select></div>' +
+      '<div class="field"><label>Place</label>' +
+      '<select id="cbtn-zone">' +
+      '<option value="header">Header (top)</option>' +
+      '<option value="hero">Hero section</option>' +
+      '<option value="sidebar">Sidebar menu</option>' +
+      '<option value="footer">Footer</option>' +
+      "</select></div>" +
+      '<div class="field"><label>' +
+      '<input type="checkbox" id="cbtn-enabled" /> Visible</label></div>' +
+      '<div class="mini-actions">' +
+      '<button type="button" class="btn-primary" id="cbtn-save">Save Button</button>' +
+      '<button type="button" class="btn-danger" id="cbtn-delete">Delete</button>' +
+      '<button type="button" class="btn-soft" id="cbtn-cancel">Cancel</button>' +
+      "</div></div>";
+    document.body.appendChild(modal);
+
+    modal.querySelector("#cbtn-label").value = btn.label || "";
+    modal.querySelector("#cbtn-href").value = btn.href || "#contact";
+    modal.querySelector("#cbtn-style").value = btn.style === "soft" ? "soft" : "primary";
+    modal.querySelector("#cbtn-zone").value = btn.zone || "hero";
+    modal.querySelector("#cbtn-enabled").checked = btn.enabled !== false;
+    if (isNew) modal.querySelector("#cbtn-delete").style.display = "none";
+
+    modal.querySelector(".card-link-backdrop").addEventListener("click", function () {
+      modal.remove();
+    });
+    modal.querySelector("#cbtn-cancel").addEventListener("click", function () {
+      modal.remove();
+    });
+    modal.querySelector("#cbtn-delete").addEventListener("click", function () {
+      if (!window.confirm("Delete this button?")) return;
+      if (index !== null && index !== undefined && siteData.customButtons) {
+        siteData.customButtons.splice(index, 1);
+      }
+      var host = document.querySelector("#set-custom-buttons-list");
+      if (host) renderCustomButtonsList(host);
+      refresh();
+      modal.remove();
+      toast("Button deleted.");
+    });
+    modal.querySelector("#cbtn-save").addEventListener("click", function () {
+      btn.label = modal.querySelector("#cbtn-label").value.trim() || "Button";
+      btn.href = modal.querySelector("#cbtn-href").value.trim() || "#contact";
+      btn.style = modal.querySelector("#cbtn-style").value;
+      var newZone = modal.querySelector("#cbtn-zone").value;
+      btn.enabled = modal.querySelector("#cbtn-enabled").checked;
+      btn.id = btn.id || dataApi.createId("cbtn");
+      if (!Array.isArray(siteData.customButtons)) siteData.customButtons = [];
+      if (isNew) {
+        btn.zone = newZone;
+        btn.sortOrder = siteData.customButtons.filter(function (b) {
+          return b.zone === newZone;
+        }).length;
+        siteData.customButtons.push(btn);
+      } else {
+        if (newZone !== btn.zone) {
+          btn.zone = newZone;
+          btn.sortOrder = siteData.customButtons.filter(function (b) {
+            return b.zone === newZone && b !== btn;
+          }).length;
+        }
+        if (index !== null && index !== undefined) {
+          siteData.customButtons[index] = btn;
+        }
+      }
+      var host = document.querySelector("#set-custom-buttons-list");
+      if (host) renderCustomButtonsList(host);
+      refresh();
+      modal.remove();
+      toast("Button saved.");
+    });
+  }
+
   function openHaSlideEditor(slide, index) {
     var existing = document.querySelector("#ha-slide-editor");
     if (existing) existing.remove();
@@ -1541,6 +1693,13 @@
       '<div id="set-ha-slides-list"></div>' +
       "</div>" +
       "</details>" +
+      '<details class="settings-group"><summary>Buttons</summary>' +
+      '<p class="section-description">Add a button anywhere: header, hero, sidebar menu or footer. Drag it on the page to move it.</p>' +
+      '<div class="mini-actions" style="margin:0.4rem 0">' +
+      '<button type="button" class="btn-soft" id="set-add-btn">Add Btn</button>' +
+      "</div>" +
+      '<div id="set-custom-buttons-list"></div>' +
+      "</details>" +
       '<div class="mini-actions">' +
       '<button type="button" class="btn-soft" id="set-logo">Change Logo</button>' +
       '<button type="button" class="btn-soft" id="set-hero">Change Main Image</button>' +
@@ -1577,6 +1736,12 @@
 
     modal.querySelector("#set-ha-add-slide").addEventListener("click", function () {
       openHaSlideEditor(null, null);
+    });
+
+    renderCustomButtonsList(modal.querySelector("#set-custom-buttons-list"));
+
+    modal.querySelector("#set-add-btn").addEventListener("click", function () {
+      openCustomBtnEditor(null, null);
     });
 
     modal.querySelector("#set-ha-add-photo").addEventListener("click", function () {
@@ -2389,6 +2554,40 @@
         if (!window.confirm("Hide/delete newsletter section?")) return;
         siteData.newsletterBlock = siteData.newsletterBlock || {};
         siteData.newsletterBlock.enabled = false;
+        refresh();
+      }
+      if (payload.action === "edit-custom-btn") {
+        var editBtnItem = siteData.customButtons && siteData.customButtons[Number(payload.itemIndex)];
+        if (editBtnItem) openCustomBtnEditor(editBtnItem, Number(payload.itemIndex));
+      }
+      if (payload.action === "delete-custom-btn") {
+        var delIdx = Number(payload.itemIndex);
+        if (siteData.customButtons && siteData.customButtons[delIdx]) {
+          siteData.customButtons.splice(delIdx, 1);
+          refresh();
+        }
+      }
+      if (payload.action === "move-custom-btn") {
+        var moveIdx = Number(payload.itemIndex);
+        if (!siteData.customButtons || !siteData.customButtons[moveIdx]) return;
+        var movingBtn = siteData.customButtons[moveIdx];
+        var targetZone = payload.zone || movingBtn.zone;
+        var toIndex = Number(payload.toIndex);
+        siteData.customButtons.splice(moveIdx, 1);
+        movingBtn.zone = targetZone;
+        var zoneList = siteData.customButtons.filter(function (b) {
+          return b.zone === targetZone;
+        });
+        if (Number.isNaN(toIndex) || toIndex < 0 || toIndex > zoneList.length) {
+          toIndex = zoneList.length;
+        }
+        zoneList.splice(toIndex, 0, movingBtn);
+        zoneList.forEach(function (b, i) {
+          b.sortOrder = i;
+        });
+        siteData.customButtons.push(movingBtn);
+        var settingsHost = document.querySelector("#set-custom-buttons-list");
+        if (settingsHost) renderCustomButtonsList(settingsHost);
         refresh();
       }
     }

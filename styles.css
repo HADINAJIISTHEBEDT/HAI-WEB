@@ -3868,3 +3868,58 @@ body.hero-ad-open { overflow: hidden; }
   border: 1px solid var(--line);
   background: #0a1220;
 }
+/* Custom buttons (admin-added, draggable between zones) */
+.custom-buttons-zone {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.custom-buttons-zone[data-custom-buttons-zone="header"] {
+  margin-left: auto;
+}
+.custom-buttons-sidebar {
+  flex-direction: column;
+  align-items: stretch;
+  margin-top: 0.6rem;
+}
+.custom-buttons-hero {
+  margin-top: 0.9rem;
+}
+.custom-buttons-footer {
+  padding: 0 0 1.1rem;
+}
+.custom-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 40px;
+  padding: 0.55rem 1.1rem;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.custom-btn-off { opacity: 0.45; }
+.custom-buttons-zone.drop-target {
+  outline: 2px dashed #2563eb;
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+body.admin-inline-mode .custom-buttons-zone:empty {
+  min-height: 44px;
+  border: 1px dashed rgba(142, 178, 255, 0.35);
+  border-radius: 10px;
+}
+body.admin-inline-mode .custom-buttons-zone:empty::after {
+  content: "Drop buttons here";
+  align-self: center;
+  margin: 0 auto;
+  font-size: 0.72rem;
+  color: #8fb2e8;
+}
+.custom-btn.is-dragging { opacity: 0.5; }
+.custom-btn-handle { cursor: grab; }

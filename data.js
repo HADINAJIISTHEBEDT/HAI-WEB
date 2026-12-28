@@ -76,6 +76,7 @@
         }
       ]
     },
+    customButtons: [],
     footerLinks: [
       { id: "f1", label: "About Us", href: "#about" },
       { id: "f2", label: "Services", href: "#services" },
@@ -687,6 +688,24 @@
     };
   }
 
+  function mergeCustomButtons(data) {
+    return Array.isArray(data) ? data.map(mergeCustomButton) : [];
+  }
+
+  function mergeCustomButton(item) {
+    var zones = ["header", "hero", "sidebar", "footer"];
+    var zone = item && item.zone ? String(item.zone) : "hero";
+    return {
+      id: (item && item.id) || createId("cbtn"),
+      label: (item && item.label) || "Button",
+      href: (item && item.href) || "#contact",
+      style: item && item.style === "soft" ? "soft" : "primary",
+      zone: zones.indexOf(zone) >= 0 ? zone : "hero",
+      sortOrder: item && typeof item.sortOrder === "number" ? item.sortOrder : 0,
+      enabled: item && item.enabled !== false
+    };
+  }
+
   function mergeHeroAds(data) {
     var ha = {
       enabled: false,
@@ -772,6 +791,13 @@
     var next = data || {};
     next.logoUrl = publicAssetUrl(next.logoUrl);
     next.heroImageUrl = publicAssetUrl(next.heroImageUrl);
+    if (Array.isArray(next.customButtons)) {
+      next.customButtons = next.customButtons.map(function (btn) {
+        var href = String(btn.href || "#");
+        btn.href = href.indexOf("file:") === 0 ? "#" : href;
+        return btn;
+      });
+    }
     if (next.heroAds && Array.isArray(next.heroAds.slides)) {
       next.heroAds.slides = next.heroAds.slides.map(function (slide) {
         slide.imageUrl = publicAssetUrl(slide.imageUrl);
@@ -936,6 +962,7 @@
     base.contactBlock = Object.assign({}, base.contactBlock, data.contactBlock || {});
     base.newsletterBlock = Object.assign({}, base.newsletterBlock, data.newsletterBlock || {});
     base.heroAds = mergeHeroAds(data.heroAds || base.heroAds);
+    base.customButtons = mergeCustomButtons(data.customButtons || base.customButtons);
 
     return sanitizePublicContent(base);
   }
