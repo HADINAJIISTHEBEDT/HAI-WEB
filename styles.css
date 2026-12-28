@@ -5,7 +5,7 @@
   --text-soft: #bfd1ff;
   --card: #101c32;
   --line: #27395e;
-  --primary: #1e72ff;
+  --primary: #2563eb;
   --shadow: 0 14px 32px rgba(0, 0, 0, 0.25);
 }
 
@@ -15,7 +15,7 @@
 
 body {
   margin: 0;
-  font-family: "Segoe UI", Tahoma, sans-serif;
+  font-family: "Inter", "Segoe UI", Tahoma, sans-serif;
   background: radial-gradient(circle at top, #18305f 0%, var(--bg) 55%);
   color: var(--text);
   min-height: 100vh;
@@ -3709,4 +3709,22 @@ body.brand-intro-active {
     padding: 0.75rem 1.5rem;
     font-size: 0.9rem;
   }
+}
+/* Research UI direction: Space Grotesk headings, header CTA */
+h1, h2, h3, .hero-ad-title {
+  font-family: "Space Grotesk", "Inter", "Segoe UI", sans-serif;
+}
+.header-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0.55rem 1.1rem;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+}
+@media (max-width: 720px) {
+  .header-cta { display: none; }
 }

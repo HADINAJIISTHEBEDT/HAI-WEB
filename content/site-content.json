@@ -1,9 +1,9 @@
 {
   "companyName": "HAI SOFTWARE INTELLIGENCE",
-  "tagline": "Engineering intelligent software, secure systems, and scalable digital products for modern business.",
+  "tagline": "From your first idea to a fully launched digital product, we help turn business challenges into practical software.",
   "logoUrl": "./assets/logo-mark.png",
   "heroImageUrl": "./assets/image-kit/ai-solutions.svg",
-  "primaryColor": "#1e72ff",
+  "primaryColor": "#2563eb",
   "defaultLanguage": "en",
   "textOverrides": {
     "main/div/section[0]/div[1]/div[0]/strong/span": "AI",
@@ -46,15 +46,15 @@
   "heroCtas": [
     {
       "id": "cta1",
-      "label": "Contact Us",
+      "label": "Start Your Project",
       "href": "#contact",
       "style": "primary",
       "i18n": {}
     },
     {
       "id": "cta2",
-      "label": "About Us",
-      "href": "#about",
+      "label": "Explore Our Work",
+      "href": "#portfolio",
       "style": "soft",
       "i18n": {}
     }
@@ -83,6 +83,59 @@
         "buttonText": "Subscribe"
       }
     }
+  },
+  "heroAds": {
+    "enabled": true,
+    "slides": [
+      {
+        "id": "ha-demo-1",
+        "title": "AI Solutions",
+        "description": "Transform your business with intelligent automation.",
+        "imageUrl": "./assets/image-kit/ai-solutions.svg",
+        "videoUrl": "",
+        "videoType": "youtube",
+        "buttonText": "Learn More",
+        "buttonUrl": "#contact",
+        "fontFamily": "system-ui",
+        "fontSize": "1.15rem",
+        "textColor": "#ffffff",
+        "bgColor": "rgba(0, 0, 0, 0.5)",
+        "sortOrder": 0,
+        "enabled": true
+      },
+      {
+        "id": "ha-demo-2",
+        "title": "Watch HAI",
+        "description": "See our AI video generation in action.",
+        "imageUrl": "",
+        "videoUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        "videoType": "youtube",
+        "buttonText": "Contact Us",
+        "buttonUrl": "#contact",
+        "fontFamily": "system-ui",
+        "fontSize": "1.15rem",
+        "textColor": "#ffffff",
+        "bgColor": "rgba(10, 20, 40, 0.6)",
+        "sortOrder": 1,
+        "enabled": true
+      },
+      {
+        "id": "ha-demo-3",
+        "title": "Hidden Offer",
+        "description": "This one is off.",
+        "imageUrl": "",
+        "videoUrl": "",
+        "videoType": "youtube",
+        "buttonText": "X",
+        "buttonUrl": "#",
+        "fontFamily": "system-ui",
+        "fontSize": "1.15rem",
+        "textColor": "#ffffff",
+        "bgColor": "rgba(0, 0, 0, 0.5)",
+        "sortOrder": 2,
+        "enabled": false
+      }
+    ]
   },
   "footerLinks": [
     {
@@ -138,7 +191,7 @@
   "translations": {
     "en": {
       "companyName": "HAI SOFTWARE INTELLIGENCE",
-      "tagline": "Engineering intelligent software, secure systems, and scalable digital products for modern business.",
+      "tagline": "From your first idea to a fully launched digital product, we help turn business challenges into practical software.",
       "badges": [
         "Code",
         "Develop",
@@ -157,7 +210,7 @@
     },
     "ar": {
       "companyName": "هاي ddnjللبرمجيات الذكية",
-      "tagline": "نطوّر برمجيات ذكية وأنظمة آمنة ومنتجات رقمية قابلة للتوسع للشركات الحديثة.",
+      "tagline": "من فكرتك الأولى إلى منتج رقمي متكامل عند الإطلاق، نساعدك على تحويل تحديات عملك إلى برمجيات عملية.",
       "badges": [
         "برمجيات",
         "تطوير",
@@ -176,6 +229,195 @@
     }
   },
   "sections": [
+    {
+      "id": "services",
+      "type": "services",
+      "title": "Our Services",
+      "description": "Website, mobile apps, AI, custom software and automation — complete services from idea to launch.",
+      "enabled": true,
+      "items": [
+        {
+          "title": "Website Development",
+          "description": "Fast, responsive business websites that turn visitors into customers.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "Web Applications",
+          "description": "Dashboards, portals and full-stack web applications built around your workflows.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "Mobile Applications",
+          "description": "Android and iOS apps with clean design and reliable performance.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "Custom Software",
+          "description": "Purpose-built software designed around your business processes.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "E-commerce",
+          "description": "Online stores with product, order and payment management.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "AI Integration",
+          "description": "Add AI features to your products, support and internal tools.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "AI Chatbots",
+          "description": "Smart chatbots for support, sales and customer questions.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "AI Agents",
+          "description": "AI agents that automate repetitive tasks and workflows.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "Business Automation",
+          "description": "Automate approvals, reports and daily operations to save time.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "Data Analysis",
+          "description": "Dashboards and reports that turn data into decisions.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "id": "ai-video-generation-service",
+          "title": "AI Video Generation",
+          "description": "Create polished product promos, social reels, and animated explainers with AI-assisted video production.",
+          "url": "#contact",
+          "actionType": "section",
+          "actionLabel": "Discuss AI video",
+          "i18n": {
+            "ar": {
+              "title": "إنشاء الفيديو بالذكاء الاصطناعي",
+              "description": "أنشئ فيديوهات ترويجية للمنتجات ومقاطع للسوشيال ميديا وشروحات متحركة بمساعدة الذكاء الاصطناعي.",
+              "actionLabel": "ناقش فيديو الذكاء الاصطناعي"
+            }
+          },
+          "videoUrl": "",
+          "imageUrl": ""
+        },
+        {
+          "title": "UI/UX Design",
+          "description": "Research-based interfaces that are clear, modern and easy to use.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "Cloud Services",
+          "description": "Cloud deployment, hosting and scaling for reliable growth.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "API Integration",
+          "description": "Connect your systems with secure APIs and third-party services.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "Software Maintenance",
+          "description": "Updates, fixes and improvements so your software stays fast and secure.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "Technical Consulting",
+          "description": "Architecture and technology advice before you build.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "Security Engineering",
+          "description": "Secure coding, access controls, and architecture hardening for business-critical apps.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        }
+      ],
+      "buttons": [],
+      "imageUrl": "",
+      "i18n": {}
+    },
     {
       "id": "about",
       "type": "about",
@@ -219,104 +461,15 @@
       "i18n": {}
     },
     {
-      "id": "services",
-      "type": "services",
-      "title": "Our Services",
-      "description": "From planning to deployment and growth, we provide complete software services.",
-      "enabled": true,
-      "items": [
-        {
-          "title": "Web Development",
-          "description": "Custom responsive websites, dashboards, portals, and full-stack web applications.",
-          "url": "",
-          "videoUrl": "",
-          "imageUrl": "",
-          "actionType": "none",
-          "actionLabel": "Open",
-          "i18n": {}
-        },
-        {
-          "title": "Custom Software",
-          "description": "Purpose-built applications designed around your workflows, users, and business goals.",
-          "url": "",
-          "videoUrl": "",
-          "imageUrl": "",
-          "actionType": "none",
-          "actionLabel": "Open",
-          "i18n": {}
-        },
-        {
-          "title": "AI Integration",
-          "description": "Integrate machine intelligence into operations, support systems, and business analytics.",
-          "url": "",
-          "videoUrl": "",
-          "imageUrl": "",
-          "actionType": "none",
-          "actionLabel": "Open",
-          "i18n": {}
-        },
-        {
-          "id": "ai-video-generation-service",
-          "title": "AI Video Generation",
-          "description": "Create polished product promos, social reels, and animated explainers with AI-assisted video production.",
-          "url": "#contact",
-          "actionType": "section",
-          "actionLabel": "Discuss AI video",
-          "i18n": {
-            "ar": {
-              "title": "إنشاء الفيديو بالذكاء الاصطناعي",
-              "description": "أنشئ فيديوهات ترويجية للمنتجات ومقاطع للسوشيال ميديا وشروحات متحركة بمساعدة الذكاء الاصطناعي.",
-              "actionLabel": "ناقش فيديو الذكاء الاصطناعي"
-            }
-          },
-          "videoUrl": "",
-          "imageUrl": ""
-        },
-        {
-          "title": "System Optimization",
-          "description": "Performance tuning, scaling architecture, and reliability improvements for existing systems.",
-          "url": "",
-          "videoUrl": "",
-          "imageUrl": "",
-          "actionType": "none",
-          "actionLabel": "Open",
-          "i18n": {}
-        },
-        {
-          "title": "Cloud & DevOps",
-          "description": "Cloud deployment pipelines, monitoring, CI/CD, and infrastructure best practices.",
-          "url": "",
-          "videoUrl": "",
-          "imageUrl": "",
-          "actionType": "none",
-          "actionLabel": "Open",
-          "i18n": {}
-        },
-        {
-          "title": "Security Engineering",
-          "description": "Secure coding, access controls, and architecture hardening for business-critical apps.",
-          "url": "",
-          "videoUrl": "",
-          "imageUrl": "",
-          "actionType": "none",
-          "actionLabel": "Open",
-          "i18n": {}
-        }
-      ],
-      "buttons": [],
-      "imageUrl": "",
-      "i18n": {}
-    },
-    {
       "id": "solutions",
       "type": "custom",
       "title": "Industries & Solutions",
-      "description": "We build tailored software products for different sectors and operating models.",
+      "description": "Software organized by industry, built for how your sector actually works.",
       "enabled": true,
       "items": [
         {
-          "title": "Enterprise Operations",
-          "description": "Internal systems for workflow management, approvals, task automation, and reporting.",
+          "title": "Restaurants & Cafés",
+          "description": "Digital menus, ordering systems, booking and QR menus.",
           "url": "",
           "videoUrl": "",
           "imageUrl": "",
@@ -325,8 +478,8 @@
           "i18n": {}
         },
         {
-          "title": "Education & Training",
-          "description": "Learning portals, progress dashboards, content systems, and communication tools.",
+          "title": "Retail",
+          "description": "E-commerce, inventory and online catalogs.",
           "url": "",
           "videoUrl": "",
           "imageUrl": "",
@@ -335,8 +488,8 @@
           "i18n": {}
         },
         {
-          "title": "E-commerce & Retail",
-          "description": "Smart storefronts, product management systems, and customer engagement features.",
+          "title": "Healthcare",
+          "description": "Appointment systems and patient portals.",
           "url": "",
           "videoUrl": "",
           "imageUrl": "",
@@ -345,8 +498,38 @@
           "i18n": {}
         },
         {
-          "title": "Professional Services",
-          "description": "Service portals, booking systems, service tracking, and digital business workflows.",
+          "title": "Education",
+          "description": "Learning platforms and grade calculators.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "Real Estate",
+          "description": "Property listings and virtual tours.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "Businesses",
+          "description": "CRM, dashboards and AI automation.",
+          "url": "",
+          "videoUrl": "",
+          "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
+          "i18n": {}
+        },
+        {
+          "title": "Startups",
+          "description": "MVP development and SaaS platforms.",
           "url": "",
           "videoUrl": "",
           "imageUrl": "",
@@ -360,40 +543,40 @@
       "i18n": {}
     },
     {
-      "id": "links",
-      "type": "links",
-      "title": "Useful Links",
-      "description": "Official links, resources, and communication channels.",
+      "id": "portfolio",
+      "type": "custom",
+      "title": "Portfolio / Projects",
+      "description": "Selected software projects and business solutions.",
       "enabled": true,
       "items": [
         {
-          "title": "Official Website",
-          "description": "Visit the HAI SOFTWARE INTELLIGENCE website.",
-          "url": "/",
-          "actionType": "link",
-          "actionLabel": "Visit website",
+          "title": "Enterprise Management Portal",
+          "description": "Centralized workflow, approvals, and reporting platform for internal operations.",
+          "url": "#",
           "videoUrl": "",
           "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
           "i18n": {}
         },
         {
-          "title": "Contact Email",
-          "description": "Reach HAI SOFTWARE INTELLIGENCE directly.",
-          "url": "mailto:contact@haisoftware.com",
-          "actionType": "link",
-          "actionLabel": "Email HAI",
+          "title": "Smart Operations Dashboard",
+          "description": "Real-time analytics and performance dashboard for service businesses.",
+          "url": "#",
           "videoUrl": "",
           "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
           "i18n": {}
         },
         {
-          "title": "Schedule a Meeting",
-          "description": "Email our team to arrange a project discovery meeting.",
-          "url": "mailto:business@haisoftware.com?subject=Request%20a%20meeting",
-          "actionType": "link",
-          "actionLabel": "Request a meeting",
+          "title": "Digital Service Platform",
+          "description": "Online booking, account management, and communication suite.",
+          "url": "#",
           "videoUrl": "",
           "imageUrl": "",
+          "actionType": "none",
+          "actionLabel": "Open",
           "i18n": {}
         }
       ],
@@ -580,48 +763,6 @@
       "i18n": {}
     },
     {
-      "id": "portfolio",
-      "type": "custom",
-      "title": "Portfolio / Projects",
-      "description": "Selected software projects and business solutions.",
-      "enabled": true,
-      "items": [
-        {
-          "title": "Enterprise Management Portal",
-          "description": "Centralized workflow, approvals, and reporting platform for internal operations.",
-          "url": "#",
-          "videoUrl": "",
-          "imageUrl": "",
-          "actionType": "none",
-          "actionLabel": "Open",
-          "i18n": {}
-        },
-        {
-          "title": "Smart Operations Dashboard",
-          "description": "Real-time analytics and performance dashboard for service businesses.",
-          "url": "#",
-          "videoUrl": "",
-          "imageUrl": "",
-          "actionType": "none",
-          "actionLabel": "Open",
-          "i18n": {}
-        },
-        {
-          "title": "Digital Service Platform",
-          "description": "Online booking, account management, and communication suite.",
-          "url": "#",
-          "videoUrl": "",
-          "imageUrl": "",
-          "actionType": "none",
-          "actionLabel": "Open",
-          "i18n": {}
-        }
-      ],
-      "buttons": [],
-      "imageUrl": "",
-      "i18n": {}
-    },
-    {
       "id": "pricing",
       "type": "custom",
       "title": "Pricing / Plans",
@@ -656,6 +797,48 @@
           "imageUrl": "",
           "actionType": "none",
           "actionLabel": "Open",
+          "i18n": {}
+        }
+      ],
+      "buttons": [],
+      "imageUrl": "",
+      "i18n": {}
+    },
+    {
+      "id": "links",
+      "type": "links",
+      "title": "Useful Links",
+      "description": "Official links, resources, and communication channels.",
+      "enabled": true,
+      "items": [
+        {
+          "title": "Official Website",
+          "description": "Visit the HAI SOFTWARE INTELLIGENCE website.",
+          "url": "/",
+          "actionType": "link",
+          "actionLabel": "Visit website",
+          "videoUrl": "",
+          "imageUrl": "",
+          "i18n": {}
+        },
+        {
+          "title": "Contact Email",
+          "description": "Reach HAI SOFTWARE INTELLIGENCE directly.",
+          "url": "mailto:contact@haisoftware.com",
+          "actionType": "link",
+          "actionLabel": "Email HAI",
+          "videoUrl": "",
+          "imageUrl": "",
+          "i18n": {}
+        },
+        {
+          "title": "Schedule a Meeting",
+          "description": "Email our team to arrange a project discovery meeting.",
+          "url": "mailto:business@haisoftware.com?subject=Request%20a%20meeting",
+          "actionType": "link",
+          "actionLabel": "Request a meeting",
+          "videoUrl": "",
+          "imageUrl": "",
           "i18n": {}
         }
       ],
@@ -701,58 +884,5 @@
         }
       }
     }
-  ],
-  "heroAds": {
-    "enabled": true,
-    "slides": [
-      {
-        "id": "ha-demo-1",
-        "title": "AI Solutions",
-        "description": "Transform your business with intelligent automation.",
-        "imageUrl": "./assets/image-kit/ai-solutions.svg",
-        "videoUrl": "",
-        "videoType": "youtube",
-        "buttonText": "Learn More",
-        "buttonUrl": "#contact",
-        "fontFamily": "system-ui",
-        "fontSize": "1.15rem",
-        "textColor": "#ffffff",
-        "bgColor": "rgba(0, 0, 0, 0.5)",
-        "sortOrder": 0,
-        "enabled": true
-      },
-      {
-        "id": "ha-demo-2",
-        "title": "Watch HAI",
-        "description": "See our AI video generation in action.",
-        "imageUrl": "",
-        "videoUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-        "videoType": "youtube",
-        "buttonText": "Contact Us",
-        "buttonUrl": "#contact",
-        "fontFamily": "system-ui",
-        "fontSize": "1.15rem",
-        "textColor": "#ffffff",
-        "bgColor": "rgba(10, 20, 40, 0.6)",
-        "sortOrder": 1,
-        "enabled": true
-      },
-      {
-        "id": "ha-demo-3",
-        "title": "Hidden Offer",
-        "description": "This one is off.",
-        "imageUrl": "",
-        "videoUrl": "",
-        "videoType": "youtube",
-        "buttonText": "X",
-        "buttonUrl": "#",
-        "fontFamily": "system-ui",
-        "fontSize": "1.15rem",
-        "textColor": "#ffffff",
-        "bgColor": "rgba(0, 0, 0, 0.5)",
-        "sortOrder": 2,
-        "enabled": false
-      }
-    ]
-  }
+  ]
 }

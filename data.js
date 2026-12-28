@@ -4,10 +4,10 @@
   var DEFAULT_SITE_DATA = {
     companyName: "HAI SOFTWARE INTELLIGENCE",
     tagline:
-      "Engineering intelligent software, secure systems, and scalable digital products for modern businesses.",
+      "From your first idea to a fully launched digital product, we help turn business challenges into practical software.",
     logoUrl: "./assets/logo-mark.png",
     heroImageUrl: "./assets/image-kit/ai-solutions.svg",
-    primaryColor: "#1e72ff",
+    primaryColor: "#2563eb",
     defaultLanguage: "en",
     textOverrides: {},
     textOverridesByLanguage: {},
@@ -21,8 +21,8 @@
       { id: "b6", text: "Grow" }
     ],
     heroCtas: [
-      { id: "cta1", label: "Contact Us", href: "#contact", style: "primary" },
-      { id: "cta2", label: "About Us", href: "#about", style: "soft" }
+      { id: "cta1", label: "Start Your Project", href: "#contact", style: "primary" },
+      { id: "cta2", label: "Explore Our Work", href: "#portfolio", style: "soft" }
     ],
     contactBlock: {
       enabled: true,
@@ -449,6 +449,58 @@
       }
     ]
   };
+
+  // Research-based defaults: services, industries, homepage order.
+  (function () {
+    function sectionById(id) {
+      return DEFAULT_SITE_DATA.sections.find(function (section) { return section.id === id; });
+    }
+    var services = sectionById("services");
+    if (services) {
+      services.description =
+        "Website, mobile apps, AI, custom software and automation \u2014 complete services from idea to launch.";
+      var keepVideo = services.items.find(function (item) { return item.id === "ai-video-generation-service"; });
+      var keepSecurity = services.items.find(function (item) { return item.title === "Security Engineering"; });
+      services.items = [
+        { title: "Website Development", description: "Fast, responsive business websites that turn visitors into customers.", url: "" },
+        { title: "Web Applications", description: "Dashboards, portals and full-stack web applications built around your workflows.", url: "" },
+        { title: "Mobile Applications", description: "Android and iOS apps with clean design and reliable performance.", url: "" },
+        { title: "Custom Software", description: "Purpose-built software designed around your business processes.", url: "" },
+        { title: "E-commerce", description: "Online stores with product, order and payment management.", url: "" },
+        { title: "AI Integration", description: "Add AI features to your products, support and internal tools.", url: "" },
+        { title: "AI Chatbots", description: "Smart chatbots for support, sales and customer questions.", url: "" },
+        { title: "AI Agents", description: "AI agents that automate repetitive tasks and workflows.", url: "" },
+        { title: "Business Automation", description: "Automate approvals, reports and daily operations to save time.", url: "" },
+        { title: "Data Analysis", description: "Dashboards and reports that turn data into decisions.", url: "" },
+        keepVideo || { title: "AI Video Generation", description: "Create polished product promos, social reels, and animated explainers with AI-assisted video production.", url: "#contact", actionType: "section", actionLabel: "Discuss AI video" },
+        { title: "UI/UX Design", description: "Research-based interfaces that are clear, modern and easy to use.", url: "" },
+        { title: "Cloud Services", description: "Cloud deployment, hosting and scaling for reliable growth.", url: "" },
+        { title: "API Integration", description: "Connect your systems with secure APIs and third-party services.", url: "" },
+        { title: "Software Maintenance", description: "Updates, fixes and improvements so your software stays fast and secure.", url: "" },
+        { title: "Technical Consulting", description: "Architecture and technology advice before you build.", url: "" },
+        keepSecurity || { title: "Security Engineering", description: "Secure coding, access controls, and architecture hardening for business-critical apps.", url: "" }
+      ];
+    }
+    var solutions = sectionById("solutions");
+    if (solutions) {
+      solutions.description = "Software organized by industry, built for how your sector actually works.";
+      solutions.items = [
+        { title: "Restaurants & Caf\u00e9s", description: "Digital menus, ordering systems, booking and QR menus.", url: "" },
+        { title: "Retail", description: "E-commerce, inventory and online catalogs.", url: "" },
+        { title: "Healthcare", description: "Appointment systems and patient portals.", url: "" },
+        { title: "Education", description: "Learning platforms and grade calculators.", url: "" },
+        { title: "Real Estate", description: "Property listings and virtual tours.", url: "" },
+        { title: "Businesses", description: "CRM, dashboards and AI automation.", url: "" },
+        { title: "Startups", description: "MVP development and SaaS platforms.", url: "" }
+      ];
+    }
+    var order = ["services", "about", "solutions", "portfolio", "process", "tech-stack", "faq", "team", "pricing", "links", "contact"];
+    DEFAULT_SITE_DATA.sections.sort(function (a, b) {
+      var ai = order.indexOf(a.id);
+      var bi = order.indexOf(b.id);
+      return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi);
+    });
+  })();
 
   function createId(prefix) {
     return (prefix || "section") + "-" + Math.random().toString(36).slice(2, 10);
