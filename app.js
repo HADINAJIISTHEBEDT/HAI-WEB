@@ -2064,6 +2064,23 @@
               );
             } catch (error) {}
             adModal._sig = adSig;
+            // Keyboard navigation between photos within the current slide
+            var currentPhotoIdx = 0;
+            var slideImages = (visibleSlides[0] && visibleSlides[0].images) ? visibleSlides[0].images : [];
+            document.addEventListener("keydown", function (event) {
+              if (event.key === "ArrowRight") {
+                event.preventDefault();
+                currentPhotoIdx = (currentPhotoIdx + 1) % slideImages.length;
+                var mainImg = heroAdsSection.querySelector(".hero-ad-main-img");
+                if (mainImg && slideImages[currentPhotoIdx]) mainImg.src = slideImages[currentPhotoIdx];
+              }
+              if (event.key === "ArrowLeft") {
+                event.preventDefault();
+                currentPhotoIdx = (currentPhotoIdx - 1 + slideImages.length) % slideImages.length;
+                var mainImg = heroAdsSection.querySelector(".hero-ad-main-img");
+                if (mainImg && slideImages[currentPhotoIdx]) mainImg.src = slideImages[currentPhotoIdx];
+              }
+            });
             function restoreHeroAdsInline() {
               var bannerEl = document.querySelector(".image-kit-banner");
               if (bannerEl && bannerEl.parentNode) {
