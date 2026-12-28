@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var BUILD = "2026-12-28.9";
+  var BUILD = "2026-12-28.10";
   try {
     console.log("HAI admin build " + BUILD);
   } catch (error) {}
@@ -1309,6 +1309,13 @@
       status.textContent = slide.enabled === false ? " · Off" : "";
       status.style.color = "#ff8ea6";
       info.appendChild(status);
+      var photoCount = slide.images && slide.images.length ? slide.images.length : slide.imageUrl ? 1 : 0;
+      if (photoCount > 1) {
+        var count = document.createElement("span");
+        count.textContent = " · " + photoCount + " photos";
+        count.style.color = "#9fb1cc";
+        info.appendChild(count);
+      }
       var actions = document.createElement("div");
       actions.style.display = "flex";
       actions.style.gap = "0.4rem";
@@ -1374,10 +1381,11 @@
       "</div>" +
       '<div class="field"><label>Slide Title</label><input id="ha-title" /></div>' +
       '<div class="field"><label>Description</label><textarea id="ha-desc"></textarea></div>' +
-      '<div class="field"><label>Photos (one URL per line)</label><textarea id="ha-images" rows="3"></textarea></div>' +
+      '<div class="field"><label>Photo links (one per line) — or upload a photo file below</label><textarea id="ha-images" rows="3"></textarea></div>' +
       '<div class="mini-actions" style="margin-bottom:0.6rem">' +
-      '<button type="button" class="btn-soft" id="ha-upload-img">Upload Photo</button>' +
+      '<button type="button" class="btn-soft" id="ha-upload-img">Upload Photo File</button>' +
       "</div>" +
+      '<div id="ha-photos-preview" class="ha-photos-preview"></div>' +
       '<div class="field"><label>Video URL (YouTube / Vimeo / direct)</label><input id="ha-video" /></div>' +
       '<div class="field"><label>Video Type</label>' +
       '<select id="ha-video-type">' +
@@ -1403,6 +1411,26 @@
     var haImagesInit =
       slide.images && slide.images.length ? slide.images : slide.imageUrl ? [slide.imageUrl] : [];
     modal.querySelector("#ha-images").value = haImagesInit.join("\n");
+
+    function refreshHaPreview() {
+      var host = modal.querySelector("#ha-photos-preview");
+      if (!host) return;
+      host.innerHTML = "";
+      modal
+        .querySelector("#ha-images")
+        .value.split("\n")
+        .forEach(function (line) {
+          var src = line.trim();
+          if (!src) return;
+          var img = document.createElement("img");
+          img.src = src;
+          img.alt = "";
+          img.loading = "lazy";
+          host.appendChild(img);
+        });
+    }
+    refreshHaPreview();
+    modal.querySelector("#ha-images").addEventListener("input", refreshHaPreview);
     modal.querySelector("#ha-video").value = slide.videoUrl || "";
     modal.querySelector("#ha-video-type").value = slide.videoType || "youtube";
     modal.querySelector("#ha-btn-text").value = slide.buttonText || "";
@@ -1417,6 +1445,7 @@
         var box = modal.querySelector("#ha-images");
         var current = (box.value || "").trim();
         box.value = current ? current + "\n" + dataUrl : dataUrl;
+        refreshHaPreview();
         toast("Photo added.");
       });
     });

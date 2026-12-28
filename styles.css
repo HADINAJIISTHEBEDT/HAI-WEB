@@ -3853,3 +3853,18 @@ body.hero-ad-open { overflow: hidden; }
   border-color: #fff;
   box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.85);
 }
+.ha-photos-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 0.8rem;
+}
+.ha-photos-preview:empty { display: none; }
+.ha-photos-preview img {
+  width: 72px;
+  height: 54px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #0a1220;
+}
