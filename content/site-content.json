@@ -87,7 +87,7 @@
     }
   },
   "heroAds": {
-    "enabled": true,
+    "enabled": false,
     "slides": [
       {
         "id": "ha-demo-1",
