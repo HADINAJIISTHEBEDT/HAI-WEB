@@ -59,13 +59,6 @@
       "href": "#portfolio",
       "style": "soft",
       "i18n": {}
-    },
-    {
-      "id": "cta-bnohkdne",
-      "label": "New Button",
-      "href": "#services",
-      "style": "primary",
-      "i18n": {}
     }
   ],
   "contactBlock": {
