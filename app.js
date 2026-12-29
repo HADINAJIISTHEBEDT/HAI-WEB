@@ -1929,7 +1929,7 @@
                 inner +=
                   '<img class="hero-ad-photo-thumb' + (photoIndex === 0 ? " active" : "") +
                   '" src="' + escAttr(photo) + '" data-full="' + escAttr(photo) +
-                  '" alt="" loading="lazy" decoding="async" onerror="this.style.opacity=\'0\'; this.parentNode.style.background=\'#1e293b\'"';
+                  '" alt="" loading="lazy" decoding="async" onerror="this.style.opacity=\'0\'; this.parentNode.style.background=\'#1e293b\'">';
               });
               inner += "</div></div>";
             } else if (slide.imageUrl) {
