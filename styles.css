@@ -3558,10 +3558,15 @@ body.brand-intro-active {
   padding: 0;
 }
 .hero-ads-slider {
-  display: flex;
+  display: block;
   overflow: hidden;
   position: relative;
   height: 420px;
+}
+.hero-ads-track {
+  display: flex;
+  height: 100%;
+  transform: translateX(0);
   transition: transform 0.55s ease;
 }
 .hero-ads-admin-note {

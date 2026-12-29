@@ -1894,6 +1894,11 @@
         if (slider) {
           slider.innerHTML = "";
           slider.style.transform = "";
+          // Keep the clipping window fixed and move an inner track instead,
+          // otherwise translating the overflow:hidden container clips away slides 2+.
+          var track = document.createElement("div");
+          track.className = "hero-ads-track";
+          slider.appendChild(track);
           function escText(value) {
             return String(value == null ? "" : value)
               .replace(/&/g, "&amp;")
@@ -1968,7 +1973,7 @@
               inner += "</div>";
             }
             item.innerHTML = inner;
-            slider.appendChild(item);
+            track.appendChild(item);
             if (slidePhotos.length > 1 && !slide.videoUrl) {
               var mainImgEl = item.querySelector(".hero-ad-main-img");
               item.querySelectorAll(".hero-ad-photo-thumb").forEach(function (thumb) {
@@ -2023,7 +2028,7 @@
 
             function goTo(index) {
               current = (index + slideEls.length) % slideEls.length;
-              slider.style.transform = "translateX(-" + current * 100 + "%)";
+              track.style.transform = "translateX(-" + current * 100 + "%)";
               var dotEls = dots.querySelectorAll(".hero-ad-dot");
               dotEls.forEach(function (dotEl, dotIndex) {
                 dotEl.classList.toggle("active", dotIndex === current);
