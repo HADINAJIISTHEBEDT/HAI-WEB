@@ -63,7 +63,7 @@
     "buttonText": "Send Message"
   },
   "newsletterBlock": {
-    "enabled": true,
+    "enabled": false,
     "title": "Stay Updated",
     "description": "Get product updates and software insights from HAI.",
     "buttonText": "Subscribe",
