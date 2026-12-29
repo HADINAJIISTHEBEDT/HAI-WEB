@@ -734,14 +734,14 @@
     }
     return {
       id: (item && item.id) || createId("ha"),
-      title: (item && item.title) || "Hero Slide",
+      title: "",
       description: (item && item.description) || "",
       imageUrl: primaryImage,
       images: images,
       videoUrl: (item && item.videoUrl) || "",
       videoType: (item && item.videoType) || "youtube",
-      buttonText: (item && item.buttonText) || "Learn More",
-      buttonUrl: (item && item.buttonUrl) || "#",
+      buttonText: "",
+      buttonUrl: "",
       fontFamily: (item && item.fontFamily) || "system-ui",
       fontSize: (item && item.fontSize) || "1.15rem",
       textColor: (item && item.textColor) || "#ffffff",

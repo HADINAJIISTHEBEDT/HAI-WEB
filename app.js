@@ -1959,17 +1959,10 @@
               }
               inner += "</div>";
             }
-            if (slide.title || slide.description || slide.buttonText) {
+            // Ad slides show only their photo/video: no title and no Learn More button.
+            if (slide.description) {
               inner += '<div class="hero-ad-content">';
-              if (slide.title) {
-                inner += '<h2 class="hero-ad-title"' + (isAdminPreview ? ' data-inline-edit="ha-title" data-item-index="' + idx + '"' : "") + ">" + escText(slide.title) + "</h2>";
-              }
-              if (slide.description) {
-                inner += '<p class="hero-ad-desc"' + (isAdminPreview ? ' data-inline-edit="ha-desc" data-item-index="' + idx + '"' : "") + ">" + escText(slide.description) + "</p>";
-              }
-              if (slide.buttonText && slide.buttonUrl) {
-                inner += '<a href="' + escAttr(slide.buttonUrl) + '" class="hero-ad-btn btn-primary"' + (isAdminPreview ? ' data-inline-edit="ha-btn-text" data-item-index="' + idx + '"' : "") + ">" + escText(slide.buttonText) + "</a>";
-              }
+              inner += '<p class="hero-ad-desc"' + (isAdminPreview ? ' data-inline-edit="ha-desc" data-item-index="' + idx + '"' : "") + ">" + escText(slide.description) + "</p>";
               inner += "</div>";
             }
             item.innerHTML = inner;

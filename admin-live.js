@@ -291,14 +291,14 @@
     if (!siteData.heroAds.slides) siteData.heroAds.slides = [];
     siteData.heroAds.slides.push({
       id: dataApi.createId("ha"),
-      title: "New Ad",
+      title: "",
       description: "",
       imageUrl: dataUrl,
       images: [dataUrl],
       videoUrl: "",
       videoType: "youtube",
-      buttonText: "Learn More",
-      buttonUrl: "#contact",
+      buttonText: "",
+      buttonUrl: "",
       fontFamily: "system-ui",
       fontSize: "1.15rem",
       textColor: "#ffffff",
@@ -723,22 +723,10 @@
       siteData.customButtons[cbIdx].label = value;
       return true;
     }
-    if (type === "ha-title") {
-      var idx = Number(itemIndex);
-      if (!siteData.heroAds || !siteData.heroAds.slides || !siteData.heroAds.slides[idx]) return false;
-      siteData.heroAds.slides[idx].title = value;
-      return true;
-    }
     if (type === "ha-desc") {
       var idx = Number(itemIndex);
       if (!siteData.heroAds || !siteData.heroAds.slides || !siteData.heroAds.slides[idx]) return false;
       siteData.heroAds.slides[idx].description = value;
-      return true;
-    }
-    if (type === "ha-btn-text") {
-      var idx = Number(itemIndex);
-      if (!siteData.heroAds || !siteData.heroAds.slides || !siteData.heroAds.slides[idx]) return false;
-      siteData.heroAds.slides[idx].buttonText = value;
       return true;
     }
     if (type === "sidebar-title") {
@@ -1531,7 +1519,6 @@
       '<div class="field"><label>Enabled</label>' +
       '<input type="checkbox" id="ha-enabled" />' +
       "</div>" +
-      '<div class="field"><label>Slide Title</label><input id="ha-title" /></div>' +
       '<div class="field"><label>Description</label><textarea id="ha-desc"></textarea></div>' +
       '<div class="field"><label>Photo links (one per line) — or upload a photo file below</label><textarea id="ha-images" rows="3"></textarea></div>' +
       '<div class="mini-actions" style="margin-bottom:0.6rem">' +
@@ -1545,8 +1532,6 @@
       '<option value="vimeo">Vimeo</option>' +
       '<option value="direct">Direct File</option>' +
       '</select></div>' +
-      '<div class="field"><label>Button Text</label><input id="ha-btn-text" /></div>' +
-      '<div class="field"><label>Button URL</label><input id="ha-btn-url" /></div>' +
       '<div class="field"><label>Font Family</label><input id="ha-font" /></div>' +
       '<div class="field"><label>Font Size</label><input id="ha-font-size" /></div>' +
       '<div class="field"><label>Text Color</label><input id="ha-text-color" placeholder="#ffffff" /></div>' +
@@ -1558,7 +1543,6 @@
     document.body.appendChild(modal);
 
     modal.querySelector("#ha-enabled").checked = slide.enabled !== false;
-    modal.querySelector("#ha-title").value = slide.title || "";
     modal.querySelector("#ha-desc").value = slide.description || "";
     var haImagesInit =
       slide.images && slide.images.length ? slide.images : slide.imageUrl ? [slide.imageUrl] : [];
@@ -1585,8 +1569,6 @@
     modal.querySelector("#ha-images").addEventListener("input", refreshHaPreview);
     modal.querySelector("#ha-video").value = slide.videoUrl || "";
     modal.querySelector("#ha-video-type").value = slide.videoType || "youtube";
-    modal.querySelector("#ha-btn-text").value = slide.buttonText || "";
-    modal.querySelector("#ha-btn-url").value = slide.buttonUrl || "";
     modal.querySelector("#ha-font").value = slide.fontFamily || "system-ui";
     modal.querySelector("#ha-font-size").value = slide.fontSize || "1.15rem";
     modal.querySelector("#ha-text-color").value = slide.textColor || "#ffffff";
@@ -1610,7 +1592,7 @@
     });
     modal.querySelector("#ha-slide-save").addEventListener("click", function () {
       slide.enabled = modal.querySelector("#ha-enabled").checked;
-      slide.title = modal.querySelector("#ha-title").value.trim() || "Hero Slide";
+      slide.title = "";
       slide.description = modal.querySelector("#ha-desc").value.trim();
       var haLines = modal
         .querySelector("#ha-images")
@@ -1621,8 +1603,8 @@
       slide.imageUrl = haLines[0] || "";
       slide.videoUrl = modal.querySelector("#ha-video").value.trim();
       slide.videoType = modal.querySelector("#ha-video-type").value;
-      slide.buttonText = modal.querySelector("#ha-btn-text").value.trim() || "Learn More";
-      slide.buttonUrl = modal.querySelector("#ha-btn-url").value.trim() || "#";
+      slide.buttonText = "";
+      slide.buttonUrl = "";
       slide.fontFamily = modal.querySelector("#ha-font").value.trim() || "system-ui";
       slide.fontSize = modal.querySelector("#ha-font-size").value.trim() || "1.15rem";
       slide.textColor = modal.querySelector("#ha-text-color").value || "#ffffff";
