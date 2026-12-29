@@ -1,6 +1,6 @@
 {
   "companyName": "HAI SOFTWARE INTELLIGENCE",
-  "tagline": "Engineering intelligent software, secure systems, and scalable digital products for modern businesses",
+  "tagline": "Engineering intelligent software, secure systems, and scalable digital products for modern businesses.",
   "logoUrl": "./assets/logo-mark.png",
   "heroImageUrl": "./assets/image-kit/ai-solutions.svg",
   "primaryColor": "#2563eb",
@@ -187,7 +187,7 @@
   "translations": {
     "en": {
       "companyName": "HAI SOFTWARE INTELLIGENCE",
-      "tagline": "Engineering intelligent software, secure systems, and scalable digital products for modern businesses",
+      "tagline": "Engineering intelligent software, secure systems, and scalable digital products for modern businesses.",
       "badges": [
         "Code",
         "Develop",
