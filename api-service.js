@@ -17,9 +17,61 @@
     return /(^|\.)github\.io$/.test(window.location.hostname);
   }
 
-  // GitHub Pages without an API server: the admin saves straight into the repo.
+  // GitHub Pages without Supabase/API: the admin saves straight into the repo.
   function githubMode() {
-    return isGithubPagesHost() && !window.HAI_API_BASE;
+    return isGithubPagesHost() && !window.HAI_API_BASE && !window.HAI_SUPABASE;
+  }
+
+  function supabaseConfig() {
+    var cfg = window.HAI_SUPABASE;
+    return cfg && cfg.url && cfg.anonKey ? cfg : null;
+  }
+
+  function supabaseMode() {
+    return Boolean(supabaseConfig() && !window.HAI_API_BASE);
+  }
+
+  async function supabaseRequest(path, options) {
+    var cfg = supabaseConfig();
+    var config = options || {};
+    var headers = {
+      apikey: cfg.anonKey,
+      Authorization: "Bearer " + (localStorage.getItem(AUTH_TOKEN_KEY) || cfg.anonKey),
+      Accept: "application/json"
+    };
+    if (config.anonymous) headers.Authorization = "Bearer " + cfg.anonKey;
+    if (config.headers) {
+      Object.keys(config.headers).forEach(function (key) {
+        headers[key] = config.headers[key];
+      });
+    }
+    if (config.body !== undefined) headers["Content-Type"] = "application/json";
+    var response;
+    try {
+      response = await fetch(String(cfg.url).replace(/\/+$/, "") + path, {
+        method: config.method || "GET",
+        headers: headers,
+        body: config.body === undefined ? undefined : JSON.stringify(config.body)
+      });
+    } catch (networkError) {
+      throw new Error(
+        "Cannot reach Supabase at " + cfg.url +
+        ". Check your internet connection and that your Supabase project is active."
+      );
+    }
+    var result = null;
+    try {
+      result = await response.json();
+    } catch (error) {
+      result = null;
+    }
+    if (!response.ok) {
+      throw new Error(
+        (result && (result.error_description || result.error || result.message)) ||
+        "Supabase request failed (" + response.status + ")."
+      );
+    }
+    return result;
   }
 
   function githubToken() {
@@ -496,6 +548,8 @@
   window.HaiApi = {
     adminEmail: ADMIN_EMAIL,
     isGithubMode: githubMode,
+    isSupabaseMode: supabaseMode,
+    supabaseConfig: supabaseConfig,
     hasGithubToken: function () {
       return Boolean(githubToken());
     },
@@ -516,7 +570,8 @@
     },
     isConfigured: function () {
       if (githubMode()) return true;
-      // On GitHub Pages we need a deployed HTTPS API URL (or a tunnel to XAMPP).
+      if (supabaseMode()) return true;
+      // On GitHub Pages we need Supabase or a deployed HTTPS API URL.
       // On localhost/other hosts the API is served from the same origin.
       return !isGithubPagesHost() || Boolean(window.HAI_API_BASE);
     },
@@ -533,10 +588,14 @@
       }
       if (!localStorage.getItem(AUTH_TOKEN_KEY)) return false;
       try {
-        await request("/api/auth/session");
+        if (supabaseMode()) {
+          await supabaseRequest("/auth/v1/user");
+        } else {
+          await request("/api/auth/session");
+        }
         return true;
       } catch (error) {
-        if (error.message === "Authentication required." ||
+        if (supabaseMode() || error.message === "Authentication required." ||
             error.message === "Session expired or invalid.") {
           localStorage.removeItem(AUTH_TOKEN_KEY);
           localStorage.removeItem(AUTH_EMAIL_KEY);
@@ -549,18 +608,45 @@
       if (githubMode()) {
         return loadCommittedContent(defaultData, normalizeData);
       }
+      if (supabaseMode()) {
+        var rows = await supabaseRequest(
+          "/rest/v1/site_content?id=eq.main&select=payload,updated_at&limit=1"
+        );
+        if (!rows || !rows.length) return normalizeData(defaultData);
+        var payload = rows[0].payload;
+        if (typeof payload === "string") {
+          try {
+            payload = JSON.parse(payload);
+          } catch (error) {
+            return normalizeData(defaultData);
+          }
+        }
+        return normalizeData(payload || defaultData);
+      }
       var result = await request("/api/content");
       return normalizeData(result.data || defaultData);
     },
     async saveContent(data, normalizeData) {
+      var normalized = normalizeData(data);
       if (githubMode()) {
-        var normalized = normalizeData(data);
         await githubSaveContent(normalized);
+        return normalized;
+      }
+      if (supabaseMode()) {
+        await supabaseRequest("/rest/v1/site_content", {
+          method: "POST",
+          headers: { Prefer: "resolution=merge-duplicates,return=representation" },
+          body: [{
+            id: "main",
+            payload: JSON.stringify(normalized),
+            updated_at: new Date().toISOString()
+          }]
+        });
         return normalized;
       }
       var result = await request("/api/content", {
         method: "PUT",
-        body: normalizeData(data)
+        body: normalized
       });
       return normalizeData(result.data);
     },
@@ -589,6 +675,30 @@
         localStorage.setItem(AUTH_EMAIL_KEY, cleanEmail || ADMIN_EMAIL);
         return { token: token, email: cleanEmail || ADMIN_EMAIL };
       }
+      if (supabaseMode()) {
+        var cfg = supabaseConfig();
+        var supabaseEmail = String(email || ADMIN_EMAIL).trim().toLowerCase();
+        if (!String(password || "").trim()) throw new Error("Enter your password.");
+        var authResult;
+        try {
+          authResult = await supabaseRequest("/auth/v1/token?grant_type=password", {
+            method: "POST",
+            anonymous: true,
+            body: { email: supabaseEmail, password: String(password) }
+          });
+        } catch (error) {
+          if (/invalid login credentials|invalid email or password/i.test(error.message)) {
+            throw new Error("Wrong email or password. Create your admin user in Supabase Authentication -> Users.");
+          }
+          throw error;
+        }
+        if (!authResult || !authResult.access_token) {
+          throw new Error("Supabase sign-in did not return a session.");
+        }
+        localStorage.setItem(AUTH_TOKEN_KEY, authResult.access_token);
+        localStorage.setItem(AUTH_EMAIL_KEY, (authResult.user && authResult.user.email) || supabaseEmail);
+        return { token: authResult.access_token, email: (authResult.user && authResult.user.email) || supabaseEmail };
+      }
       var result = await request("/api/auth/login", {
         method: "POST",
         body: { password: password, email: email || ADMIN_EMAIL }
@@ -606,8 +716,14 @@
       }
       try {
         if (localStorage.getItem(AUTH_TOKEN_KEY)) {
-          await request("/api/auth/logout", { method: "POST", body: {} });
+          if (supabaseMode()) {
+            await supabaseRequest("/auth/v1/logout", { method: "POST" });
+          } else {
+            await request("/api/auth/logout", { method: "POST", body: {} });
+          }
         }
+      } catch (error) {
+        // always clear local session
       } finally {
         localStorage.removeItem(AUTH_TOKEN_KEY);
         localStorage.removeItem(AUTH_EMAIL_KEY);

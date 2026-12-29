@@ -41,8 +41,10 @@
             <input id="adminPassword" type="password" autocomplete="current-password" placeholder="Password" required />
           </div>
           <div class="field" id="api-url-field" style="display:none;">
-            <label for="apiUrl">API URL (XAMPP tunnel)</label>
-            <input id="apiUrl" type="url" placeholder="https://YOUR-TUNNEL-URL" autocomplete="off" />
+            <label for="apiUrl">Supabase URL (or hosted API URL)</label>
+            <input id="apiUrl" type="url" placeholder="https://YOUR-PROJECT.supabase.co" autocomplete="off" />
+            <label for="apiAnonKey" style="margin-top:0.6rem;">Supabase anon / public key</label>
+            <input id="apiAnonKey" type="text" placeholder="Paste your public anon key (not needed for a Node API)" autocomplete="off" />
             <div class="mini-actions" style="margin-top:0.5rem;">
               <button id="connect-api" class="btn-soft" type="button">Connect</button>
               <button id="forget-api" class="btn-soft" type="button">Forget</button>
@@ -57,8 +59,8 @@
       </section>
     </main>
 
-    <script src="./api-config.js?v=20261223-github-v2"></script>
-    <script src="./api-service.js?v=20261228-multi-photo-v1"></script>
+    <script src="./api-config.js?v=20261229-supabase-v1"></script>
+    <script src="./api-service.js?v=20261229-supabase-v1"></script>
     <script>
       (function () {
         var AUTH_KEY = "hai_admin_unlocked";
@@ -74,6 +76,7 @@
         var passwordInput = document.querySelector("#adminPassword");
         var apiField = document.querySelector("#api-url-field");
         var apiInput = document.querySelector("#apiUrl");
+        var anonInput = document.querySelector("#apiAnonKey");
         var connectButton = document.querySelector("#connect-api");
 
         function showStatus(message, isError) {
@@ -92,7 +95,13 @@
 
         function showApiField(message) {
           apiField.style.display = "block";
-          if (!apiInput.value) apiInput.value = window.HAI_API_BASE || "";
+          if (!apiInput.value) {
+            apiInput.value = (window.HAI_SUPABASE && window.HAI_SUPABASE.url) ||
+              window.HAI_API_BASE || window.HAI_SUPABASE_DEFAULT_URL || "";
+          }
+          if (!anonInput.value && window.HAI_SUPABASE) {
+            anonInput.value = window.HAI_SUPABASE.anonKey || "";
+          }
           if (message) showStatus(message, true);
         }
 
@@ -163,18 +172,47 @@
         });
 
         document.querySelector("#forget-api").addEventListener("click", function () {
-          try {
-            localStorage.removeItem("hai_api_base");
-          } catch (error) {}
-          window.HAI_API_BASE = "";
+          window.HAI_clearApiConfig();
+          anonInput.value = "";
           apiField.style.display = "none";
-          showStatus("API URL cleared. GitHub-only mode is active.");
+          showStatus("Connection cleared. GitHub-only mode is active.");
         });
 
         connectButton.addEventListener("click", function () {
           var url = cleanUrl(apiInput.value);
+          var anonKey = String(anonInput.value || "").trim().replace(/^Bearer\s+/i, "");
           if (!url) {
-            showStatus("Enter the tunnel API URL first.", true);
+            showStatus("Enter your Supabase project URL first.", true);
+            return;
+          }
+          var isSupabase = false;
+          try {
+            isSupabase = /supabase\.co$/i.test(new URL(url).hostname);
+          } catch (error) {
+            showStatus("Enter a valid URL (for example https://YOUR-PROJECT.supabase.co).", true);
+            return;
+          }
+          if (isSupabase) {
+            if (!anonKey) {
+              showStatus("Paste your Supabase anon / public key from Project Settings -> API.", true);
+              return;
+            }
+            showStatus("Checking Supabase at " + url + "...");
+            fetch(url + "/rest/v1/site_content?select=id&limit=1", {
+              headers: { apikey: anonKey, Authorization: "Bearer " + anonKey, Accept: "application/json" }
+            })
+              .then(function (response) {
+                if (!response.ok) throw new Error("Supabase rejected the key (HTTP " + response.status + "). Run supabase/schema.sql and check the anon key.");
+                return response.json();
+              })
+              .then(function () {
+                window.HAI_setSupabase(url, anonKey);
+                apiField.style.display = "none";
+                showStatus("Connected to Supabase. Sign in with your Supabase admin email and password.");
+              })
+              .catch(function (error) {
+                showStatus(error.message || "Cannot reach Supabase. Check the URL and anon key.", true);
+              });
             return;
           }
           showStatus("Checking " + url + "...");
@@ -191,7 +229,7 @@
               );
             })
             .catch(function () {
-              showStatus("Cannot reach " + url + ". Check that the tunnel and XAMPP server are running.", true);
+              showStatus("Cannot reach " + url + ". Check that the API server is running.", true);
             });
         });
 

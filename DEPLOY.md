@@ -1,40 +1,36 @@
-﻿# Connect the GitHub Pages admin to your database
+﻿# Connect the live website to Supabase
 
-`https://hadinajiisthebedt.github.io/HAI-WEB/` is static hosting. It cannot run Node.js and cannot reach MySQL on your XAMPP PC directly, so the live admin/forms must call this project's Node API over **public HTTPS**.
+`https://hadinajiisthebedt.github.io/HAI-WEB/` is static hosting. It cannot run Node.js, so instead of a local XAMPP tunnel the site can talk directly to your hosted **Supabase** project over HTTPS. No local machine needs to be on.
 
-The admin page remembers the API URL permanently in your browser (`localStorage`). Once connected, it keeps using that URL on every visit - but the URL must still point to a running server.
+## Option A - Direct Supabase (recommended, no server to host)
 
-## Option A - XAMPP + tunnel (your local database)
+Your Supabase project: `https://laoadxukjsfhocyldgz.supabase.co`
 
-1. Start **XAMPP MySQL**.
-2. Start the site/API: `run-web.bat` (or `npm start`) - uses `hai_web` in XAMPP MySQL.
-3. Expose port 5500 with an HTTPS tunnel:
-   - Cloudflare quick tunnel: `cloudflared tunnel --url http://localhost:5500`
-   - or ngrok: `ngrok http 5500`
-4. Open `https://hadinajiisthebedt.github.io/HAI-WEB/admin.html`.
-5. If the API URL field is shown, paste the HTTPS tunnel URL and press **Connect** (or open `admin.html?api=https://YOUR-TUNNEL-URL` once).
-6. Sign in with `ADMIN_EMAIL` / `ADMIN_PASSWORD` from your local `.env`.
+1. **Create the tables and security rules:** open Supabase -> **SQL Editor** -> **New query**, paste the contents of `supabase/schema.sql`, and click **Run** (safe to re-run).
+2. **Create the admin user:** Supabase -> **Authentication** -> **Users** -> **Add user**, with email `haisoftwareintellegence@gmail.com` and a strong password. Turn off "Confirm email" (or confirm the user) so sign-in works immediately.
+3. **Get the public anon key:** Supabase -> **Project Settings** -> **API Keys** -> copy the **anon / publishable** key (this key is designed to be public in browser code; Row Level Security in `supabase/schema.sql` protects your data).
+4. **Connect once in the admin:** open `https://hadinajiisthebedt.github.io/HAI-WEB/admin.html`, paste the project URL and anon key into the connection fields, click **Connect**, then sign in with the Supabase admin email and password. This clears the old dead Cloudflare/XAMPP tunnel URL automatically.
+5. **Make it permanent for every visitor:** set `SUPABASE_ANON_KEY` in `api-config.js` to your anon key and push to `main` (GitHub Pages redeploys in about a minute). Visitors then load site content and submit contact/newsletter forms straight from Supabase.
+   - You can also pass it in the URL once: `admin.html?supabase=https://laoadxukjsfhocyldgz.supabase.co&anon=YOUR_KEY`.
 
 Notes:
-- Quick tunnel URLs change when the tunnel restarts. Reconnect with the new URL when that happens (the old one is replaced automatically).
-- Your PC, XAMPP, Node server and tunnel must all be running for the live site to save.
-- For a URL that never changes, use a **named Cloudflare tunnel** (needs a Cloudflare account and a domain) or an **ngrok static domain** (needs a free ngrok account). Put that stable URL in the Connect field once.
+- Site content is stored in `public.site_content` (`id = 'main'`, full JSON in `payload`). Public visitors can read it; only the signed-in admin email can update it.
+- Contact messages, newsletter subscribers, and link-click events are stored in their own tables; visitors can only insert, never read.
+- Admin session tokens are stored in `localStorage` (`hai_admin_token`) and verified against Supabase Auth on load.
 
-## Option B - hosted API (always online)
+## Option B - Hosted Node API + Supabase Postgres
 
-Deploy the Node API to a host (Render/Railway/etc.) with a hosted MySQL database (`MYSQL_*` env vars) - see `render.yaml`. Set the deployed API URL in `api-config.js` (`DEPLOYED_API_URL`) or connect it once from the admin page. Then GitHub Pages works without your PC being on.
+Use this if you want the database password and admin password to stay server-side, or want the extra normalized tables and server endpoints.
 
-## Local only
+1. In Supabase -> **Project Settings** -> **Database** -> **Connection string**, copy the **Session pooler** URI (port `6543`, includes `sslmode=require`).
+2. Deploy this repo to Render/Railway (`render.yaml`) with env vars `DATABASE_URL` (the Supabase URI), `ADMIN_PASSWORD`, and `ADMIN_EMAIL`. Run `server/schema.sql` (or let the server create the tables on first request).
+3. On the GitHub Pages admin, paste the deployed HTTPS URL (e.g. `https://hai-web.onrender.com`) into **Supabase URL (or hosted API URL)**, leave the anon key blank, and click **Connect**.
+4. Locally, putting `DATABASE_URL` in `.env` makes `npm start` use Supabase instead of XAMPP MySQL.
 
-`http://localhost:5500/admin.html` saves to XAMPP MySQL with no tunnel and no API URL needed.
+## Local only (XAMPP)
 
-## Option C - GitHub only (no server at all)
+`http://localhost:5500/admin.html` with `run-web.bat` still works using XAMPP MySQL when no `DATABASE_URL` is set.
 
-The site content can live in this repository as `content/site-content.json`:
+## GitHub-only (no database)
 
-- Public pages read that file directly from GitHub Pages.
-- The admin signs in with the admin email and a **GitHub token** (fine-grained token for this repo with **Contents: Read and write**). Create it at https://github.com/settings/tokens.
-- Every edit is committed to the repo automatically (Pages redeploys in about a minute).
-- Contact and newsletter forms open Gmail with the message ready to send, since there is no server to store them.
-
-To switch back to a server, connect an API URL on the admin page.
+Click **Forget** on the admin page to clear saved connections. The admin then signs in with a GitHub token (Contents: Read and write) and saves to `content/site-content.json`.

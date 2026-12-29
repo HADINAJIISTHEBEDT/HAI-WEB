@@ -34,9 +34,64 @@
     window.open(url, "_blank", "noopener,noreferrer");
   }
 
+  function supabaseFormRow(endpoint, data) {
+    if (endpoint === "/api/contact") {
+      return { table: "contact_messages", row: { name: data.name, email: data.email, message: data.message } };
+    }
+    if (endpoint === "/api/newsletter") {
+      return { table: "newsletter_subscribers", row: { email: data.email } };
+    }
+    if (endpoint === "/api/link-click") {
+      return {
+        table: "link_click_events",
+        row: {
+          link_url: data.url,
+          link_kind: data.kind || "other",
+          gmail_address: data.gmailAddress || null,
+          link_label: data.label || null
+        }
+      };
+    }
+    return null;
+  }
+
   async function submitForm(endpoint, data) {
+    var cfg = window.HaiApi && window.HaiApi.supabaseConfig && window.HaiApi.supabaseConfig();
+    if (cfg && window.HaiApi.isSupabaseMode && window.HaiApi.isSupabaseMode()) {
+      var target = supabaseFormRow(endpoint, data);
+      if (target) {
+        var supabaseResponse;
+        try {
+          supabaseResponse = await fetch(String(cfg.url).replace(/\/+$/, "") + "/rest/v1/" + target.table, {
+            method: "POST",
+            headers: {
+              apikey: cfg.anonKey,
+              Authorization: "Bearer " + cfg.anonKey,
+              Accept: "application/json",
+              "Content-Type": "application/json",
+              Prefer: "resolution=ignore-duplicates"
+            },
+            body: JSON.stringify([target.row])
+          });
+        } catch (networkError) {
+          throw new Error("Could not reach Supabase. Check your internet connection and try again.");
+        }
+        var supabaseResult = {};
+        try {
+          supabaseResult = await supabaseResponse.json();
+        } catch (error) {
+          supabaseResult = {};
+        }
+        if (!supabaseResponse.ok) {
+          throw new Error(
+            supabaseResult.error_description || supabaseResult.error || supabaseResult.message || "Form submission failed."
+          );
+        }
+        return;
+      }
+    }
     if (/(^|\.)github\.io$/.test(window.location.hostname) && !window.HAI_API_BASE) {
-      throw new Error("This form is not connected yet. Open the site with ?api=YOUR_TUNNEL_URL while your XAMPP server is running.");
+      throw new Error("This form is not connected yet. Connect Supabase in admin.html or open the site with ?api=YOUR_API_URL.");
     }
     var response = await fetch(apiUrl(endpoint), {
       method: "POST",

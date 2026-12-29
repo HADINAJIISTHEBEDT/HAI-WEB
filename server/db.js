@@ -631,12 +631,13 @@ function createMysqlStore() {
 }
 
 function createStore() {
+  // A hosted Postgres/Supabase URL always wins over local XAMPP MySQL.
+  const postgresUrl = process.env.SUPABASE_DB_URL || process.env.DATABASE_URL;
+  if (postgresUrl) {
+    return createPostgresStore(postgresUrl);
+  }
   if (process.env.MYSQL_DATABASE) {
     return createMysqlStore();
-  }
-  const databaseUrl = process.env.DATABASE_URL;
-  if (databaseUrl) {
-    return createPostgresStore(databaseUrl);
   }
   const dataDir = process.env.DATA_DIR || path.join(__dirname, "..", "data");
   return createFileStore(dataDir);
