@@ -1,36 +1,93 @@
 # HAI Mobile App (Flutter + Kotlin)
 
-An official HAI mobile app for Android. Features:
+Official HAI (HAI Software Intelligence) Android app. One Flutter/Dart
+codebase with a small Kotlin native module for notifications.
 
-- Explore your services.
-- Request a website, mobile app, or AI solution.
-- Get an instant price estimate.
-- Track project progress.
-- Chat with the HAI AI assistant.
-- Book meetings.
-- Project notifications (posted via a small Kotlin helper).
-- Access completed projects.
+## Features
 
-## Setup
+1. **Explore services** – Home tab lists HAI services and the latest notifications.
+2. **Request a project** – Request a website, mobile app, or AI solution (with validation).
+3. **Instant price estimate** – Choose type, duration and complexity for an indicative quote.
+4. **Track project progress** – Projects tab with progress bars and step updates.
+5. **Chat with the HAI assistant** – On-device rule-based assistant (no backend required).
+6. **Book meetings** – Bottom-sheet form with date/time pickers and notes.
+7. **Project notifications** – In-app notification list **and** native Android push via Kotlin.
+8. **Completed projects** – Dedicated tab for finished projects.
 
-1. Install Flutter (https://flutter.dev) and the Android SDK / Android Studio.
-2. In this folder run:
-   ```
-   flutter pub get
-   flutter run -d android
-   ```
-3. The app stores data in SharedPreferences (seeded on first run).
+All data is stored locally with `shared_preferences` and seeded on first launch.
+
+## Tech stack
+
+- Flutter 3.50 / Dart 3.14 (Material 3)
+- Android: Kotlin, Gradle 9.5, Android Gradle Plugin 9.3 (Kotlin DSL)
+- `shared_preferences` for persistence
+- Kotlin `MethodChannel` (`hai_android`) posts notifications through
+  `android/app/src/main/kotlin/com/haimobile/HaiAndroid.kt`
+
+## Run it
+
+Install Flutter (https://flutter.dev) and an Android SDK, then:
+
+```powershell
+cd mobile
+flutter pub get
+flutter run -d android
+```
+
+Build an APK:
+
+```powershell
+flutter build apk --debug
+# output: build\app\outputs\flutter-apk\app-debug.apk
+
+flutter build apk --release
+# output: build\app\outputs\flutter-apk\app-release.apk
+```
+
+The first Android build downloads Gradle and the Android Gradle plugin;
+a JDK 17 (or the JBR bundled with Android Studio) is required.
 
 ## Project layout
 
-- `lib/main.dart` – app shell with bottom navigation.
-- `lib/models.dart` – Service, HAIRequest, Project, ChatMessage, Meeting, AppNotification.
-- `lib/services/storage_service.dart` – persistence.
-- `lib/services/data_accessors.dart` – typed access to stored data.
-- `lib/services/notification_service.dart` – posts native notifications via Kotlin.
-- `lib/screens/` – Home, Request, Estimate, Projects, Chat, Meetings, Completed.
-- `android/app/src/main/kotlin/com/haimobile/HaiAndroid.kt` – Kotlin notification helper.
-- `android/app/src/main/java/com/haimobile/MainActivity.kt` – registers the method channel.
-- Standard Flutter Gradle files are included under `android/` (`settings.gradle`, `build.gradle`, `app/build.gradle`, `gradle/wrapper/gradle-wrapper.properties`, `AndroidManifest.xml`).
+```
+mobile/
+  pubspec.yaml
+  analysis_options.yaml
+  lib/
+    main.dart                     # App shell + bottom navigation (7 tabs)
+    models.dart                   # Service, HAIRequest, Project, Meeting, ...
+    services/
+      storage_service.dart        # SharedPreferences load/save + seed
+      data_accessors.dart         # Typed access to stored collections
+      notification_service.dart   # Dart side of the hai_android channel
+      app_events.dart             # Tiny revision notifier for live refresh
+    screens/
+      home_screen.dart            # Services + notifications
+      request_screen.dart         # Website / mobile / AI request form
+      estimate_screen.dart        # Price calculator
+      projects_screen.dart        # Progress tracker
+      chat_screen.dart            # Assistant chat
+      meetings_screen.dart        # Meeting list + booking form
+      completed_screen.dart       # Finished projects
+  android/                        # Flutter-generated Android project (Kotlin DSL)
+    app/src/main/kotlin/com/haimobile/hai_app/MainActivity.kt
+    app/src/main/kotlin/com/haimobile/HaiAndroid.kt
+  test/widget_test.dart           # Home smoke test
+```
 
-Note: the target is Android only (as you specified). Kotlin is used for the native notification module; the UI is Flutter/Dart.
+## Verify
+
+```powershell
+flutter analyze
+flutter test
+```
+
+`flutter analyze` reports only info-level deprecation notices for
+`package:flutter/material.dart` on the newest Flutter; there are no errors.
+
+## Connecting the real HAI backend
+
+The app currently runs fully offline with local seed data. To connect it to
+the existing HAI web backend (Supabase/Node API), replace the load/save calls
+in `lib/services/storage_service.dart` with HTTP calls to the same endpoints
+used by the website (`api-service.js`).
