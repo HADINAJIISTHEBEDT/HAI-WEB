@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/storage_service.dart';
 import '../services/data_accessors.dart';
+import '../services/app_events.dart';
 import '../models.dart';
 
 /// Request screen: submit a new website / mobile app / AI solution request.
@@ -49,6 +50,7 @@ class _RequestScreenState extends State<RequestScreen> {
     );
     accessors.setRequests([...requests, request]);
     await StorageService.save(data);
+    AppEvents.notifyDataChanged();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text("Request submitted.")),

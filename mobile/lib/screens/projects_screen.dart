@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../services/storage_service.dart';
 import '../services/data_accessors.dart';
+import '../services/notification_service.dart';
+import '../services/app_events.dart';
 import '../models.dart';
 
 /// Projects screen: track progress of each project.
@@ -48,7 +50,24 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     final updated = [...accessors.projects];
     updated[idx] = p;
     accessors.setProjects(updated);
+
+    final body = p.status == ProjectStatus.completed
+        ? "${p.title} is complete."
+        : "${p.title} is now ${p.progress}% complete.";
+    final note = AppNotification(
+      id: "n${DateTime.now().millisecondsSinceEpoch}",
+      title: p.status == ProjectStatus.completed
+          ? "Project completed"
+          : "Project update",
+      body: body,
+      at: DateTime.now().toIso8601String(),
+    );
+    accessors.setNotifications([note, ...accessors.notifications]);
+
     await StorageService.save(data);
+    await NotificationService.show(note.title, note.body);
+    AppEvents.notifyDataChanged();
+    if (!mounted) return;
     setState(() => _data = data);
   }
 
