@@ -6,8 +6,8 @@ plugins {
 
 android {
     namespace = "com.haimobile.hai_app"
-    compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    // Use the platform already installed on this machine (Android 17 / API 37).
+    compileSdk = 37
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
