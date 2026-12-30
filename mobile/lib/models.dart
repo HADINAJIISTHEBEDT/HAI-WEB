@@ -87,7 +87,7 @@ class Project {
   final String kind; // "website" | "mobile" | "ai"
   String status; // planning | in_progress | completed
   int progress; // 0-100
-  final List<ProjectUpdate> updates;
+  List<ProjectUpdate> updates;
 
   Project({
     required this.id,
