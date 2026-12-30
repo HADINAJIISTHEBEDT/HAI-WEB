@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'models.dart';
+import '../models.dart';
 
 /// Loads and persists the app data in SharedPreferences.
 class StorageService {

@@ -24,13 +24,13 @@ class _RequestScreenState extends State<RequestScreen> {
     _typeController.text = "website";
   }
 
-  String? _required(String value) {
-    if (value.trim().isEmpty) return "Required";
+  String? _required(String? value) {
+    if (value == null || value.trim().isEmpty) return "Required";
     return null;
   }
 
-  String? _email(String value) {
-    if (!value.contains("@")) return "Invalid email";
+  String? _email(String? value) {
+    if (value == null || !value.contains("@")) return "Invalid email";
     return null;
   }
 
@@ -50,7 +50,9 @@ class _RequestScreenState extends State<RequestScreen> {
     accessors.setRequests([...requests, request]);
     await StorageService.save(data);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(text: "Request submitted."));
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text("Request submitted.")),
+    );
     _clear();
   }
 
@@ -82,20 +84,20 @@ class _RequestScreenState extends State<RequestScreen> {
                 initialValue: "website",
               ),
               const SizedBox(height: 12),
-              TextField(
+              TextFormField(
                 controller: _summaryController,
                 decoration: const InputDecoration(labelText: "What do you need?"),
-                validator: (v) => _required(v),
+                validator: _required,
               ),
-              TextField(
+              TextFormField(
                 controller: _nameController,
                 decoration: const InputDecoration(labelText: "Your name"),
-                validator: (v) => _required(v),
+                validator: _required,
               ),
-              TextField(
+              TextFormField(
                 controller: _emailController,
                 decoration: const InputDecoration(labelText: "Your email"),
-                validator: (v) => _email(v),
+                validator: _email,
               ),
               const SizedBox(height: 16),
               ElevatedButton(onPressed: _submit, child: const Text("Submit request")),

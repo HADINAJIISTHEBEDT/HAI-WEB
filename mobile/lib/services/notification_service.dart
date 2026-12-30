@@ -1,5 +1,5 @@
 import 'package:flutter/services.dart';
-import 'dart:developer';
+import 'package:flutter/foundation.dart';
 
 /// Native Android helper (Kotlin) exposed over a MethodChannel.
 /// Used to post project notifications from the app.

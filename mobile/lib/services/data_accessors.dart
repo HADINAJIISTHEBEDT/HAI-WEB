@@ -1,4 +1,4 @@
-import 'models.dart';
+import '../models.dart';
 
 /// Accessors for projects, requests, meetings and notifications.
 class DataAccessors {

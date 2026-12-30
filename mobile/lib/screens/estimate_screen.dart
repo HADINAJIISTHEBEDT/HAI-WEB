@@ -50,22 +50,22 @@ class _EstimateScreenState extends State<EstimateScreen> {
         ),
         const Text("Duration (months)"),
         Slider(
-          value: _durationMonths,
+          value: _durationMonths.toDouble(),
           min: 1,
           max: 12,
           divisions: 11,
-          onChanged: (v) => setState(() => _durationMonths = v!.round()),
+          onChanged: (v) => setState(() => _durationMonths = v.round()),
         ),
         const Text("Complexity"),
         Slider(
-          value: _complexity,
+          value: _complexity.toDouble(),
           min: 1,
           max: 5,
           divisions: 4,
-          onChanged: (v) => setState(() => _complexity = v!.round()),
+          onChanged: (v) => setState(() => _complexity = v.round()),
         ),
         const Divider(),
-        Text("Estimated total: \$${estimatedTotal}"),
+        Text("Estimated total: \$$estimatedTotal"),
       ],
     );
   }
