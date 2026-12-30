@@ -10,6 +10,12 @@ dependencies:
   flutter:
     sdk: flutter
   shared_preferences: ^2.5.0
+  # shared_preferences_android 2.5.x was rewritten on package:jni and now
+  # requires CMake plus an NDK native build. Cap the Android implementation at
+  # the last method-channel release (same shared_preferences Dart API) so the
+  # app does not compile extra native code. Flutter/AGP may still use the NDK
+  # to strip the engine's own .so libraries.
+  shared_preferences_android: ">=2.3.4 <2.5.0"
 
 dev_dependencies:
   flutter_test:

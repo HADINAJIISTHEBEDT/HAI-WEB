@@ -20,7 +20,12 @@ All data is stored locally with `shared_preferences` and seeded on first launch.
 
 - Flutter 3.50 / Dart 3.14 (Material 3)
 - Android: Kotlin, Gradle 9.5, Android Gradle Plugin 9.3 (Kotlin DSL)
-- `shared_preferences` for persistence
+- `shared_preferences` for persistence. The Android implementation is pinned
+  to `shared_preferences_android` 2.4.x: the 2.5.x line was rewritten on
+  `package:jni` and pulls in a CMake/NDK native build that this app does not
+  need.
+- The first Android build also provisions NDK `28.2.13676358` (Flutter/AGP use
+  it to strip the engine's native `.so` libraries) and Android platform 36.
 - Kotlin `MethodChannel` (`hai_android`) posts notifications through
   `android/app/src/main/kotlin/com/haimobile/HaiAndroid.kt`
 
@@ -44,8 +49,25 @@ flutter build apk --release
 # output: build\app\outputs\flutter-apk\app-release.apk
 ```
 
-The first Android build downloads Gradle and the Android Gradle plugin;
-a JDK 17 (or the JBR bundled with Android Studio) is required.
+The first Android build downloads Gradle, the Android Gradle plugin, the
+Android NDK (~713 MB) and platform `android-36`; on a slow connection this can
+take a long time. A JDK 17 (or the JBR bundled with Android Studio) is
+required. Note that Flutter prefers Android Studio's bundled JBR over
+`JAVA_HOME` when both are present.
+
+The easiest way to build and deploy to a phone is the helper script, which is
+compatible with the Windows PowerShell 5.1 that opens when you right-click
+"Run with PowerShell":
+
+```powershell
+cd mobile
+powershell -ExecutionPolicy Bypass -File .\run-on-phone.ps1
+```
+
+It runs `flutter pub get`, builds the debug APK, then installs and launches it
+on the first connected device with USB debugging enabled. If no device is
+connected it just prints the APK path. You can also copy that APK to the phone
+and sideload it manually.
 
 ## Project layout
 
@@ -82,8 +104,26 @@ flutter analyze
 flutter test
 ```
 
-`flutter analyze` reports only info-level deprecation notices for
-`package:flutter/material.dart` on the newest Flutter; there are no errors.
+`flutter analyze` reports only info-level `deprecated_member_use` notices for
+`package:flutter/material.dart` (newer Flutter points to
+`package:material_ui`); there are no errors or warnings. `flutter test` runs
+the Home smoke test and passes.
+
+## Build troubleshooting
+
+- **`Timeout waiting to lock build logic queue ... Owner PID ...`** — an
+  earlier Gradle build is still running or was interrupted and left a lock.
+  Stop lingering `java`/`dart` build processes, delete
+  `mobile/android/.gradle`, and rebuild.
+- **NDK / platform download is slow or restarts** — these are one-time SDK
+  requirements. Let the SDK download finish, or install
+  `ndk;28.2.13676358` and `platforms;android-36` with `sdkmanager`. The NDK
+  archive is `android-ndk-r28c-windows.zip` and can also be downloaded from
+  `https://dl.google.com/android/repository/` and extracted to
+  `%LOCALAPPDATA%\Android\Sdk\ndk\28.2.13676358`.
+- **`flutter test`/build cannot delete `build\...`** — the project lives under
+  OneDrive, which can briefly lock freshly written files. Close any process
+  using the folder, remove `mobile/build`, and retry.
 
 ## Connecting the real HAI backend
 
