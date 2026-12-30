@@ -12,7 +12,6 @@ class ChatScreen extends StatefulWidget {
 }
 
 class _ChatScreenState extends State<ChatScreen> {
-  final _data = Map<String, dynamic>{};
   final _controller = TextEditingController();
   List<ChatMessage> _messages = [];
 
@@ -24,7 +23,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Future<void> _load() async {
     final data = await StorageService.load();
-    setState(() => _data = data);
+    setState(() => _messages = DataAccessors(data).chat);
   }
 
   void _send() {

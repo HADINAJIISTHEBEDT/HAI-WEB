@@ -1,6 +1,3 @@
-import 'dart:math';
-import 'dart:convert';
-
 // ---------------------------------------------------------------------------
 // Models for the official HAI mobile app.
 // ---------------------------------------------------------------------------
@@ -95,8 +92,8 @@ class Project {
     required this.kind,
     required this.status,
     this.progress = 0,
-    this.updates = const [],
-  });
+    List<ProjectUpdate>? updates,
+  }) : updates = updates ?? <ProjectUpdate>[];
 
   Map<String, dynamic> toMap() => {
         "id": id,
@@ -108,19 +105,22 @@ class Project {
       };
 
   factory Project.fromMap(Map<String, dynamic> map) {
-    return Project(
+    final project = Project(
       id: map["id"] ?? "",
       title: map["title"] ?? "",
       kind: map["kind"] ?? "website",
       status: map["status"] ?? ProjectStatus.planning,
       progress: (map["progress"] as num?)?.toInt() ?? 0,
-      updates: (map["updates"] as List?)?.map((u) {
-        if (u is Map) {
-          return ProjectUpdate(text: u["text"] ?? "", at: u["at"] ?? "");
-        }
-        return ProjectUpdate(text: "", at: "");
-      }).toList(),
     );
+    final raw = map["updates"];
+    if (raw is List) {
+      for (final u in raw) {
+        if (u is Map) {
+          project.updates.add(ProjectUpdate(text: u["text"] ?? "", at: u["at"] ?? ""));
+        }
+      }
+    }
+    return project;
   }
 }
 

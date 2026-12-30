@@ -45,7 +45,9 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         ProjectUpdate(text: "Progress updated to ${p.progress}%.", at: DateTime.now().toIso8601String()),
       ];
     }
-    accessors.setProjects([...accessors.projects]..[idx] = p);
+    final updated = [...accessors.projects];
+    updated[idx] = p;
+    accessors.setProjects(updated);
     await StorageService.save(data);
     setState(() => _data = data);
   }

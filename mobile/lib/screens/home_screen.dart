@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/storage_service.dart';
 import '../services/data_accessors.dart';
-import '../models.dart';
 
 /// Home screen: services list, latest notifications, quick actions.
 class HomeScreen extends StatefulWidget {

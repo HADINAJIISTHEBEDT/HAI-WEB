@@ -18,6 +18,22 @@ class _RequestScreenState extends State<RequestScreen> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
 
+  @override
+  void initState() {
+    super.initState();
+    _typeController.text = "website";
+  }
+
+  String? _required(String value) {
+    if (value.trim().isEmpty) return "Required";
+    return null;
+  }
+
+  String? _email(String value) {
+    if (!value.contains("@")) return "Invalid email";
+    return null;
+  }
+
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     final data = await StorageService.load();
@@ -40,7 +56,7 @@ class _RequestScreenState extends State<RequestScreen> {
 
   void _clear() {
     _formKey.currentState?.reset();
-    _typeController.clear();
+    _typeController.text = "website";
     _summaryController.clear();
     _nameController.clear();
     _emailController.clear();
@@ -69,14 +85,17 @@ class _RequestScreenState extends State<RequestScreen> {
               TextField(
                 controller: _summaryController,
                 decoration: const InputDecoration(labelText: "What do you need?"),
+                validator: (v) => _required(v),
               ),
               TextField(
                 controller: _nameController,
                 decoration: const InputDecoration(labelText: "Your name"),
+                validator: (v) => _required(v),
               ),
               TextField(
                 controller: _emailController,
                 decoration: const InputDecoration(labelText: "Your email"),
+                validator: (v) => _email(v),
               ),
               const SizedBox(height: 16),
               ElevatedButton(onPressed: _submit, child: const Text("Submit request")),

@@ -4,7 +4,7 @@ import 'dart:developer';
 /// Native Android helper (Kotlin) exposed over a MethodChannel.
 /// Used to post project notifications from the app.
 class NotificationService {
-  static const MethodChannel _channel = MethodChannel("hai_android");
+  static final MethodChannel _channel = MethodChannel("hai_android");
 
   static Future<void> show(String title, String body) async {
     try {
