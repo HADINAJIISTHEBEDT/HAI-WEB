@@ -36,6 +36,14 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+
+    // The app ships Flutter's prebuilt .so libraries. Keep their symbols so
+    // AGP does not need to download/use an NDK strip tool on this machine.
+    packaging {
+        jniLibs {
+            keepDebugSymbols.add("**/*.so")
+        }
+    }
 }
 
 kotlin {
