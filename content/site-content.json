@@ -5,7 +5,9 @@
   "heroImageUrl": "./assets/image-kit/ai-solutions.svg",
   "primaryColor": "#2563eb",
   "defaultLanguage": "en",
-  "textOverrides": {},
+  "textOverrides": {
+    "#section-sidebar/a": "Get a Quote"
+  },
   "textOverridesByLanguage": {},
   "imageOverrides": {},
   "badges": [
