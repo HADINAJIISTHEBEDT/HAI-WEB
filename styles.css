@@ -3733,18 +3733,6 @@ h1, h2, h3, .hero-ad-title {
 @media (max-width: 720px) {
   .header-cta { display: none; }
 }
-.sidebar-cta {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-top: 0.8rem;
-  min-height: 44px;
-  padding: 0.65rem 1rem;
-  border-radius: 12px;
-  font-weight: 600;
-  text-decoration: none;
-  text-align: center;
-}
 /* Hero ad popup (advertisement modal) */
 .hero-ad-modal[hidden] { display: none; }
 .hero-ad-modal {
