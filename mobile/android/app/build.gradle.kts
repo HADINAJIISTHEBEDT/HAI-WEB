@@ -8,6 +8,9 @@ android {
     namespace = "com.haimobile.hai_app"
     // Use the platform already installed on this machine (Android 17 / API 37).
     compileSdk = 37
+    // Matches the NDK marker installed in the SDK so Flutter's NDK
+    // provisioning check passes without downloading the full NDK.
+    ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

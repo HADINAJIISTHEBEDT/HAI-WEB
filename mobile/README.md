@@ -24,8 +24,12 @@ All data is stored locally with `shared_preferences` and seeded on first launch.
   to `shared_preferences_android` 2.4.x: the 2.5.x line was rewritten on
   `package:jni` and pulls in a CMake/NDK native build that this app does not
   need.
-- The first Android build also provisions NDK `28.2.13676358` (Flutter/AGP use
-  it to strip the engine's native `.so` libraries) and Android platform 36.
+- `compileSdk = 37` (Android 17 platform, installed in this SDK);
+  `minSdk 24`, `targetSdk` from Flutter.
+- Flutter/AGP normally provision NDK `28.2.13676358` to strip the engine's
+  native `.so` libraries. This machine skips the ~713 MB NDK download with a
+  minimal NDK version marker plus `packaging.jniLibs.keepDebugSymbols`
+  (`**/*.so`); see "Building on this machine" below.
 - Kotlin `MethodChannel` (`hai_android`) posts notifications through
   `android/app/src/main/kotlin/com/haimobile/HaiAndroid.kt`
 
@@ -49,11 +53,12 @@ flutter build apk --release
 # output: build\app\outputs\flutter-apk\app-release.apk
 ```
 
-The first Android build downloads Gradle, the Android Gradle plugin, the
-Android NDK (~713 MB) and platform `android-36`; on a slow connection this can
-take a long time. A JDK 17 (or the JBR bundled with Android Studio) is
+A normal first Android build downloads Gradle, the Android Gradle plugin, the
+Android NDK (~713 MB) and the matching Android platform; on a slow connection
+this can take a long time. A JDK 17 (or the JBR bundled with Android Studio) is
 required. Note that Flutter prefers Android Studio's bundled JBR over
-`JAVA_HOME` when both are present.
+`JAVA_HOME` when both are present. On this machine platform `android-37` is
+installed and the NDK download is skipped via the local workaround below.
 
 The easiest way to build and deploy to a phone is the helper script, which is
 compatible with the Windows PowerShell 5.1 that opens when you right-click
@@ -64,10 +69,21 @@ cd mobile
 powershell -ExecutionPolicy Bypass -File .\run-on-phone.ps1
 ```
 
-It runs `flutter pub get`, builds the debug APK, then installs and launches it
-on the first connected device with USB debugging enabled. If no device is
-connected it just prints the APK path. You can also copy that APK to the phone
-and sideload it manually.
+It runs `flutter pub get`, detects the first connected device's CPU ABI, and
+builds only that architecture (`--target-platform`), then installs and
+launches the app. With no device it builds a universal APK and prints its path.
+
+```powershell
+# Much smaller, shareable APK (recommended for sideloading)
+powershell -ExecutionPolicy Bypass -File .\run-on-phone.ps1 -Release
+# Reuse an APK already in build\... without rebuilding
+powershell -ExecutionPolicy Bypass -File .\run-on-phone.ps1 -SkipBuild
+```
+
+The local no-NDK workaround keeps native symbols, so a **universal debug APK is
+~1.4 GB**; the script's ABI-targeted debug APK is smaller, and `-Release`
+produces a tens-of-MB APK. You can also copy any built APK to the phone and
+sideload it manually.
 
 ## Project layout
 

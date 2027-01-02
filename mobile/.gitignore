@@ -49,3 +49,4 @@ app.*.map.json
 
 # Local build log
 build-log.txt
+build-release-log.txt
