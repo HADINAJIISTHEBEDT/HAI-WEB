@@ -5,10 +5,13 @@ allprojects {
     }
 }
 
+val localAppData = System.getenv("LOCALAPPDATA")
 val newBuildDir: Directory =
-    rootProject.layout.buildDirectory
-        .dir("../../build")
-        .get()
+    if (!localAppData.isNullOrBlank()) {
+        rootProject.layout.projectDirectory.dir("$localAppData/HAI-WEB/build")
+    } else {
+        rootProject.layout.buildDirectory.dir("../../build").get()
+    }
 rootProject.layout.buildDirectory.value(newBuildDir)
 
 subprojects {
