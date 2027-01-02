@@ -125,6 +125,38 @@ flutter test
 `package:material_ui`); there are no errors or warnings. `flutter test` runs
 the Home smoke test and passes.
 
+## Building on this machine (slow connection / no NDK)
+
+The committed Android config uses `compileSdk = 37` (the platform installed in
+`%LOCALAPPDATA%\Android\Sdk`) and keeps native symbols:
+
+```kotlin
+// android/app/build.gradle.kts
+compileSdk = 37
+ndkVersion = flutter.ndkVersion // 28.2.13676358
+// packaging { jniLibs { keepDebugSymbols.add("**/*.so") } }
+```
+
+To stop Flutter/AGP downloading the ~713 MB NDK, a minimal marker folder with
+a `source.properties` is enough to pass the version check:
+
+```properties
+# %LOCALAPPDATA%\Android\Sdk\ndk\28.2.13676358\source.properties
+Pkg.Desc = Android NDK
+Pkg.Revision = 28.2.13676358
+Pkg.BaseRevision = 28.2.13676358
+Pkg.ReleaseName = r28c
+```
+
+`keepDebugSymbols("**/*.so")` then lets AGP skip the missing NDK strip tool.
+Trade-off: the universal **debug** APK keeps full engine symbols and is
+~1.4 GB. For a small APK use `-Release` (release engine libraries are already
+stripped) or build one ABI with `--target-platform android-arm64`. On a normal
+setup with the real NDK installed, the `keepDebugSymbols` block can be removed
+for normal-sized debug APKs. A successful build produced
+`build/app/outputs/flutter-apk/app-debug.apk` (package
+`com.haimobile.hai_app`, label **HAI**).
+
 ## Build troubleshooting
 
 - **`Timeout waiting to lock build logic queue ... Owner PID ...`** — an
@@ -132,11 +164,12 @@ the Home smoke test and passes.
   Stop lingering `java`/`dart` build processes, delete
   `mobile/android/.gradle`, and rebuild.
 - **NDK / platform download is slow or restarts** — these are one-time SDK
-  requirements. Let the SDK download finish, or install
-  `ndk;28.2.13676358` and `platforms;android-36` with `sdkmanager`. The NDK
+  requirements on a standard setup. Let the SDK download finish, or install
+  `ndk;28.2.13676358` and `platforms;android-37` with `sdkmanager`. The NDK
   archive is `android-ndk-r28c-windows.zip` and can also be downloaded from
   `https://dl.google.com/android/repository/` and extracted to
-  `%LOCALAPPDATA%\Android\Sdk\ndk\28.2.13676358`.
+  `%LOCALAPPDATA%\Android\Sdk\ndk\28.2.13676358`. This machine instead uses the
+  marker workaround described in "Building on this machine".
 - **`flutter test`/build cannot delete `build\...`** — the project lives under
   OneDrive, which can briefly lock freshly written files. Close any process
   using the folder, remove `mobile/build`, and retry.
